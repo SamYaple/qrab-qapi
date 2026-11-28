@@ -66,8 +66,8 @@ also run through that frontend. A second test starts QEMU with
 A minimal current-QEMU build for this test is:
 
 ```sh
-mkdir -p target/qemu-11.1.3
-cd target/qemu-11.1.3
+mkdir -p target/qemu-11.1.4
+cd target/qemu-11.1.4
 ../../vendor/qemu/configure --target-list=x86_64-softmmu \
   --without-default-features --without-default-devices --enable-tcg \
   --disable-docs --disable-werror
@@ -80,8 +80,8 @@ read and typed guest-exec/status:
 
 ```sh
 # Include --enable-guest-agent in the QEMU configure command above.
-ninja -C target/qemu-11.1.3 -j 8 qga/qemu-ga
-QRAB_TEST_QGA="$PWD/target/qemu-11.1.3/qga/qemu-ga" \
+ninja -C target/qemu-11.1.4 -j 8 qga/qemu-ga
+QRAB_TEST_QGA="$PWD/target/qemu-11.1.4/qga/qemu-ga" \
   cargo test --locked -p qrab-qapi-protocol --test live_qga -- --ignored --nocapture
 ```
 

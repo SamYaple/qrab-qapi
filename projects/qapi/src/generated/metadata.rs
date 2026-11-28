@@ -22441,11 +22441,12 @@ static FIELDS_VhostStatus: &[FieldMeta] = &[
     FieldMeta { name: "features", wire_name: "features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "acked_features", wire_name: "acked-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backend_features", wire_name: "backend-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "protocol_features", wire_name: "protocol-features", ty: &TYPES[829], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol_features", wire_name: "protocol-features", ty: &TYPES[829], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 4u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_queues", wire_name: "max-queues", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backend_cap", wire_name: "backend-cap", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "log_enabled", wire_name: "log-enabled", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "log_size", wire_name: "log-size", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol_features_legacy", wire_name: "protocol-features", ty: &TYPES[829], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 4u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VhostStatus: StructMeta = StructMeta {
     name: "VhostStatus",

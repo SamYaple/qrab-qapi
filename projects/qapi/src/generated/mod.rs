@@ -14151,7 +14151,12 @@ pub struct VhostStatus {
     pub n_tmp_sections: i64,
     pub nvqs: u32,
     #[qapi(name = "protocol-features")]
-    pub protocol_features: VhostDeviceProtocols,
+    #[qapi(added = "11.1.4")]
+    pub protocol_features: Option<VhostDeviceProtocols>,
+    #[qapi(name = "protocol-features")]
+    #[qapi(removed = "11.1.4")]
+    #[qapi(required)]
+    pub protocol_features_legacy: Option<VhostDeviceProtocols>,
     #[qapi(name = "vq-index")]
     pub vq_index: i64,
 }

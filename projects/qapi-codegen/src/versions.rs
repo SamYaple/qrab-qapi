@@ -505,7 +505,7 @@ mod tests {
     fn pinned_releases_are_ordered_and_end_at_current_baseline() {
         let pins = parse_pinned_versions(PINNED_VERSIONS).unwrap();
         assert_eq!(pins.first().unwrap().tag, "v0.15.0");
-        assert_eq!(pins.last().unwrap().tag, "v11.1.3");
+        assert_eq!(pins.last().unwrap().tag, "v11.1.4");
     }
 
     #[test]

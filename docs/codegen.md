@@ -6,12 +6,12 @@ introductions, removals, flags and fields. QMP and QGA use the same pipeline.
 
 ## Inputs
 
-`vendor/qemu` is a git submodule pinned at QEMU **v11.1.3**, commit
-`005c61c0ef6f6ae615283440b4bb7be51b2c6ddd`. QEMU source and release tags are
+`vendor/qemu` is a git submodule pinned at QEMU **v11.1.4**, commit
+`d82d183997549b1c62836a19621dad1cb48fbaf5`. QEMU source and release tags are
 fetched from the submodule's remote, the `vendor/qemu` URL in `.gitmodules`.
 
 `projects/qapi-codegen/qemu-versions.lock` pins every selected stable release
-from v0.15.0 through v11.1.3 by tag and peeled commit. QGA input starts at
+from v0.15.0 through v11.1.4 by tag and peeled commit. QGA input starts at
 0.15; QMP has no schema before 1.0. The generator checks all
 pins before parsing. Extra local tags and release candidates cannot alter the
 default output. Missing or moved pins fail generation. The library's

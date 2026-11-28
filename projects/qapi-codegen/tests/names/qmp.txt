@@ -10,7 +10,7 @@
 # Inline: 4
 # Returns: 2
 # ReturnsVariant: 4
-# Legacy: 292
+# Legacy: 293
 # Alt: 1
 # Lowering: 83
 # Reserved: 12
@@ -669,6 +669,7 @@ Legacy	variants of TransactionActionBranch	DriveBackupLegacy: value 'drive-backu
 Escaped	fields of UnixSocketAddress	r#abstract: member 'abstract' from 5.1.0
 Legacy	fields of VersionInfo	qemu_legacy: member 'qemu' from 1.0.0 until 2.4.0
 Legacy	fields of VfioMigrationEvent	device_state_legacy: member 'device-state' from 9.1.0 until 9.2.0
+Legacy	fields of VhostStatus	protocol_features_legacy: member 'protocol-features' from 7.2.0 until 11.1.4
 Legacy	fields of VncClientInfo	family_legacy: member 'family' from 1.0.0 until 2.1.0
 Legacy	fields of VncInfo	family_legacy: member 'family' from 1.0.0 until 2.1.0
 Legacy	fields of VncInfo2	server_legacy: member 'server' from 2.3.0 until 2.9.0

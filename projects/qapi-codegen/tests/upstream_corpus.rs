@@ -39,7 +39,7 @@ fn qemu_root() -> PathBuf {
 }
 
 /// The grammar of the current release, for inputs that are not QEMU's files.
-const CURRENT: (u32, u32, u32) = (11, 1, 3);
+const CURRENT: (u32, u32, u32) = (11, 1, 4);
 
 #[test]
 fn freeform_documentation_cannot_replace_definition_documentation() {
