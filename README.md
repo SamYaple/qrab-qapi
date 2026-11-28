@@ -46,11 +46,11 @@ Most users want `qrab-qapi-protocol` together with `qrab-qapi`.
   pinned in
   [`projects/qapi-codegen/qemu-versions.lock`](projects/qapi-codegen/qemu-versions.lock):
   QMP from QEMU 1.0, where its schema first appears, and QGA from 0.15,
-  through the current baseline, **QEMU 11.1.3**.
+  through the current baseline, **QEMU 11.1.4**.
 - **Maintained matrix.** The release series **9.2, 10.0, 10.1, 10.2, 11.0
   and 11.1** are maintained: the generator's tests compare the latest pinned
   patch of each series with that release's own QAPI parser.
-- **Protocol clients.** `qrab-qapi-protocol` targets the QEMU 11.1.3
+- **Protocol clients.** `qrab-qapi-protocol` targets the QEMU 11.1.4
   protocol. Each connection checks requests and replies against its own
   peer's version.
   A guest agent's version can differ from QEMU's.
@@ -76,7 +76,7 @@ dependencies to the library names, so that the `[dependencies]` keys match:
 
 ```toml
 [dependencies]
-qapi = { package = "qrab-qapi", version = "0.1" }
+qapi = { package = "qrab-qapi", version = "0.2" }
 qapi-protocol = { package = "qrab-qapi-protocol", version = "0.2" }
 ```
 

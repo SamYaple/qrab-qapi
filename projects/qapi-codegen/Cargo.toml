@@ -1,6 +1,6 @@
 [package]
 name = "qrab-qapi-codegen"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generates version-annotated Rust types from QEMU QAPI schemas"
 edition.workspace = true
 rust-version.workspace = true

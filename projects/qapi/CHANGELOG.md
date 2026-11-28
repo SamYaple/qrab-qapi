@@ -6,6 +6,21 @@ the version numbers follow the policy in the repository's
 `docs/versioning.md`. Each entry names the QEMU baseline, the newest QEMU
 release that its types are generated from.
 
+## 0.2.0
+
+QEMU baseline: 11.1.4.
+
+- Breaking: QEMU 11.1.4 makes `VhostStatus`'s `protocol-features`
+  optional, present only for vhost-user devices, so
+  `VhostStatus::protocol_features` is now `Option<VhostDeviceProtocols>`,
+  added in 11.1.4. The required shape of QEMU 7.2.0 to 11.1.3 stays as
+  `protocol_features_legacy`, marked "removed in QEMU 11.1.4". Decoding
+  `x-query-virtio-status` from an 11.1.4 peer no longer fails when the
+  field is absent.
+- QEMU 10.0.16 is pinned too; it changes no type.
+- The `schema-docs` feature requires `qrab-qapi-codegen` 0.2.0, whose
+  embedded pins are the ones these sources are generated from.
+
 ## 0.1.1
 
 QEMU baseline: 11.1.3.

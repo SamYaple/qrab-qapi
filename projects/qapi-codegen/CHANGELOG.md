@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
+## 0.2.0
+
+- The embedded `qemu-versions.lock` pins QEMU 10.0.16 and 11.1.4, the new
+  newest pin, so the default output is the `qrab-qapi` 0.2.0 sources.
+  `qrab-qapi` 0.2.0 requires this release exactly.
+
 ## 0.1.0
 
 The first release.

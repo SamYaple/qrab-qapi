@@ -12,7 +12,7 @@ The package is `qrab-qapi-protocol`; the library is `qapi_protocol`:
 
 ```toml
 [dependencies]
-qapi = { package = "qrab-qapi", version = "0.1" }
+qapi = { package = "qrab-qapi", version = "0.2" }
 qapi-protocol = { package = "qrab-qapi-protocol", version = "0.2" }
 ```
 
