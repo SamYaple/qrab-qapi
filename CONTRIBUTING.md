@@ -71,16 +71,10 @@ formatting with `cargo xfmt --check`.
   the other crates
 - the API documentation of all five crates, with warnings treated as errors
 
-It needs the QEMU source with its release tags:
-
-```sh
-git submodule update --init vendor/qemu
-git -C vendor/qemu fetch origin --tags
-```
-
-`vendor/qemu` is a git submodule of the QEMU repository named in
-[.gitmodules](.gitmodules). The tags it must hold are the ones pinned in
-[`projects/qapi-codegen/qemu-versions.lock`](projects/qapi-codegen/qemu-versions.lock).
+It needs the QEMU source, the `vendor/qemu` submodule, with the release
+tags pinned in
+[`projects/qapi-codegen/qemu-versions.lock`](projects/qapi-codegen/qemu-versions.lock),
+fetched as [docs/codegen.md](docs/codegen.md#inputs) shows.
 
 ### Minimum Rust version and API compatibility
 
@@ -148,14 +142,13 @@ GPL-2.0-or-later documentation text (see [NOTICE](NOTICE)). Generator
 internals, the compatibility policy and the correctness rules are in
 [docs/codegen.md](docs/codegen.md).
 
-### Advancing the QEMU baseline
+### New QEMU releases
 
-A newer QEMU release is pinned, and both trees are regenerated and
-committed with the pins, as
-[docs/codegen.md](docs/codegen.md#advancing-the-qemu-baseline) describes.
-Update the baseline that [README.md](README.md),
-[docs/protocol.md](docs/protocol.md) and [docs/testing.md](docs/testing.md)
-name in the same change.
+Every stable QEMU release is pinned, and a new baseline's trees are
+regenerated and committed with its pin, as
+[docs/codegen.md](docs/codegen.md#new-qemu-releases) describes. Only the
+Inputs of docs/codegen.md and the summary in [README.md](README.md) name
+the baseline.
 
 ### Protocol changes
 

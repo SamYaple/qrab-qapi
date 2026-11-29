@@ -63,11 +63,13 @@ also run through that frontend. A second test starts QEMU with
 `--preconfig`: the command list arrives before the machine exists, and with
 `probe_commands` off QEMU itself refuses an unknown command.
 
-A minimal current-QEMU build for this test is:
+A minimal build of the baseline, `vendor/qemu`, for this test is:
 
 ```sh
-mkdir -p target/qemu-11.1.4
-cd target/qemu-11.1.4
+v=$(awk '!/^#/ && NF {t = $1} END {print substr(t, 2)}' \
+  projects/qapi-codegen/qemu-versions.lock)
+mkdir -p "target/qemu-$v"
+cd "target/qemu-$v"
 ../../vendor/qemu/configure --target-list=x86_64-softmmu \
   --without-default-features --without-default-devices --enable-tcg \
   --disable-docs --disable-werror
@@ -80,8 +82,8 @@ read and typed guest-exec/status:
 
 ```sh
 # Include --enable-guest-agent in the QEMU configure command above.
-ninja -C target/qemu-11.1.4 -j 8 qga/qemu-ga
-QRAB_TEST_QGA="$PWD/target/qemu-11.1.4/qga/qemu-ga" \
+ninja -C "target/qemu-$v" -j 8 qga/qemu-ga
+QRAB_TEST_QGA="$PWD/target/qemu-$v/qga/qemu-ga" \
   cargo test --locked -p qrab-qapi-protocol --test live_qga -- --ignored --nocapture
 ```
 

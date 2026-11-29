@@ -11,9 +11,9 @@ introductions, removals, flags and fields. QMP and QGA use the same pipeline.
 fetched from the submodule's remote, the `vendor/qemu` URL in `.gitmodules`.
 
 `projects/qapi-codegen/qemu-versions.lock` pins every selected stable release
-from v0.15.0 through v11.1.4 by tag and peeled commit. QGA input starts at
-0.15; QMP has no schema before 1.0. The generator checks all
-pins before parsing. Extra local tags and release candidates cannot alter the
+from v0.15.0 through the baseline by tag and peeled commit. QGA input starts
+at 0.15; QMP has no schema before 1.0. The generator checks all pins before
+parsing. Extra local tags and release candidates cannot alter the
 default output. Missing or moved pins fail generation. The library's
 `unified::generate` takes the protocol (`Protocol::Qmp` or `Protocol::Qga`),
 the documentation (`Docs::Reference` or `Docs::Schema`) and the releases:
@@ -109,37 +109,47 @@ arguments, which the usage follows, and 1 for any other failure.
 Use release mode for generation and parser integration tests; unoptimized
 parsing across the full release history is much slower.
 
-## Advancing the QEMU baseline
+## New QEMU releases
 
-To move to a newer stable QEMU release, from the repository root:
+Every stable QEMU release is pinned. With the release tags fetched
+([Inputs](#inputs)), the pin test reports the releases of `vendor/qemu`
+that the lockfile lacks:
 
-1. Fetch the release tags into `vendor/qemu` from its remote and check out
-   the new release there, which moves the gitlink:
+```sh
+cargo test --locked --release -p qrab-qapi-codegen --test schema_parsing \
+  the_tree_has_exactly_the_pinned_releases -- --nocapture
+```
 
-   ```sh
-   git -C vendor/qemu fetch origin --tags
-   git -C vendor/qemu checkout vX.Y.Z
-   ```
+For each it names the tag and peeled commit, whether it is a backport (a
+point release of an older series) or newer than every pin, and whether its
+schemas changed from the release before it. It groups them by the session
+QEMU tagged them in, and one commit pins one session. The test fails on an
+unpinned release up to the newest pin, and with `QAPI_CODEGEN_ALL_PINS=1`
+on newer ones too. `QAPI_CODEGEN_BLESS=1` writes their pins into
+`projects/qapi-codegen/qemu-versions.lock` in release order. Keep the older
+pins: the version lifetimes come from them.
 
-2. Add every stable release up to the new one that the lockfile lacks to
-   `projects/qapi-codegen/qemu-versions.lock`, in release order, each as its
-   tag and peeled commit (`git -C vendor/qemu rev-parse 'vX.Y.Z^{commit}'`).
-   Keep the older pins: the version lifetimes come from them. The tests
-   require the pins to be exactly the tree's stable releases up to the
-   newest pin, and `vendor/qemu` to be checked out at that pin.
-3. Name the new baseline under [Inputs](#inputs): the release, its commit
-   and the range of the pins. A release that starts a new series in the
-   maintained matrix joins the [compatibility policy](#compatibility-policy)
-   and the series of `recent_release_matrix_matches_each_releases_own_parser`
-   in `projects/qapi-codegen/tests/current_schemas.rs`. In
+A backport needs only its pin: `vendor/qemu` stays at the baseline, and
+when its schemas are unchanged, so are the regenerated sources. A release
+newer than every pin also moves the baseline:
+
+1. Check it out, which moves the gitlink:
+   `git -C vendor/qemu checkout vX.Y.Z`.
+2. Name the new baseline and its commit under [Inputs](#inputs). A release
+   that starts a new series in the maintained matrix joins the
+   [compatibility policy](#compatibility-policy) and the series of
+   `recent_release_matrix_matches_each_releases_own_parser` in
+   `projects/qapi-codegen/tests/current_schemas.rs`. In
    `projects/qapi-codegen/src/versions.rs`,
    `pinned_releases_are_ordered_and_end_at_current_baseline` names the
    newest pin, and `CURRENT` in `tests/upstream_corpus.rs` is the current
    grammar for that test's own inputs.
-4. Regenerate both trees ([Regeneration](#regeneration)), run
-   `bash contrib/check-qapi.sh`, which runs the generator's tests, and
-   commit the regenerated trees, the gitlink and the lockfile together, with
-   the changes above.
+
+Then regenerate both trees ([Regeneration](#regeneration)), run
+`bash contrib/check-qapi.sh`, which runs the generator's tests, and commit
+the regenerated trees, the gitlink and the lockfile together. Sources that
+change are released with a new `qrab-qapi-codegen`
+([versioning](versioning.md)).
 
 ## Regeneration
 
@@ -161,9 +171,6 @@ modes with their `///` lines removed, and builds the API docs of the
 `schema-docs` build with warnings treated as errors. It checks that the
 rendered docs carry schema prose with both the feature and
 `QRAB_QAPI_SCHEMA_DOCS`, and none with only one of them.
-
-When advancing the QEMU baseline, regenerate both trees once the new release
-is pinned, and commit them with the pins.
 
 ## Reading the full QEMU docs locally
 

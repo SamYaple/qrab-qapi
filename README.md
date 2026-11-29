@@ -50,7 +50,7 @@ Most users want `qrab-qapi-protocol` together with `qrab-qapi`.
 - **Maintained matrix.** The release series **9.2, 10.0, 10.1, 10.2, 11.0
   and 11.1** are maintained: the generator's tests compare the latest pinned
   patch of each series with that release's own QAPI parser.
-- **Protocol clients.** `qrab-qapi-protocol` targets the QEMU 11.1.4
+- **Protocol clients.** `qrab-qapi-protocol` targets the baseline's
   protocol. Each connection checks requests and replies against its own
   peer's version.
   A guest agent's version can differ from QEMU's.
@@ -155,13 +155,9 @@ submodule, which points at the QEMU repository URL in
 [.gitmodules](.gitmodules), with the release tags pinned in
 `projects/qapi-codegen/qemu-versions.lock`. Regeneration also needs Git, and
 the generator's tests, which compare with QEMU's own parser, Python 3.14 or
-newer:
-
-```sh
-git submodule update --init vendor/qemu
-git -C vendor/qemu fetch origin --tags
-bash contrib/check-qapi.sh
-```
+newer. Fetch the submodule and its tags as
+[docs/codegen.md](docs/codegen.md#inputs) shows, then run
+`bash contrib/check-qapi.sh`.
 
 [`contrib/check-qapi.sh`](contrib/check-qapi.sh) runs strict Clippy on all
 five crates, and on `qrab-qapi-protocol` without its default features, tests

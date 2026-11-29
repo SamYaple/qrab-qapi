@@ -1,7 +1,8 @@
 # Protocol clients
 
-`qapi-protocol` targets the vendored QEMU **11.1.4** protocol. It
-provides Tokio Unix-socket clients, behind the default `tokio` feature, and
+`qapi-protocol` targets the protocol of the QEMU baseline
+([codegen.md](codegen.md#inputs)). It provides
+Tokio Unix-socket clients, behind the default `tokio` feature, and
 bounded mock sessions, without depending on systemd, Kubernetes or guest
 hardware. Each connection speaks
 its own peer's release, older ones included, as their schemas describe them

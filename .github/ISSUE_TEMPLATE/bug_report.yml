@@ -35,7 +35,7 @@ body:
     attributes:
       label: QEMU version
       description: The QEMU or qemu-ga version of the peer (for example from query-version or guest-info), or the QEMU release whose schema is involved.
-      placeholder: "QEMU 11.1.4"
+      placeholder: "QEMU X.Y.Z"
     validations:
       required: true
   - type: textarea
