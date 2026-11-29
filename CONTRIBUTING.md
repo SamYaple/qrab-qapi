@@ -114,7 +114,8 @@ are not required checks.
   covers the runtime that `qrab-qapi` re-exports. Nor does
   cargo-semver-checks detect every breaking change yet, such as a changed
   type of a public field or a new "removed in QEMU X" mark, so review the
-  API as well.
+  API as well. The script also fails changed generated sources whose
+  generator or lock kept the released `qrab-qapi-codegen` version.
 
   ```sh
   cargo install --locked cargo-semver-checks@0.51.0
