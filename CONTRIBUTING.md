@@ -74,7 +74,8 @@ formatting with `cargo xfmt --check`.
 It needs the QEMU source, the `vendor/qemu` submodule, with the release
 tags pinned in
 [`projects/qapi-codegen/qemu-versions.lock`](projects/qapi-codegen/qemu-versions.lock),
-fetched as [docs/codegen.md](docs/codegen.md#inputs) shows.
+fetched as [docs/codegen.md](docs/codegen.md#inputs) shows. CI gives it only
+those tags; the scheduled `qemu-releases` workflow reports newer releases.
 
 ### Minimum Rust version and API compatibility
 

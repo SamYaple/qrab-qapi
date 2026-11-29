@@ -1,0 +1,66 @@
+# Reports the stable QEMU releases that projects/qapi-codegen/qemu-versions.lock
+# lacks. QEMU tags its releases on its own schedule, so the required
+# check-qapi job of the ci workflow reads only the pinned tags, and this
+# workflow fetches all of them. It is not a required check: a failed run
+# means a release is waiting to be pinned, and its summary lists them by
+# tagging session, one "Pin QEMU X and Y" commit each (docs/codegen.md,
+# "New QEMU releases").
+#
+# Only GitHub's own actions (actions/*) are used.
+name: qemu-releases
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qemu-releases
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  # As in the ci workflow.
+  RUST_TOOLCHAIN: "1.97.1"
+
+jobs:
+  qemu-releases:
+    name: qemu-releases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out vendor/qemu with every release tag
+        run: |
+          set -euo pipefail
+          git submodule update --init vendor/qemu
+          git -C vendor/qemu fetch --quiet --tags origin
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+      - name: Compare the release tags with the pins
+        env:
+          QAPI_CODEGEN_ALL_PINS: "1"
+        run: |
+          set -o pipefail
+          cargo test --locked --release -p qrab-qapi-codegen --test schema_parsing \
+            the_tree_has_exactly_the_pinned_releases -- --nocapture 2>&1 |
+            tee "$RUNNER_TEMP/report"
+      - name: Summarize the releases to pin
+        if: failure()
+        run: |
+          {
+            echo '## QEMU releases that the pins lack'
+            echo '```'
+            grep -E '^(Releases the pins lack|  "Pin QEMU|    v[0-9]|Moved:|Absent:)' "$RUNNER_TEMP/report" |
+              awk '!seen[$0]++'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

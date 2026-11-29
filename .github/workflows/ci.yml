@@ -122,16 +122,25 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Only the pinned release tags, so that the check depends on the commit
+      # alone: a release QEMU tags meanwhile would otherwise fail every PR
+      # until it is pinned. The qemu-releases workflow reports those.
       - name: Check out vendor/qemu with its release tags
         if: hashFiles('contrib/check-qapi.sh') != ''
         run: |
           set -euo pipefail
           git submodule update --init vendor/qemu
-          git -C vendor/qemu fetch --quiet --tags origin
-          missing=$(awk '!/^#/ && NF { print $1 }' projects/qapi-codegen/qemu-versions.lock |
-            while read -r tag; do
+          pins=$(awk '!/^#/ && NF { print $1 }' projects/qapi-codegen/qemu-versions.lock)
+          # The clone brought every tag of the day: fetch the pinned ones and
+          # delete the rest. A tag the fetch cannot get is named below.
+          git -C vendor/qemu fetch --quiet --no-tags origin \
+            $(sed 's|.*|refs/tags/&:refs/tags/&|' <<<"$pins") || true
+          git -C vendor/qemu for-each-ref --format='%(refname:strip=2)' refs/tags |
+            { grep -vxF -f <(echo "$pins") || true; } |
+            xargs -r git -C vendor/qemu tag -d >/dev/null
+          missing=$(while read -r tag; do
               git -C vendor/qemu rev-parse -q --verify "refs/tags/$tag" >/dev/null || printf '%s ' "$tag"
-            done)
+            done <<<"$pins")
           [[ -z $missing ]] || { printf '::error::vendor/qemu lacks the tags %s\n' "$missing"; exit 1; }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: hashFiles('contrib/check-qapi.sh') != ''
