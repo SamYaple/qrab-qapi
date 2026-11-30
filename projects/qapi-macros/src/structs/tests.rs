@@ -1039,3 +1039,27 @@ fn unscoped_decoding_takes_the_discriminator_of_the_newest_release() {
             .discriminates_at_newest()
     );
 }
+
+#[test]
+fn a_union_without_a_base_moves_the_object_into_its_branch() {
+    // The members are copied out and the branch takes the map itself: no
+    // copy of the whole object, which can hold a peer's unknown members.
+    let (_, rest) = expanded(
+        "",
+        "pub struct S { #[qapi(discriminator)] kind: Kind, #[qapi(flatten, union)] u: Option<Branch> }",
+    );
+    assert!(
+        rest.contains(":: core :: mem :: take (& mut __qapi_map)"),
+        "{rest}"
+    );
+    assert!(!rest.contains("Clone :: clone (& __qapi_map)"), "{rest}");
+    assert!(!rest.contains("Clone :: clone (& __qapi_payload)"), "{rest}");
+    // A flattened base reads the map after the members leave it, so the
+    // payload is still a copy taken first.
+    let (_, rest) = expanded(
+        "",
+        "pub struct S { #[qapi(flatten)] base: Base, #[qapi(discriminator)] kind: Kind, #[qapi(flatten, union)] u: Option<Branch> }",
+    );
+    assert!(rest.contains("Clone :: clone (& __qapi_map)"), "{rest}");
+    assert!(!rest.contains("Clone :: clone (& __qapi_payload)"), "{rest}");
+}

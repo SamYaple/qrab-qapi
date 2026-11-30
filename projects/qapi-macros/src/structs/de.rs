@@ -268,18 +268,44 @@ impl StructExpansion<'_> {
 
         let has_union =
             self.fields.iter().any(|field| field.attrs.union_field.is_some());
+        // The branch decodes the whole object, the struct's own members
+        // included: a full-history type can hold a member that a later
+        // release moved into a branch (SevInfo's `handle`). Without a
+        // flattened base, which reads the map after the members leave it,
+        // the members are copied out and the payload takes the map itself.
+        let has_base = self.fields.iter().any(|field| {
+            field.is_flattened() && field.attrs.union_field.is_none()
+        });
         let union_payload = has_union.then(|| {
             let simple = self.simple_union_layout(true);
             let missing = self.missing_field("data", &error_ty);
+            let (data, object) = if has_base {
+                (
+                    quote! { #map.get("data").cloned() },
+                    quote! { ::core::clone::Clone::clone(&#map) },
+                )
+            } else {
+                (
+                    quote! { #map.remove("data") },
+                    quote! { ::core::mem::take(&mut #map) },
+                )
+            };
             quote! {
                 let #payload = if #simple {
-                    #map.get("data").cloned().ok_or_else(|| #missing)?
+                    #data.ok_or_else(|| #missing)?
                 } else {
-                    ::qapi::__private::serde_json::Value::Object(::core::clone::Clone::clone(&#map))
+                    ::qapi::__private::serde_json::Value::Object(#object)
                 };
             }
         });
 
+        let take = |wire: &str| {
+            if has_union && !has_base {
+                quote! { #map.get(#wire).cloned() }
+            } else {
+                quote! { #map.remove(#wire) }
+            }
+        };
         let mut members = Vec::new();
         for field in self.members() {
             let wire = field.wire();
@@ -289,9 +315,10 @@ impl StructExpansion<'_> {
             let slot = slots.field(field);
             let context = format!("{name_str}.{wire}: {{}}");
             let failed = custom(quote! { ::std::format!(#context, #error) });
+            let taken = take(&wire);
             members.push(if let Some(inner) = inner_option_type(&field.ty) {
                 quote! {
-                    let #slot: ::core::option::Option<#inner> = match #map.remove(#wire) {
+                    let #slot: ::core::option::Option<#inner> = match #taken {
                         ::core::option::Option::Some(#raw_value) => ::core::option::Option::Some(
                             ::qapi::__private::serde_json::from_value::<#inner>(#raw_value).map_err(|#error| #failed)?,
                         ),
@@ -301,7 +328,7 @@ impl StructExpansion<'_> {
             } else {
                 let ty = &field.ty;
                 quote! {
-                    let #slot: ::core::option::Option<#ty> = match #map.remove(#wire) {
+                    let #slot: ::core::option::Option<#ty> = match #taken {
                         ::core::option::Option::Some(#raw_value) => ::core::option::Option::Some(
                             ::qapi::__private::serde_json::from_value::<#ty>(#raw_value).map_err(|#error| #failed)?,
                         ),
@@ -311,7 +338,8 @@ impl StructExpansion<'_> {
             });
         }
         for (wire, raw) in &slots.raw {
-            members.push(quote! { let #raw = #map.remove(#wire); });
+            let taken = take(wire);
+            members.push(quote! { let #raw = #taken; });
         }
         let alternate_slots = self.alternate_slots(&slots);
         let alternates =
@@ -329,7 +357,7 @@ impl StructExpansion<'_> {
                     quote! {
                         <#branch_ty as ::qapi::QapiFlatUnion>::deserialize_variant_value(
                             #tag_value,
-                            ::core::clone::Clone::clone(&#payload),
+                            #payload,
                         ).map_err(|#error| #failed)?
                     }
                 };
@@ -432,8 +460,15 @@ impl StructExpansion<'_> {
                 }
             })
             .collect();
+        let (payload_first, payload_last) = if has_base {
+            (union_payload, None)
+        } else {
+            (None, union_payload)
+        };
         let required = self.required_checks(&result, &error_ty);
-        let map_mut = self.members().next().is_some().then(|| quote! { mut });
+        let map_mut = (self.members().next().is_some()
+            || payload_last.is_some())
+        .then(|| quote! { mut });
         let not_object = custom(quote! {
             ::std::format!("{}: expected an object, found {}", #name_str, #other)
         });
@@ -448,10 +483,11 @@ impl StructExpansion<'_> {
                         ::qapi::__private::serde_json::Value::Object(#map) => #map,
                         #other => return ::core::result::Result::Err(#not_object),
                     };
-                    #union_payload
+                    #payload_first
                     #(#members)*
                     #alternate_slots
                     #alternates
+                    #payload_last
                     #(#flattened)*
                     let #result = #name { #(#values),* };
                     #required
