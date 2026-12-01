@@ -223,7 +223,7 @@ impl StructExpansion<'_> {
                         fn visit_map<#access_ty>(self, mut #access: #access_ty) -> ::core::result::Result<Self::Value, #access_ty::Error>
                         where #access_ty: ::qapi::__private::serde::de::MapAccess<'de> {
                             #(#declarations)*
-                            while let ::core::option::Option::Some(#key) = ::qapi::__private::serde::de::MapAccess::next_key::<::std::string::String>(&mut #access)? {
+                            while let ::core::option::Option::Some(#key) = ::qapi::__private::serde::de::MapAccess::next_key::<::qapi::__private::Key<'de>>(&mut #access)? {
                                 match #key.as_str() {
                                     #(#arms)*
                                     _ => { let _ = ::qapi::__private::serde::de::MapAccess::next_value::<::qapi::__private::serde::de::IgnoredAny>(&mut #access)?; }

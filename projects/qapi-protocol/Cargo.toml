@@ -32,6 +32,8 @@ getrandom = { version = "0.4", optional = true }
 # sendmsg with SCM_RIGHTS, for the descriptors of a QMP command.
 rustix = { workspace = true, features = ["net"], optional = true }
 thiserror = { workspace = true }
+# Skipping string bodies when framing large replies.
+memchr = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["raw_value"] }
 qapi-core = { workspace = true }

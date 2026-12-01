@@ -2,8 +2,9 @@
 //! messages.
 use crate::{Error, ProtocolViolation, Result};
 
-/// The read space, as large as a default `BufReader`'s.
-const READ_SPACE: usize = 8 * 1024;
+/// The read space: a large reply, such as a guest-file-read of tens of
+/// megabytes, arrives in reads of up to this many bytes.
+const READ_SPACE: usize = 64 * 1024;
 
 /// A line of the guest agent handshake, from [`Inbound::sync_line`].
 pub(crate) enum SyncLine {
@@ -97,30 +98,42 @@ impl Inbound {
         while self.start < self.end {
             let input = &self.buf[self.start..self.end];
             // Locate the terminator without reparsing an ever-growing prefix.
+            // A string's body, which can be megabytes of base64, is skipped
+            // to its next quote or backslash at once.
             let mut end = None;
-            for (index, byte) in input.iter().copied().enumerate() {
-                if byte == b'\n' && self.depth == 0 && !self.in_string {
-                    end = Some(index);
-                    break;
-                }
+            let mut index = 0;
+            while index < input.len() {
                 if self.in_string {
                     if self.escaped {
                         self.escaped = false;
-                    } else if byte == b'\\' {
+                        index += 1;
+                        continue;
+                    }
+                    let Some(offset) =
+                        memchr::memchr2(b'"', b'\\', &input[index..])
+                    else {
+                        break;
+                    };
+                    index += offset;
+                    if input[index] == b'\\' {
                         self.escaped = true;
-                    } else if byte == b'"' {
+                    } else {
                         self.in_string = false;
                     }
-                } else {
-                    match byte {
-                        b'"' => self.in_string = true,
-                        b'{' | b'[' => self.depth += 1,
-                        b'}' | b']' => {
-                            self.depth = self.depth.saturating_sub(1)
-                        }
-                        _ => {}
-                    }
+                    index += 1;
+                    continue;
                 }
+                match input[index] {
+                    b'\n' if self.depth == 0 => {
+                        end = Some(index);
+                        break;
+                    }
+                    b'"' => self.in_string = true,
+                    b'{' | b'[' => self.depth += 1,
+                    b'}' | b']' => self.depth = self.depth.saturating_sub(1),
+                    _ => {}
+                }
+                index += 1;
             }
             let take = end.unwrap_or(input.len());
             // A CR belongs to the terminator; leave one byte of allowance until
@@ -249,6 +262,25 @@ mod tests {
             frames(&[pretty, tricky], 1024).unwrap(),
             [&pretty[..pretty.len() - 2], &tricky[..tricky.len() - 1]]
         );
+    }
+
+    #[test]
+    fn a_split_at_any_byte_frames_the_same_as_one_read() {
+        // Escapes, quotes and brackets inside strings, a string's last
+        // backslash at the end of a read, and a pretty-printed object.
+        let input: &[u8] = b"{\"s\": \"a\\\"}\\\\\", \"t\": \"\\\\\"}\n\
+            {\"return\": {\n  \"buf\": \"QUFB\\nQUFB\"\n}}\r\n\
+            {\"x\": [\"]\", \"[\\\"\", {\"}\": \"\\\\\"}]}\n";
+        let whole = frames(&[input], 1024).unwrap();
+        assert_eq!(whole.len(), 3);
+        for split in 1..input.len() {
+            let (head, tail) = input.split_at(split);
+            assert_eq!(
+                frames(&[head, tail], 1024).unwrap(),
+                whole,
+                "split at {split}"
+            );
+        }
     }
 
     #[test]

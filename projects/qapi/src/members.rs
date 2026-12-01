@@ -118,10 +118,12 @@ impl<'de> Visitor<'de> for Object {
         mut access: A,
     ) -> Result<Self::Value, A::Error> {
         let mut map = Map::new();
-        while let Some(key) = access.next_key::<String>()? {
-            if (self.knows)(&key) {
+        while let Some(key) =
+            access.next_key::<::qapi::__private::Key<'de>>()?
+        {
+            if (self.knows)(key.as_str()) {
                 let value = access.next_value::<Value>()?;
-                map.insert(key, value);
+                map.insert(key.0.into_owned(), value);
             } else {
                 access.next_value::<IgnoredAny>()?;
             }

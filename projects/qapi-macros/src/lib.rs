@@ -97,6 +97,13 @@ use syn::{DeriveInput, parse_macro_input};
 /// # }
 /// # pub mod __private {
 /// #     pub use serde;
+/// #     pub struct Key<'de>(pub std::borrow::Cow<'de, str>);
+/// #     impl Key<'_> { pub fn as_str(&self) -> &str { &self.0 } }
+/// #     impl<'de> serde::Deserialize<'de> for Key<'de> {
+/// #         fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+/// #             <std::borrow::Cow<'de, str>>::deserialize(d).map(Key)
+/// #         }
+/// #     }
 /// #     pub fn unavailable_type_message(name: &str) -> String {
 /// #         let (major, minor, patch) = super::qemu_version();
 /// #         format!("{name} is not available in QEMU {major}.{minor}.{patch}")

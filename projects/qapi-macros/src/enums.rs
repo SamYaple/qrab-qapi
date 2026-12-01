@@ -317,7 +317,7 @@ impl EnumExpansion<'_> {
                 fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
                 where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
                     #type_guard
-                    let #wire_var = <::std::string::String as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
+                    let #wire_var = <::qapi::__private::Key<'de> as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
                     match #wire_var.as_str() {
                         #(#arms)*
                         #(#unavailable)*

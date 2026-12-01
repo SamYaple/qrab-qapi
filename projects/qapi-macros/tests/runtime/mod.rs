@@ -30,6 +30,23 @@ pub mod __private {
         }
     }
 
+    /// `qrab-qapi`'s member name, borrowed when it can be; owned here.
+    pub struct Key<'de>(pub std::borrow::Cow<'de, str>);
+
+    impl Key<'_> {
+        pub fn as_str(&self) -> &str {
+            &self.0
+        }
+    }
+
+    impl<'de> serde::Deserialize<'de> for Key<'de> {
+        fn deserialize<D: serde::Deserializer<'de>>(
+            d: D,
+        ) -> Result<Self, D::Error> {
+            <std::borrow::Cow<'de, str>>::deserialize(d).map(Key)
+        }
+    }
+
     pub fn unavailable_error<E: serde::ser::Error>(name: &str) -> E {
         super::UNAVAILABLE.with_borrow_mut(|names| names.push(name.to_owned()));
         E::custom(unavailable_type_message(name))
