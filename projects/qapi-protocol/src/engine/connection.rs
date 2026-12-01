@@ -8,7 +8,7 @@ use crate::{
 };
 use serde_json::{Value, json, value::RawValue};
 use std::{
-    collections::{HashMap, VecDeque},
+    collections::{BTreeMap, BTreeSet, HashMap, VecDeque},
     os::fd::OwnedFd,
     sync::Arc,
     time::Instant,
@@ -56,6 +56,122 @@ struct Queued<W> {
     waiter: W,
 }
 
+/// The queue's length at which it first drops the requests whose waiter is
+/// gone, before they come up.
+const SWEEP_FLOOR: usize = 32;
+
+/// The requests waiting for a slot, each class (in-band, OOB) in submit
+/// order, and their deadlines, earliest first: taking the next request or
+/// the earliest deadline costs O(log n) in the queue's length, and
+/// expiring a request O(log n), not a pass over the queue.
+struct Queue<W> {
+    next: u64,
+    classes: [BTreeMap<u64, Queued<W>>; 2],
+    deadlines: BTreeSet<(Instant, u64)>,
+    // The length at which `sweep` next passes over the queue: twice the
+    // shortest since the last pass, and SWEEP_FLOOR at least.
+    sweep_at: usize,
+}
+
+impl<W> Queue<W> {
+    fn new() -> Self {
+        Self {
+            next: 0,
+            classes: [BTreeMap::new(), BTreeMap::new()],
+            deadlines: BTreeSet::new(),
+            sweep_at: SWEEP_FLOOR,
+        }
+    }
+
+    fn len(&self) -> usize {
+        self.classes[0].len() + self.classes[1].len()
+    }
+
+    /// Drop the requests whose waiter is gone, with their descriptors, once
+    /// the queue reaches twice the shortest it has been since the last
+    /// sweep, and [`SWEEP_FLOOR`] at least. While no slot frees, as when the
+    /// peer stops answering, nothing comes up to be dropped; this bounds
+    /// what such requests hold to that length, at O(1) per request, since
+    /// the queue doubles between two sweeps.
+    fn sweep(&mut self, live: &mut impl FnMut(&W) -> bool) {
+        if self.len() < self.sweep_at {
+            return;
+        }
+        let deadlines = &mut self.deadlines;
+        for class in &mut self.classes {
+            class.retain(|sequence, request| {
+                let keep = live(&request.waiter);
+                if !keep {
+                    deadlines.remove(&(request.deadline, *sequence));
+                }
+                keep
+            });
+        }
+        self.sweep_at = (2 * self.len()).max(SWEEP_FLOOR);
+    }
+
+    fn push(&mut self, request: Queued<W>) {
+        let sequence = self.next;
+        self.next += 1;
+        self.deadlines.insert((request.deadline, sequence));
+        self.classes[usize::from(request.oob)].insert(sequence, request);
+    }
+
+    fn has(&self, oob: bool) -> bool {
+        !self.classes[usize::from(oob)].is_empty()
+    }
+
+    /// The first request of a class.
+    fn pop(&mut self, oob: bool) -> Option<Queued<W>> {
+        let (sequence, request) = self.classes[usize::from(oob)].pop_first()?;
+        self.deadlines.remove(&(request.deadline, sequence));
+        self.shrunk();
+        Some(request)
+    }
+
+    /// Keep `sweep_at` at twice the shortest length since the last sweep.
+    fn shrunk(&mut self) {
+        self.sweep_at = self.sweep_at.min((2 * self.len()).max(SWEEP_FLOOR));
+    }
+
+    fn earliest(&self) -> Option<Instant> {
+        self.deadlines.first().map(|(deadline, _)| *deadline)
+    }
+
+    /// The requests whose deadline `now` reached, in submit order.
+    fn expire(&mut self, now: Instant) -> Vec<Queued<W>> {
+        let mut expired = Vec::new();
+        while let Some(&(deadline, sequence)) = self.deadlines.first()
+            && deadline <= now
+        {
+            self.deadlines.pop_first();
+            let request = self.classes[0]
+                .remove(&sequence)
+                .or_else(|| self.classes[1].remove(&sequence))
+                .expect("a queued deadline has its request");
+            expired.push((sequence, request));
+        }
+        self.shrunk();
+        // The deadlines are in time order, which a request with a shorter
+        // timeout than an earlier one breaks; the callers see submit order.
+        expired.sort_unstable_by_key(|(sequence, _)| *sequence);
+        expired.into_iter().map(|(_, request)| request).collect()
+    }
+
+    /// Every request, in submit order.
+    fn drain(&mut self) -> Vec<Queued<W>> {
+        self.deadlines.clear();
+        self.sweep_at = SWEEP_FLOOR;
+        let [in_band, oob] = &mut self.classes;
+        let mut all: Vec<_> = std::mem::take(in_band)
+            .into_iter()
+            .chain(std::mem::take(oob))
+            .collect();
+        all.sort_unstable_by_key(|(sequence, _)| *sequence);
+        all.into_iter().map(|(_, request)| request).collect()
+    }
+}
+
 struct Pending<W> {
     deadline: Instant,
     oob: bool,
@@ -91,7 +207,7 @@ struct Writing {
 /// - OOB requests go before queued in-band ones, since OOB exists to
 ///   overtake a busy in-band queue; each class goes in submit order, each
 ///   request as soon as its class has a slot. A queued request whose waiter
-///   is gone is dropped.
+///   is gone is dropped when it comes up, or earlier when the queue grows.
 /// - IDs count from 1; the handshake used 0. Other IDs, and IDs that are no
 ///   number, are not this client's and are ignored.
 /// - A queued request whose deadline passes fails with
@@ -107,7 +223,7 @@ pub(crate) struct QmpConnection<W> {
     event_limit: usize,
     oob: bool,
     last_id: u64,
-    queued: VecDeque<Queued<W>>,
+    queued: Queue<W>,
     pending: HashMap<u64, Pending<W>>,
     // Dispatched requests per class, in-band then OOB.
     in_flight: [usize; 2],
@@ -130,7 +246,7 @@ impl<W> QmpConnection<W> {
             event_limit: options.max_event_bytes,
             oob,
             last_id: 0,
-            queued: VecDeque::new(),
+            queued: Queue::new(),
             pending: HashMap::new(),
             in_flight: [0, 0],
             writing: None,
@@ -162,7 +278,7 @@ impl<W> QmpConnection<W> {
         if let Some(reason) = &self.closed {
             return Err((waiter, Error::Disconnected(reason.clone())));
         }
-        self.queued.push_back(Queued {
+        self.queued.push(Queued {
             json: request.json,
             fds: request.fds,
             oob: request.oob,
@@ -184,6 +300,7 @@ impl<W> QmpConnection<W> {
         if self.closed.is_some() {
             return None;
         }
+        self.queued.sweep(&mut live);
         if self.writing.is_none() {
             self.start_next(&mut live);
         }
@@ -194,12 +311,13 @@ impl<W> QmpConnection<W> {
     }
 
     fn start_next(&mut self, live: &mut impl FnMut(&W) -> bool) {
-        self.queued.retain(|request| live(&request.waiter));
-        while let Some(index) = self.next_queued() {
-            let Queued { mut json, fds, oob, deadline, waiter } = self
-                .queued
-                .remove(index)
-                .expect("the position is in the queue");
+        while let Some(oob) = self.next_class() {
+            let Queued { mut json, fds, oob, deadline, waiter } =
+                self.queued.pop(oob).expect("the class has a queued request");
+            // A request whose waiter is gone is dropped when it comes up.
+            if !live(&waiter) {
+                continue;
+            }
             let Some(id) = self.last_id.checked_add(1) else {
                 let reason =
                     Arc::new(Error::Protocol(ProtocolViolation::IdsExhausted));
@@ -226,14 +344,12 @@ impl<W> QmpConnection<W> {
         }
     }
 
-    /// The queued request to dispatch next: the first OOB one while OOB has
-    /// a slot, else the first in-band one while in-band has a slot.
-    fn next_queued(&self) -> Option<usize> {
-        [true, false].into_iter().find_map(|oob| {
-            if self.in_flight[usize::from(oob)] >= capacity(oob) {
-                return None;
-            }
-            self.queued.iter().position(|request| request.oob == oob)
+    /// The class to dispatch from next: OOB while it has a slot and a queued
+    /// request, else in-band while it has.
+    fn next_class(&self) -> Option<bool> {
+        [true, false].into_iter().find(|&oob| {
+            self.in_flight[usize::from(oob)] < capacity(oob)
+                && self.queued.has(oob)
         })
     }
 
@@ -303,9 +419,8 @@ impl<W> QmpConnection<W> {
 
     /// The earliest deadline of a queued or dispatched request.
     pub fn poll_timeout(&self) -> Option<Instant> {
-        let queued = self.queued.iter().map(|request| request.deadline);
         let dispatched = self.pending.values().map(|request| request.deadline);
-        queued.chain(dispatched).min()
+        self.queued.earliest().into_iter().chain(dispatched).min()
     }
 
     /// Expire the deadlines that `now` reached: queued requests fail before
@@ -315,18 +430,12 @@ impl<W> QmpConnection<W> {
         if self.closed.is_some() {
             return;
         }
-        let mut kept = VecDeque::with_capacity(self.queued.len());
-        for request in self.queued.drain(..) {
-            if request.deadline <= now {
-                self.outputs.push_back(Output::Reply(
-                    request.waiter,
-                    Err(Error::Timeout { phase: TimeoutPhase::BeforeDispatch }),
-                ));
-            } else {
-                kept.push_back(request);
-            }
+        for request in self.queued.expire(now) {
+            self.outputs.push_back(Output::Reply(
+                request.waiter,
+                Err(Error::Timeout { phase: TimeoutPhase::BeforeDispatch }),
+            ));
         }
-        self.queued = kept;
         let mut expired: Vec<u64> = self
             .pending
             .iter()
@@ -369,7 +478,7 @@ impl<W> QmpConnection<W> {
                 Err(Error::Disconnected(reason.clone())),
             ));
         }
-        for request in self.queued.drain(..) {
+        for request in self.queued.drain() {
             self.outputs.push_back(Output::Reply(
                 request.waiter,
                 Err(Error::Disconnected(reason.clone())),
@@ -632,6 +741,90 @@ mod tests {
     }
 
     #[test]
+    fn a_full_queue_drops_gone_waiters_and_closes_their_descriptors() {
+        let mut connection = connection(false);
+        let now = Instant::now();
+        let deadline = now + Duration::from_secs(30);
+        let in_band = fill_in_band_slots(&mut connection, now, deadline);
+        // The peer answers nothing, so no queued request comes up.
+        abandoned_getfds_are_swept(&mut connection, now, deadline, in_band);
+        assert_eq!(connection.queued.len(), 0);
+        assert_eq!(connection.poll_timeout(), Some(deadline));
+    }
+
+    #[test]
+    fn the_sweep_follows_the_queue_down_after_a_burst() {
+        let mut connection = connection(false);
+        let now = Instant::now();
+        let deadline = now + Duration::from_secs(30);
+        let in_band = fill_in_band_slots(&mut connection, now, deadline);
+        // A burst of 10,000 live requests, swept as it grows, expires
+        // before any is dispatched.
+        let burst_deadline = now + Duration::from_secs(1);
+        for waiter in in_band..in_band + 10_000 {
+            connection
+                .submit(request("query-status", false, burst_deadline), waiter)
+                .map_err(|(_, error)| error)
+                .unwrap();
+            assert!(connection.poll_transmit(now, |_| true).is_none());
+        }
+        let later = now + Duration::from_secs(2);
+        assert!(connection.poll_transmit(later, |_| true).is_none());
+        assert_eq!(connection.queued.len(), 0);
+        abandoned_getfds_are_swept(&mut connection, later, deadline, in_band);
+    }
+
+    /// Dispatch QMP_QUEUE_CAPACITY live requests, which fill the in-band
+    /// slots, and return how many.
+    fn fill_in_band_slots(
+        connection: &mut QmpConnection<u32>,
+        now: Instant,
+        deadline: Instant,
+    ) -> u32 {
+        let in_band = QMP_QUEUE_CAPACITY as u32;
+        for waiter in 0..in_band {
+            connection
+                .submit(request("query-status", false, deadline), waiter)
+                .map_err(|(_, error)| error)
+                .unwrap();
+        }
+        assert_eq!(write_all(connection, now).len(), in_band as usize);
+        in_band
+    }
+
+    /// Queue SWEEP_FLOOR getfd requests with a socket each, whose callers
+    /// stop waiting as ones with a shorter timeout would, and check that
+    /// the next transmit closes every socket. The waiters below
+    /// `live_below` still wait.
+    fn abandoned_getfds_are_swept(
+        connection: &mut QmpConnection<u32>,
+        now: Instant,
+        deadline: Instant,
+        live_below: u32,
+    ) {
+        use std::{io::Read, os::unix::net::UnixStream};
+        let first = 1_000_000;
+        let mut peers = Vec::new();
+        for waiter in first..first + SWEEP_FLOOR as u32 {
+            let (ours, peer) = UnixStream::pair().unwrap();
+            peer.set_nonblocking(true).unwrap();
+            let mut getfd = request("getfd", false, deadline);
+            getfd.json["arguments"] = json!({"fdname": format!("fd{waiter}")});
+            getfd.fds = vec![OwnedFd::from(ours)];
+            connection
+                .submit(getfd, waiter)
+                .map_err(|(_, error)| error)
+                .unwrap();
+            peers.push(peer);
+        }
+        let live = |waiter: &u32| *waiter < live_below;
+        assert!(connection.poll_transmit(now, live).is_none());
+        for mut peer in peers {
+            assert_eq!(peer.read(&mut [0]).unwrap(), 0, "its end was closed");
+        }
+    }
+
+    #[test]
     fn a_dispatched_request_keeps_its_slot_after_its_waiter_is_gone() {
         let mut connection = connection(false);
         let now = Instant::now();
@@ -675,6 +868,50 @@ mod tests {
         ));
         assert!(connection.close_reason().is_none());
         assert_eq!(connection.poll_timeout(), Some(later));
+    }
+
+    #[test]
+    fn a_deadline_inside_a_long_queue_expires_alone_and_the_rest_keep_order() {
+        let mut connection = connection(false);
+        let now = Instant::now();
+        let soon = now + Duration::from_millis(10);
+        let later = now + Duration::from_secs(10);
+        for waiter in 0..1000 {
+            let deadline = if waiter == 500 { soon } else { later };
+            connection
+                .submit(request("query-status", false, deadline), waiter)
+                .map_err(|(_, error)| error)
+                .unwrap();
+        }
+        assert_eq!(write_all(&mut connection, now).len(), 8);
+        assert_eq!(connection.poll_timeout(), Some(soon));
+        connection.handle_timeout(soon);
+        assert!(matches!(
+            outputs(&mut connection)[..],
+            [(
+                500,
+                Err(Error::Timeout { phase: TimeoutPhase::BeforeDispatch })
+            )]
+        ));
+        assert_eq!(connection.poll_timeout(), Some(later));
+        // Answer every request as it goes: the others follow in submit order.
+        let mut answered = Vec::new();
+        let mut id = 0;
+        loop {
+            for _ in write_all(&mut connection, soon) {}
+            if connection.queue_depth() == 0 {
+                break;
+            }
+            id += 1;
+            connection.handle_frame(&reply(id));
+            answered.extend(
+                outputs(&mut connection).into_iter().map(|(waiter, _)| waiter),
+            );
+        }
+        let expected: Vec<u32> =
+            (0..1000).filter(|&waiter| waiter != 500).collect();
+        assert_eq!(answered, expected);
+        assert!(connection.close_reason().is_none());
     }
 
     #[test]
