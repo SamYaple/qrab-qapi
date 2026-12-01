@@ -6,6 +6,26 @@ the version numbers follow the policy in the repository's
 `docs/versioning.md`. Each entry names the QEMU baseline, the newest QEMU
 release that its types are generated from.
 
+## 0.2.1
+
+QEMU baseline: 11.1.4. The generated sources are unchanged.
+
+- Decoding a union or a struct with flattened bases keeps only the
+  members that it names. An unknown member that a guest agent pads a
+  reply with no longer becomes a `serde_json::Value` tree several times
+  its size: an 8 MiB `guest-get-cpustats` reply padded so peaked at
+  385 MiB, and now decodes in the memory of a plain struct.
+  `query-qmp-schema` decodes in about half the time. A type that names
+  no members, such as the free-form arguments of `device_add`, keeps
+  every member, as before.
+- Member names decode without an allocation each, so a large reply such
+  as `qom-list-types` decodes as fast as an equivalent `serde` derive.
+- Decode errors that quote a peer's value show it escaped and bounded,
+  at most 512 bytes, and an array where an object belongs is named as
+  an array instead of quoted.
+- Requires `qrab-qapi-macros` 0.2.0 exactly, whose expansion does the
+  above, and `qrab-qapi-core` 0.1.1.
+
 ## 0.2.0
 
 QEMU baseline: 11.1.4.

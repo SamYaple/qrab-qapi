@@ -5,6 +5,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
+## 0.2.2
+
+- `RemoteError`'s message, and so that of `Error::Remote`, shows the
+  peer's class and description escaped and bounded: control characters,
+  line and paragraph separators and bidirectional formatting characters
+  as `\u{..}` escapes, each cut once 512 bytes are shown, with a count
+  of the bytes left out. A guest agent chooses both, so a host that logs
+  the error no longer takes the guest's line breaks or terminal escapes
+  into its log. The `class` and `desc` fields keep the text verbatim;
+  read them, not the message, to match on it.
+- QMP requests that wait for a slot cost O(log N) to queue, take and
+  expire, instead of a pass over the whole queue on every driver
+  iteration: 60,000 queued commands took 88 s against a peer that
+  answered at once, and now take 0.36 s.
+- Framing skips through string bodies with `memchr`, a new dependency
+  that `serde_json` already has, and reads up to 64 KiB at a time: a
+  48 MiB `guest-file-read` reply decodes in about half the time.
+- `ClientOptions::event_capacity` states the event queue's worst case:
+  about 2 GiB at the defaults, for a consumer that stops reading.
+- Requires `qrab-qapi-core` 0.1.1.
+
 ## 0.2.1
 
 - The client sends file descriptors with rustix instead of nix, which is

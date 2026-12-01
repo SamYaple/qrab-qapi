@@ -1,6 +1,6 @@
 [package]
 name = "qrab-qapi-macros"
-version = "0.1.0"
+version = "0.2.0"
 description = "Attribute macro for the generated QEMU QAPI types of qrab-qapi"
 edition.workspace = true
 rust-version.workspace = true

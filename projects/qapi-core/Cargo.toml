@@ -1,6 +1,6 @@
 [package]
 name = "qrab-qapi-core"
-version = "0.1.0"
+version = "0.1.1"
 description = "The runtime of the QEMU QMP and guest agent (QGA) types of qrab-qapi: their traits and version contexts"
 edition.workspace = true
 rust-version.workspace = true
