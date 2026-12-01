@@ -20,6 +20,16 @@ pub mod __private {
     pub use serde;
     pub use serde_json;
 
+    /// `qrab-qapi`'s bound on peer text in messages; the tests' messages
+    /// are short, so it shows its value whole.
+    pub struct Bounded<T>(pub T);
+
+    impl<T: std::fmt::Display> std::fmt::Display for Bounded<T> {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.0.fmt(f)
+        }
+    }
+
     pub fn unavailable_error<E: serde::ser::Error>(name: &str) -> E {
         super::UNAVAILABLE.with_borrow_mut(|names| names.push(name.to_owned()));
         E::custom(unavailable_type_message(name))

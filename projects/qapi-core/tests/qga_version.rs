@@ -48,3 +48,11 @@ fn components_that_are_not_u32_name_the_component() {
         assert!(error.to_string().contains(&component.to_string()), "{error}");
     }
 }
+
+#[test]
+fn a_version_of_a_million_parts_is_refused_without_splitting_them_all() {
+    let version = ".".repeat(1_000_000);
+    let error = qapi_core::parse_qga_version(&version).unwrap_err();
+    assert_eq!(error.input(), version, "the refused string is kept");
+    assert!(error.to_string().len() < 1024, "and shown bounded");
+}

@@ -119,6 +119,10 @@ thread_local! {
     static SERIALIZATION_VERSION: Cell<Option<(u32, u32, u32)>> = const { Cell::new(None) };
 }
 
+mod bounded;
+#[doc(hidden)]
+pub use bounded::Bounded;
+
 /// Scope QAPI serialization and historical wire layouts to a peer's version.
 /// QMP and QGA clients use this for requests and replies, so different releases
 /// can coexist.
@@ -374,7 +378,8 @@ pub fn parse_qga_version(
     version: &str,
 ) -> Result<(u32, u32, u32), VersionParseError> {
     let trimmed = version.trim().trim_start_matches(['v', 'V']);
-    let parts: Vec<&str> = trimmed.split('.').collect();
+    // A release has three or four parts: more go to the fifth, unsplit.
+    let parts: Vec<&str> = trimmed.splitn(5, '.').collect();
     let error = |kind| VersionParseError { input: version.to_owned(), kind };
     let component = |which, text: &str| {
         // `u32::from_str` takes a leading `+`, which no release has; parsed
@@ -406,7 +411,7 @@ pub fn parse_qga_version(
 
 /// [`parse_qga_version`] refused a version string.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
-#[error("invalid guest agent version {input:?}: {kind}")]
+#[error("invalid guest agent version {}: {kind}", Bounded(format_args!("{:?}", .input)))]
 pub struct VersionParseError {
     input: String,
     kind: VersionParseErrorKind,

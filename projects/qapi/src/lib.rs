@@ -42,7 +42,7 @@ pub mod __private {
     pub use crate::members::{
         KnowsAll, KnowsSome, Probe, QapiMembers, deserialize_object,
     };
-    pub use qapi_core::{unavailable_error, unavailable_type_message};
+    pub use qapi_core::{Bounded, unavailable_error, unavailable_type_message};
     pub use serde;
     pub use serde_json;
 }

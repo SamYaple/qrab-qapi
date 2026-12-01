@@ -480,7 +480,7 @@ impl EnumExpansion<'_> {
                     let mut #errors: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
                     #(#tries)*
                     #(#unavailable)*
-                    let mut #message = ::std::format!("no variant of {} accepts {}", #name_str, #value);
+                    let mut #message = ::std::format!("no variant of {} accepts {}", #name_str, ::qapi::__private::Bounded(&#value));
                     if let ::core::option::Option::Some(#version) = ::qapi::scoped_qemu_version() {
                         #message.push_str(&::std::format!(" in QEMU {}.{}.{}", #version.0, #version.1, #version.2));
                     }

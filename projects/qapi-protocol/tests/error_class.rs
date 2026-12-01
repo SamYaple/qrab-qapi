@@ -22,3 +22,20 @@ fn an_unknown_class_stays_a_string() {
     assert_eq!(error.known_class(), None);
     assert_eq!(error.class, "FutureClass");
 }
+
+#[test]
+fn a_peer_s_error_text_is_shown_escaped_and_bounded() {
+    // A guest agent chooses its error text: a log line of it can hold no
+    // newline, terminal escape or reordering mark, nor megabytes of it.
+    let error = RemoteError::new("Generic\nError", "a\nb\u{1b}[31m\u{202e}c");
+    let shown = error.to_string();
+    assert!(!shown.contains(['\n', '\u{1b}', '\u{202e}']), "{shown}");
+    assert_eq!(shown, r"Generic\u{a}Error: a\u{a}b\u{1b}[31m\u{202e}c");
+    assert_eq!(
+        error.desc, "a\nb\u{1b}[31m\u{202e}c",
+        "the field stays verbatim"
+    );
+    let long = RemoteError::new("GenericError", "x".repeat(8 << 20));
+    assert!(long.to_string().len() < 1024);
+    assert!(long.to_string().ends_with("more bytes)"));
+}

@@ -99,8 +99,9 @@ struct Object {
 impl Object {
     fn not_object<E: de::Error>(&self, found: impl fmt::Display) -> E {
         E::custom(format_args!(
-            "{}: expected an object, found {found}",
-            self.name
+            "{}: expected an object, found {}",
+            self.name,
+            ::qapi::__private::Bounded(&found)
         ))
     }
 }
