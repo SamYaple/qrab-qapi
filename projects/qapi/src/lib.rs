@@ -39,10 +39,15 @@ pub use qapi_macros::qapi;
 /// part of that API and may change in any release.
 #[doc(hidden)]
 pub mod __private {
+    pub use crate::members::{
+        KnowsAll, KnowsSome, Probe, QapiMembers, deserialize_object,
+    };
     pub use qapi_core::{unavailable_error, unavailable_type_message};
     pub use serde;
     pub use serde_json;
 }
+
+mod members;
 
 #[doc(inline)]
 pub use qapi_core::{

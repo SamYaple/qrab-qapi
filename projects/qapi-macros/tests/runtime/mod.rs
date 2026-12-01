@@ -7,8 +7,16 @@
 
 use std::cell::{Cell, RefCell};
 
+/// The members a flattened struct buffers, shared with `qrab-qapi` itself.
+#[path = "../../../qapi/src/members.rs"]
+mod members;
+
 /// What the expansion uses besides the public API.
 pub mod __private {
+    #[allow(unused_imports, reason = "only flattened structs use them")]
+    pub use super::members::{
+        KnowsAll, KnowsSome, Probe, QapiMembers, deserialize_object,
+    };
     pub use serde;
     pub use serde_json;
 

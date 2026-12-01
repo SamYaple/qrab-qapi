@@ -242,6 +242,45 @@ impl StructExpansion<'_> {
         })
     }
 
+    /// The wire names the struct decodes from an object: its members', its
+    /// flattened bases' and its union branches', and `data` for a historical
+    /// simple union. A flattened struct that holds it buffers only these.
+    pub(crate) fn members_impl(&mut self) -> TokenStream2 {
+        let name = self.name;
+        let wire = self.names.ident("wire");
+        let mut wires: std::collections::BTreeSet<String> =
+            self.members().map(FieldInfo::wire).collect();
+        if !self.ta.simple_union.is_empty() {
+            wires.insert("data".to_owned());
+        }
+        let own = if wires.is_empty() {
+            quote! { false }
+        } else {
+            let wires = wires.iter();
+            quote! { ::core::matches!(#wire, #(#wires)|*) }
+        };
+        let flattened =
+            self.fields.iter().filter(|field| field.is_flattened()).map(
+                |field| {
+                    let ty = &field.ty;
+                    quote! { || {
+                        #[allow(unused_imports)]
+                        use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
+                        #[allow(clippy::needless_borrow)]
+                        (&::qapi::__private::Probe::<#ty>::NEW).knows(#wire)
+                    } }
+                },
+            );
+        quote! {
+            #[allow(deprecated)]
+            impl ::qapi::__private::QapiMembers for #name {
+                fn knows(#wire: &str) -> bool {
+                    #own #(#flattened)*
+                }
+            }
+        }
+    }
+
     /// A struct with flattened bases or a union: decoded from the whole JSON
     /// object, whose members its fields take out before the bases decode
     /// the rest and the union its branch.
@@ -250,9 +289,7 @@ impl StructExpansion<'_> {
         let name_str = self.name_str.clone();
         let deserializer_ty = self.names.ty("Deserializer");
         let deserializer = self.names.ident("deserializer");
-        let value = self.names.ident("value");
         let map = self.names.ident("map");
-        let other = self.names.ident("other");
         let payload = self.names.ident("payload");
         let tag = self.names.ident("tag");
         let result = self.names.ident("result");
@@ -469,20 +506,17 @@ impl StructExpansion<'_> {
         let map_mut = (self.members().next().is_some()
             || payload_last.is_some())
         .then(|| quote! { mut });
-        let not_object = custom(quote! {
-            ::std::format!("{}: expected an object, found {}", #name_str, #other)
-        });
         Ok(quote! {
             #[allow(deprecated)]
             impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
                 fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
                 where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
                     #type_guard
-                    let #value = <::qapi::__private::serde_json::Value as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
-                    let #map_mut #map = match #value {
-                        ::qapi::__private::serde_json::Value::Object(#map) => #map,
-                        #other => return ::core::result::Result::Err(#not_object),
-                    };
+                    let #map_mut #map = ::qapi::__private::deserialize_object(
+                        #deserializer,
+                        #name_str,
+                        <Self as ::qapi::__private::QapiMembers>::knows,
+                    )?;
                     #payload_first
                     #(#members)*
                     #alternate_slots

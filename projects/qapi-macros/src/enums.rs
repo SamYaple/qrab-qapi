@@ -155,7 +155,9 @@ pub(crate) fn gen_enum(
         );
         let de = expansion.alternate_de();
         let flat_union = if ta.union_branch.is_some() {
-            expansion.flat_union()
+            let flat_union = expansion.flat_union();
+            let members = expansion.members_impl();
+            quote! { #flat_union #members }
         } else {
             TokenStream2::new()
         };
@@ -486,6 +488,33 @@ impl EnumExpansion<'_> {
                         #message.push_str(&::std::format!(" ({})", #errors.join("; ")));
                     }
                     ::core::result::Result::Err(::qapi::__private::serde::de::Error::custom(#message))
+                }
+            }
+        }
+    }
+
+    /// The wire names a union branch enum decodes from an object, for the
+    /// flattened struct that holds it: each branch's.
+    fn members_impl(&mut self) -> TokenStream2 {
+        let name = self.name;
+        let wire = self.names.ident("wire");
+        let branches =
+            self.variants.iter().filter_map(|variant| match &variant.kind {
+                VariantKind::Tuple(ty) => Some(quote! {
+                    || {
+                        #[allow(unused_imports)]
+                        use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
+                        #[allow(clippy::needless_borrow)]
+                        (&::qapi::__private::Probe::<#ty>::NEW).knows(#wire)
+                    }
+                }),
+                VariantKind::Unit => None,
+            });
+        quote! {
+            #[allow(deprecated)]
+            impl ::qapi::__private::QapiMembers for #name {
+                fn knows(#wire: &str) -> bool {
+                    false #(#branches)*
                 }
             }
         }

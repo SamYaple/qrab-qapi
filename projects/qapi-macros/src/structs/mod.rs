@@ -193,11 +193,13 @@ pub(crate) fn gen_struct(
         TokenStream2::new()
     };
     let display = expansion.display();
+    let members = expansion.members_impl();
     let construction =
         construct::construction(&struct_name, &input_ast.vis, &fields);
     Ok(quote! {
         #ser
         #de
+        #members
         #command
         #event
         #display

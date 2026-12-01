@@ -33,10 +33,12 @@ frame waiting for a newline.
 The client never parses a message's envelope into a `serde_json::Value` tree,
 which can take many times its JSON's size in memory: it reads the envelope as
 borrowed raw JSON and gives the payload's bytes to the return type to decode.
-Plain structs, enums and lists decode straight from those bytes. Unions,
-alternates, structs with flattened bases and members whose type changed between
-releases are buffered as a `Value` while they decode, as in the replies of
-`query-qmp-schema` and `query-cpus-fast`; the message size limit bounds them.
+Plain structs, enums and lists decode straight from those bytes. Unions and
+structs with flattened bases buffer the members that they, their bases or their
+branches name as a `Value` while they decode, as in the replies of
+`query-qmp-schema` and `query-cpus-fast`, and skip any other member unread.
+Alternates and members whose type changed between releases buffer their own
+value; the message size limit bounds them.
 The raw calls decode into the type the caller names, which may be a `Value`.
 
 QMP validates the typed greeting and sends a correlated `qmp_capabilities`
