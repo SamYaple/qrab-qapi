@@ -1,9 +1,9 @@
 # Contributing to qrab-qapi
 
 Thank you for your interest in qrab-qapi. This guide covers the checks to
-run, the rules for generated code, the pull request flow, signed commits and
-the Developer Certificate of Origin (DCO) sign-off. qrab-qapi is a subproject of
-[qrab](https://github.com/qrab-dev/qrab) and follows its governance and
+run, the rules for generated code, the pull request flow, commit signing and
+the Developer Certificate of Origin (DCO) sign-off. qrab-qapi is a subproject
+of [qrab](https://github.com/qrab-dev/qrab) and follows its governance and
 contribution policies; this file adapts them to these crates. Everyone who
 takes part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -182,8 +182,8 @@ has the details and the reasoning.
    branch of your fork, based on the current `main`. Every change comes from
    a fork, the maintainers' own included: no branch other than `main` is
    pushed to this repository.
-2. **Sign off every commit** (see below), and sign it if you can (see
-   [Signed commits](#signed-commits)).
+2. **Sign off every commit** (see below). Signing commits is optional (see
+   [Signing commits](#signing-commits)).
 3. **Open a pull request** against `main`. Fill in the template: what the
    change does, why, and how you tested it. Keep a pull request to one
    logical change; split unrelated fixes into separate pull requests.
@@ -191,8 +191,9 @@ has the details and the reasoning.
    `test`, `cargo-deny` and `check-qapi`, and the `DCO` check verifies every
    commit's sign-off. `check-qapi` needs the QEMU source and takes longer
    than the others. The `msrv` and `semver` jobs (see
-   [above](#minimum-rust-version-and-api-compatibility)) run as well. The branch must sit on top of the current `main`, so that
-   `main` can be fast-forwarded to it; rebase it when `main` has moved.
+   [above](#minimum-rust-version-and-api-compatibility)) run as well. The
+   branch must sit on top of the current `main`, so that `main` can be
+   fast-forwarded to it.
 5. **Get a code owner's review.** A maintainer listed in
    [.github/CODEOWNERS](.github/CODEOWNERS) must approve the latest push, and
    every review thread must be resolved. Pushing new commits dismisses
@@ -206,34 +207,35 @@ has the details and the reasoning.
    everyone, maintainers included.
 
 Because `main` is fast-forwarded to your branch, each commit lands on `main`
-as it is. Make every commit build and pass the checks, and tidy the series
-(squash fixups, reword messages) before it lands. Address review feedback
-with new commits or by amending; either is fine, as long as every commit is
-signed off.
+exactly as it is on the branch. Make every commit build and pass the
+checks, and tidy the series (squash fixups, reword messages) before it
+lands. Address review feedback with new commits or by amending; either is
+fine, as long as every commit is signed off. When `main` moves before your
+pull request lands, rebase your branch onto it and push again; the new head
+needs a fresh approval. Maintainers do not push to your branch. If your
+pull request has fallen behind, a maintainer may instead land your commits
+rebased onto `main` in a pull request of their own: your authorship,
+message and sign-off stay, the maintainer becomes the committer and signs
+them, and your pull request is closed with a link to it.
 
-## Signed commits
+## Signing commits
 
-Every commit on `main` carries a verified signature: the repository's rules
-require signed commits for everyone. Maintainers sign with a hardware
-security key, so every signature and every push to `main` needs a physical
-touch; no automation can sign or land a change on its own.
+Signing your commits is optional. If you sign them, use an SSH or GPG key
+that you have added to your GitHub account as a signing key
+(`git commit -S`, or set `commit.gpgsign`), so that GitHub shows each commit
+as Verified; GitHub's guide to
+[commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification)
+explains the setup. A pull request whose commits carry a signature GitHub
+cannot verify does not land; drop or fix such a signature.
 
-Your commits can meet this rule in one of two ways:
-
-- **Sign them yourself** with an SSH or GPG key that you have added to your
-  GitHub account as a signing key (`git commit -S`, or set
-  `commit.gpgsign`), so that GitHub shows each commit as Verified. GitHub's
-  guide to
-  [commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification)
-  explains the setup. The maintainer then lands your commits unchanged.
-- **Leave them unsigned**, and the maintainer re-signs them as the committer
-  before landing them. Your authorship, message and sign-off are kept; the
-  committer and the SHAs change, and the re-signed commits go through CI
-  again before `main` is fast-forwarded to them.
+The coding agents commit under a maintainer's name. Every commit with that
+maintainer as author or committer, and every commit of a pull request that
+an app opened, carries that maintainer's security-key signature, which no
+agent can make. That includes your commits when a maintainer rebases them.
 
 A signature records who committed a change; the `Signed-off-by` line is your
-DCO certification. They are separate, and the DCO sign-off is required either
-way.
+DCO certification. They are separate, and the DCO sign-off is required
+either way.
 
 ## Developer Certificate of Origin
 
@@ -263,8 +265,7 @@ until it passes.
 ## Commit messages
 
 Commit messages follow the 50/72 rules. The maintainers hold their own
-commits to them strictly; for contributions they are recommended, and a
-maintainer may reword a message before landing it.
+commits to them strictly; for contributions they are recommended.
 
 - Write the subject in the imperative mood ("Add guest-ssh to the QGA
   client", not "Added" or "Adds"), at most 50 characters, starting with an

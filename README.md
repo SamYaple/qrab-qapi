@@ -195,7 +195,7 @@ security problems privately as described in [SECURITY.md](SECURITY.md).
 ## Contributing
 
 Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the
-checks, the pull request flow, signed commits and the Developer Certificate
+checks, the pull request flow, commit signing and the Developer Certificate
 of Origin sign-off. Everyone who takes part follows the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 

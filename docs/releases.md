@@ -26,6 +26,10 @@ On `main`, through a pull request like any other change:
 - an entry for the new version at the top of each released crate's
   `CHANGELOG.md`, which for `qrab-qapi` names the QEMU baseline.
 
+The release-tag rules accept a tag only on a signed commit, so the release
+commit is a maintainer's, signed with their key; a contributor's commit may
+be unsigned.
+
 ## 2. Check a clean checkout
 
 The release commit, C below, must have passed CI on `main`. In a fresh
