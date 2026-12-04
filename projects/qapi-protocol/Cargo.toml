@@ -68,7 +68,8 @@ thiserror = { workspace = true }
 # Skipping string bodies when framing large replies.
 memchr = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true, features = ["raw_value"] }
+# raw_value is a feature from 1.0.29 on.
+serde_json = { version = "1.0.29", features = ["raw_value"] }
 qapi-core = { workspace = true }
 
 # Each feature that needs Tokio names the Tokio features it uses.
