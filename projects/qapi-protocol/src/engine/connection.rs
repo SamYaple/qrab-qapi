@@ -499,6 +499,7 @@ impl<W> QmpConnection<W> {
 
     /// Dispatched requests awaiting a reply, whose callers may have stopped
     /// waiting.
+    #[cfg(any(feature = "tokio", feature = "async-io", test))]
     pub fn queue_depth(&self) -> usize {
         self.pending.len()
     }

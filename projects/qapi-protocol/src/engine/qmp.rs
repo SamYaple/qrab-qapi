@@ -72,7 +72,8 @@ enum Step {
 /// What a finished QMP handshake learned.
 pub(crate) struct Established {
     pub greeting: Greeting,
-    /// Whether the peer offered OOB, which the handshake then enabled.
+    /// Whether the handshake enabled OOB: the client uses it and the peer
+    /// offered it.
     pub oob: bool,
     /// The reply to the probe, `None` when it was off or refused.
     pub commands: Option<PeerCommands>,
@@ -83,7 +84,8 @@ pub(crate) struct Established {
 
 /// The QMP handshake: the greeting, `qmp_capabilities`, and with
 /// [`ClientOptions::probe_commands`] one `query-commands`, each request with
-/// ID 0, under one deadline that the client enforces.
+/// ID 0, under one deadline that the client enforces. It enables OOB for a
+/// client that uses it, when the peer offers it.
 ///
 /// The client writes each frame of [`poll_transmit`](Self::poll_transmit)
 /// before it reads on, and passes every message to
@@ -92,6 +94,7 @@ pub(crate) struct Established {
 pub(crate) struct QmpHandshake {
     step: Step,
     probe: bool,
+    uses_oob: bool,
     limit: usize,
     event_limit: usize,
     greeting: Option<Greeting>,
@@ -102,10 +105,13 @@ pub(crate) struct QmpHandshake {
 }
 
 impl QmpHandshake {
-    pub fn new(options: &ClientOptions) -> Self {
+    /// The handshake of a client that `uses_oob`, or that never sends an
+    /// out-of-band request and so leaves OOB off.
+    pub fn new(options: &ClientOptions, uses_oob: bool) -> Self {
         Self {
             step: Step::Greeting,
             probe: options.probe_commands,
+            uses_oob,
             limit: options.max_message_bytes,
             event_limit: options.max_event_bytes,
             greeting: None,
@@ -140,7 +146,8 @@ impl QmpHandshake {
                 .map_err(|error| {
                     Error::Protocol(ProtocolViolation::InvalidGreeting(error))
                 })?;
-            self.oob = greeting.capabilities.iter().any(|cap| cap == "oob");
+            self.oob = self.uses_oob
+                && greeting.capabilities.iter().any(|cap| cap == "oob");
             let mut request = json!({"execute": "qmp_capabilities", "id": 0});
             if self.oob {
                 request["arguments"] = json!({"enable": ["oob"]});
@@ -238,7 +245,10 @@ mod tests {
     }
 
     fn handshake(probe: bool) -> QmpHandshake {
-        QmpHandshake::new(&ClientOptions::default().with_probe_commands(probe))
+        QmpHandshake::new(
+            &ClientOptions::default().with_probe_commands(probe),
+            true,
+        )
     }
 
     #[test]
@@ -289,6 +299,22 @@ mod tests {
         assert!(established.commands.is_none());
     }
 
+    #[test]
+    fn a_client_that_does_not_use_oob_leaves_it_off_when_offered() {
+        let mut handshake = QmpHandshake::new(&ClientOptions::default(), false);
+        handshake.handle_frame(GREETING).unwrap();
+        assert_eq!(
+            json_of(&handshake.poll_transmit().unwrap()),
+            json!({"execute": "qmp_capabilities", "id": 0})
+        );
+        handshake.handle_frame(br#"{"return": {}, "id": 0}"#).unwrap();
+        handshake.poll_transmit().expect("the probe follows");
+        handshake.handle_frame(br#"{"return": [], "id": 0}"#).unwrap();
+        let established = handshake.finish();
+        assert!(!established.oob);
+        assert_eq!(established.greeting.capabilities, ["oob"]);
+    }
+
     /// Handle `frame` as a client does: then write what the handshake
     /// answers with, if anything.
     fn answer(handshake: &mut QmpHandshake, frame: &[u8]) {
@@ -311,7 +337,7 @@ mod tests {
     #[test]
     fn events_before_a_reply_are_kept_in_order_and_large_ones_dropped() {
         let options = ClientOptions::default().with_max_event_bytes(80);
-        let mut handshake = QmpHandshake::new(&options);
+        let mut handshake = QmpHandshake::new(&options, true);
         let large = format!(
             r#"{{"event": "BLOB", "data": {{"x": "{}"}}, "timestamp": {{"seconds": 1, "microseconds": 2}}}}"#,
             "y".repeat(80)
@@ -345,7 +371,7 @@ mod tests {
             Err(Error::Protocol(ProtocolViolation::MissingGreeting))
         ));
         assert!(matches!(
-            QmpHandshake::new(&ClientOptions::default())
+            QmpHandshake::new(&ClientOptions::default(), true)
                 .handle_frame(br#"{"QMP": {"capabilities": []}}"#),
             Err(Error::Protocol(ProtocolViolation::InvalidGreeting(_)))
         ));
@@ -379,7 +405,7 @@ mod tests {
             handshake.handle_frame(br#"{"return": {"x": 1}, "id": 0}"#),
             Err(Error::Protocol(ProtocolViolation::CapabilitiesReply))
         ));
-        let mut handshake = QmpHandshake::new(&ClientOptions::default());
+        let mut handshake = QmpHandshake::new(&ClientOptions::default(), true);
         answer(&mut handshake, GREETING);
         assert!(matches!(
             handshake.handle_frame(br#"{"error": {"class": "GenericError", "desc": "no"}, "id": 0}"#),

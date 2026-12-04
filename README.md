@@ -1,6 +1,6 @@
 # qrab-qapi
 
-Rust types and async clients for QEMU's QAPI protocols: the QEMU Machine
+Rust types and clients for QEMU's QAPI protocols: the QEMU Machine
 Protocol (QMP) and the QEMU Guest Agent protocol (QGA). The types are
 generated from QEMU's own QAPI schemas across every stable release, so each
 command, event, type, field and variant carries the QEMU version that
@@ -13,7 +13,7 @@ against the version of the peer you are talking to.
 | --- | --- | --- |
 | [`qrab-qapi`](projects/qapi/README.md) | `qapi` | Generated QMP and QGA types, with the runtime of `qrab-qapi-core` re-exported |
 | [`qrab-qapi-core`](projects/qapi-core/README.md) | `qapi_core` | The runtime of the types: the `QapiCommand`, `QapiEvent` and `PreconfigSafe` traits and the version contexts |
-| [`qrab-qapi-protocol`](projects/qapi-protocol/README.md) | `qapi_protocol` | Async Unix-socket QMP and QGA clients on Tokio, plus bounded mock servers for tests |
+| [`qrab-qapi-protocol`](projects/qapi-protocol/README.md) | `qapi_protocol` | Unix-socket QMP and QGA clients, async on Tokio or async-io and blocking, plus bounded mock servers for tests |
 | [`qrab-qapi-macros`](projects/qapi-macros/README.md) | `qapi_macros` | The `#[qapi(...)]` attribute: version-aware Serde and trait implementations |
 | [`qrab-qapi-codegen`](projects/qapi-codegen/README.md) | `qapi_codegen` | Parses QEMU's QAPI schema language and generates the unified, version-annotated Rust types |
 
@@ -89,12 +89,15 @@ println!("running: {}", status.running);
 qmp.shutdown().await;
 ```
 
+That is the Tokio client, the default. The same calls exist on async-io,
+for smol and async-std, and as blocking calls with no runtime.
+
 Each crate's README has more:
 
 - [qrab-qapi](projects/qapi/README.md): the generated types, their QEMU
   lifetimes and the `schema-docs` feature;
 - [qrab-qapi-protocol](projects/qapi-protocol/README.md): connecting to
-  QEMU;
+  QEMU on each runtime, and without one;
 - [qrab-qapi-macros](projects/qapi-macros/README.md): the `#[qapi(...)]`
   attribute;
 - [qrab-qapi-codegen](projects/qapi-codegen/README.md): the generator and its

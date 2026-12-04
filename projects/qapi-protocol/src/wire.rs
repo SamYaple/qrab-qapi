@@ -57,6 +57,14 @@ pub(crate) fn command<C: QapiCommand>(
     request(C::NAME, args, oob)
 }
 
+/// The refusal of a typed command that sends no success response, which a
+/// call would wait for until its deadline.
+pub(crate) fn no_success_response<C: QapiCommand>() -> Error {
+    Error::InvalidRequest(InvalidRequestKind::NoSuccessResponse {
+        command: C::NAME.into(),
+    })
+}
+
 /// Refuse a raw command `name` that the peer did not list. Without a list,
 /// any name goes to the peer.
 pub(crate) fn offered(

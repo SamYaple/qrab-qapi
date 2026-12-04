@@ -1,5 +1,21 @@
 #![forbid(unsafe_code)]
-#![doc = include_str!("../README.md")]
+// docs.rs shows which feature each item needs.
+#![cfg_attr(docsrs, feature(doc_cfg))]
+// The documentation links to the async clients, which a build without them
+// does not have.
+#![cfg_attr(
+    not(any(feature = "tokio", feature = "async-io")),
+    allow(rustdoc::broken_intra_doc_links)
+)]
+// The README is the front page of every build. Its examples use every
+// client, so they are tested only in a build that has them all.
+#![cfg_attr(
+    any(
+        not(doctest),
+        all(feature = "tokio", feature = "async-io", feature = "blocking")
+    ),
+    doc = include_str!("../README.md")
+)]
 //!
 //! Each connection owns its version and lifecycle. [`Qmp`] describes the
 //! QMP client's cancellation and timeout semantics.
@@ -8,27 +24,33 @@
 //! repository's `docs/protocol.md` describes the client lifecycle, the mock
 //! server API and the internals, and `docs/testing.md` the tests.
 
-#[cfg(feature = "tokio")]
+#[cfg(feature = "async-io")]
+pub mod async_io;
+#[cfg(feature = "blocking")]
+pub mod blocking;
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
 mod engine;
-#[cfg(feature = "tokio")]
+#[cfg(feature = "mock")]
 mod framing;
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
+mod os;
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 pub mod qga;
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 mod qmp;
 #[cfg(feature = "mock")]
 pub mod server;
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 mod socket;
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
 mod wire;
 
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
 pub use engine::{Greeting, QMP_QUEUE_CAPACITY, QemuVersion, VersionInfo};
 use qapi_core::QapiCommand;
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 pub use qmp::{Qmp, QmpDriver, QmpEvents};
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 pub use socket::Socket;
 use std::{collections::BTreeSet, fmt, sync::Arc, time::Duration};
 
@@ -373,7 +395,7 @@ pub struct PeerCommands {
 }
 
 impl PeerCommands {
-    #[cfg(feature = "tokio")]
+    #[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
     pub(crate) fn new(
         enabled: impl IntoIterator<Item = String>,
         disabled: impl IntoIterator<Item = String>,
@@ -400,7 +422,7 @@ impl PeerCommands {
     }
 
     /// Why the peer cannot run `name`, if it cannot.
-    #[cfg(feature = "tokio")]
+    #[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
     pub(crate) fn refusal(&self, name: &str) -> Option<Unavailability> {
         if self.offers(name) {
             None
@@ -445,7 +467,7 @@ impl Required {
 
     /// Why a peer of `version`, with the command list `peer` if it gave
     /// one, cannot run the command: its release first, then its list.
-    #[cfg(feature = "tokio")]
+    #[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
     pub(crate) fn refusal(
         &self,
         version: (u32, u32, u32),
@@ -462,7 +484,7 @@ impl Required {
 
 /// Check every command of `required` against a peer, and list all those it
 /// cannot run.
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
 pub(crate) fn require(
     required: &[Required],
     version: (u32, u32, u32),
@@ -530,6 +552,9 @@ impl fmt::Display for TimeoutPhase {
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct ClientOptions {
+    /// How long a client waits for its connection. A listener whose backlog
+    /// is full, as QEMU's is while its monitor serves one client and others
+    /// already wait for it, is waited for until this passes.
     pub connect_timeout: Duration,
     pub handshake_timeout: Duration,
     pub command_timeout: Duration,
@@ -599,9 +624,9 @@ impl ClientOptions {
         self
     }
 
-    #[cfg(feature = "tokio")]
-    pub(crate) fn validate(&self) -> Result<()> {
-        let now = tokio::time::Instant::now();
+    /// Check the options at `now`, the time of the client's clock.
+    #[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
+    pub(crate) fn validate(&self, now: std::time::Instant) -> Result<()> {
         let bad_timeout = |timeout: Duration| {
             timeout.is_zero() || now.checked_add(timeout).is_none()
         };
@@ -632,12 +657,26 @@ impl ClientOptions {
 }
 
 /// The largest event capacity that [`ClientOptions`] accepts.
-#[cfg(feature = "tokio")]
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
 const MAX_EVENT_CAPACITY: usize = usize::MAX >> 3;
-// The event queue is a Tokio channel, which holds at most that many.
-#[cfg(feature = "tokio")]
+// The event queue of the async clients is a Tokio channel, which holds at
+// most that many.
+#[cfg(any(feature = "tokio", feature = "async-io"))]
 const _: () =
     assert!(MAX_EVENT_CAPACITY <= tokio::sync::Semaphore::MAX_PERMITS);
+
+/// The deadline of one of the options' timeouts, `option`, that starts at
+/// `now`. The options were checked when the client connected, so only a
+/// timeout that the time since then has put out of range fails here.
+#[cfg(any(feature = "tokio", feature = "async-io", feature = "blocking"))]
+pub(crate) fn deadline(
+    now: std::time::Instant,
+    timeout: Duration,
+    option: &'static str,
+) -> Result<std::time::Instant> {
+    now.checked_add(timeout)
+        .ok_or(Error::InvalidRequest(InvalidRequestKind::Options { option }))
+}
 
 /// An error reply from the peer. Unknown error classes from newer or patched
 /// peers are kept verbatim.

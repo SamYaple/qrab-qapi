@@ -2,13 +2,52 @@
 
 `qapi-protocol` targets the protocol of the QEMU baseline
 ([codegen.md](codegen.md#inputs)). It provides
-Tokio Unix-socket clients, behind the default `tokio` feature, and
+Unix-socket clients for three kinds of caller ([Runtimes](#runtimes)): async
+on Tokio, behind the default `tokio` feature, async on async-io for smol and
+async-std, and blocking with no runtime. It also provides
 bounded mock sessions, without depending on systemd, Kubernetes or guest
 hardware. Each connection speaks
 its own peer's release, older ones included, as their schemas describe them
 (see [Types and errors](#types-and-errors)). The tests cover older releases
 through their schemas and the mock sessions; the opt-in live tests run against
 the binaries you give them ([testing.md](testing.md)).
+
+## Runtimes
+
+The clients come in three kinds, each behind a feature, and the features
+add up:
+
+| Feature | Clients | Socket, clock and timers | The QMP connection's I/O |
+| --- | --- | --- | --- |
+| `tokio`, the default | `Qmp` and `qga::Qga` | Tokio's | a driver task that the constructors spawn on Tokio |
+| `async-io` | the same `Qmp` and `qga::Qga`, from `async_io::connect` and `async_io::connect_qga` | [async-io](https://docs.rs/async-io)'s, which smol and async-std run on | a driver future that the caller spawns on its executor |
+| `blocking` | `blocking::Qmp` and `blocking::Qga` | the standard library's socket and clock, and `poll` | none: each call does its I/O on the calling thread |
+
+The three share one implementation of the protocol's rules: an engine
+without I/O holds the handshakes, admission, request IDs, routing, events
+and deadlines, and each kind of client only moves its bytes and reads its
+clock.
+
+The async `Qmp`, `Qga`, `QmpEvents` and `QmpDriver` are the same types on
+Tokio and on async-io, so code that takes a `&Qmp` does not depend on the
+runtime that drives it. `Qmp::handshake(socket, options)` and
+`Qga::handshake(socket, options)` take a connected socket of either, which
+the sealed `Socket` trait names: `tokio::net::UnixStream`, or
+`async_io::Async<std::os::unix::net::UnixStream>`. A build with `async-io`
+and without `tokio` uses only Tokio's channels (`tokio::sync`), which work
+on any executor, and a build with `blocking` alone does not depend on
+Tokio.
+
+async-io's reactor runs on a thread of its own when no executor drives it,
+so its clients also work under an executor that is not built on async-io,
+Tokio's included, at the cost of that thread's wake-ups.
+
+With the `stream` feature, `QmpEvents` is also a `futures_core::Stream`,
+which ends as `recv` does.
+
+The sections below describe the async clients;
+[Blocking clients](#blocking-clients) says what differs for the blocking
+ones.
 
 ## Connecting and configuration
 
@@ -21,6 +60,8 @@ buffer capacity, and whether the client learns the peer's commands while
 connecting (`probe_commands`, see [The peer's commands](#the-peers-commands)).
 `ClientOptions` is `#[non_exhaustive]`: start from
 `ClientOptions::default()` and set its fields, or chain its `with_*` methods.
+On Linux, a `path` that begins with a NUL byte names a socket in the abstract
+namespace, where QEMU listens with `abstract=on`.
 
 Defaults are 5 seconds for connect, 10 seconds for the complete handshake,
 30 seconds for commands, 128 buffered events with a 1 MiB per-event bound,
@@ -29,6 +70,20 @@ the final line terminator. Both compact and pretty-printed QMP objects are
 accepted, with LF or CRLF termination. Invalid UTF-8, malformed envelopes, truncated EOF and oversized
 frames close the connection; the client never drains an endless oversized
 frame waiting for a newline.
+
+A connect waits for a listener whose backlog is full, for the connect
+timeout at most, and then fails with `TimeoutPhase::Connect`. QEMU's monitor
+listens with a backlog of one and serves one client at a time, so its
+backlog is full while others already wait for it. The connect completes once
+there is room, and the handshake timeout then covers the wait for the
+monitor's greeting.
+
+Every deadline also holds against a peer that sends without pause, which
+keeps each read of its client ready, so that the client never has to wait. A
+client looks at its clock again after a bounded amount of input, and an
+async one returns to its executor then: neither its own timeout nor the
+executor's other tasks wait for the peer to stop. A guest agent is not
+trusted, so its socket is where this matters most.
 
 The client never parses a message's envelope into a `serde_json::Value` tree,
 which can take many times its JSON's size in memory: it reads the envelope as
@@ -87,9 +142,10 @@ name `guest-info` itself. `ClientOptions::probe_commands` set to false (or
 ## QMP requests and lifecycle
 
 The connection's driver owns the socket and routing table: `from_stream` and
-the connecting constructors spawn it on tokio, and `Qmp::handshake` returns it
-as a `QmpDriver` future for code that runs it itself, such as on a `LocalSet`
-or next to its own work. Until the driver runs, no request is sent and no
+the connecting constructors spawn it on tokio, and `Qmp::handshake` and
+`async_io::connect` return it
+as a `QmpDriver` future for code that runs it itself, such as on a `LocalSet`,
+on another executor or next to its own work. Until the driver runs, no request is sent and no
 deadline expires. Reads and partial writes progress independently, so a large
 upload cannot prevent reading an earlier reply. Request IDs belong to the
 connection. Typed calls use `qapi::commands` and decode the reply into
@@ -205,6 +261,42 @@ closes the socket so a possible error reply cannot contaminate a later call.
 Typed QMP and QGA calls evaluate OOB and reply flags for their connected peer's
 release, including historical additions and removals of those flags.
 
+## Blocking clients
+
+`blocking::Qmp` and `blocking::Qga` are for code without an async runtime: a
+command-line tool, a test, or one thread of a synchronous program. They
+start no thread. `connect(path)` and `connect_with_options` connect and
+handshake, and `from_stream` and `from_stream_with_options` take a connected
+`std::os::unix::net::UnixStream`, which the client puts in nonblocking mode.
+Every call takes `&mut self`, does its I/O on the calling thread, and returns
+once its reply arrived or its deadline passed. To share a client between
+threads, put it in a `Mutex`.
+
+The options, the checks before a request is sent, the size limits, the
+deadlines and the errors are those of the async clients. What differs:
+
+- One call ends before the next begins, so the QMP client leaves out-of-band
+  execution off: it does not enable the `oob` capability, and it has no
+  `execute_oob` calls and no `queue_depth()`.
+- Nothing reads the socket between calls. The events that arrive during a
+  call are queued, at most `event_capacity` of them. `try_event()` reads what
+  the socket has now, without waiting, and returns the next queued event.
+  `wait_event(timeout)` waits for one: `Ok(None)` when none arrived in time,
+  and `Error::Disconnected` once the connection is closed and the queue is
+  empty. A client that only watches events calls `wait_event` in a loop.
+- A call reads what the peer sent before it writes its request, so the last
+  events and the closure of a peer that went away are seen first: the call
+  fails with `Error::Disconnected` holding that closure, not with the error
+  of a write to a closed socket.
+- A call waits in `poll` for the socket or its deadline, whichever comes
+  first.
+- `shutdown(&mut self)` closes the socket at once. `is_closed()` and
+  `close_reason()` report the state; there is no `closed()` to wait on.
+
+The blocking guest agent client has the calls of the async one without
+`async`: `execute`, `execute_with_reply_limit`, `execute_raw` and
+`send_no_response`.
+
 ## Types and errors
 
 Each connection serializes requests and decodes typed replies using its own
@@ -267,7 +359,8 @@ These API choices are deliberate: `RemoteError.class` is a string,
 connection's version and lifecycle rather than a process-global snapshot.
 
 See [testing.md](testing.md) for fault tests, the core checks and smoke tests
-against real QEMU binaries. The mock `server` sessions need the `mock` feature.
+against real QEMU binaries. The mock `server` sessions need the `mock` feature
+and run on Tokio.
 They share the bounded framing and validation helpers, including explicit
 response IDs for out-of-order tests, and `QmpSession::split` gives a reader and
 a writer for a mock that reads commands in one task while another writes.

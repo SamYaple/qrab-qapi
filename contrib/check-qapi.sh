@@ -14,9 +14,16 @@ qapi_crates=(
 )
 cargo clippy --locked -p qrab-qapi-core -p qrab-qapi-codegen -p qrab-qapi-macros "${qapi_crates[@]}" --all-targets \
     -- -D warnings
-# Without its default tokio feature, qrab-qapi-protocol has only the types that
-# need no runtime.
-cargo clippy --locked -p qrab-qapi-protocol --no-default-features -- -D warnings
+# qrab-qapi-protocol with no feature, which leaves only the types that need no
+# runtime, and with each of its features alone: the build above has all of
+# them on, through the crate's own tests.
+qapi_protocol_features=$(sed -n \
+    '/^\[features\]$/,/^\[dependencies\]$/s/^\([a-z][a-z0-9-]*\) = .*/\1/p' \
+    projects/qapi-protocol/Cargo.toml | grep -vx default)
+for qapi_feature in "" $qapi_protocol_features; do
+    cargo clippy --locked -p qrab-qapi-protocol --no-default-features \
+        --features "$qapi_feature" -- -D warnings
+done
 cargo test --locked --release -p qrab-qapi-codegen -- --test-threads=2
 cargo test --locked -p qrab-qapi-core -p qrab-qapi-macros "${qapi_crates[@]}"
 
@@ -85,6 +92,8 @@ qapi_has_schema_docs "$qapi_schema_docs_target"
 
 # The variable alone changes nothing either: the ordinary documentation, built
 # with it set, carries no schema prose.
+# qrab-qapi-protocol is documented with the features that docs.rs builds.
 QRAB_QAPI_SCHEMA_DOCS="$PWD/vendor/qemu" RUSTDOCFLAGS="${RUSTDOCFLAGS:+$RUSTDOCFLAGS }-D warnings" \
-    cargo doc --locked --no-deps -p qrab-qapi-core -p qrab-qapi-codegen -p qrab-qapi-macros "${qapi_crates[@]}"
+    cargo doc --locked --no-deps -p qrab-qapi-core -p qrab-qapi-codegen -p qrab-qapi-macros "${qapi_crates[@]}" \
+    --features qrab-qapi-protocol/mock,qrab-qapi-protocol/async-io,qrab-qapi-protocol/blocking,qrab-qapi-protocol/stream
 qapi_no_schema_docs "${CARGO_TARGET_DIR:-target}"

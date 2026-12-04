@@ -7,6 +7,12 @@ use crate::{
 };
 use serde_json::{Value, json, value::RawValue};
 
+/// The largest reply of `guest-file-read`: the base64 of its 48 MiB maximum
+/// `count`, plus the envelope. Pass it to a guest agent client's
+/// `execute_with_reply_limit` to read files in chunks of any size the agent
+/// allows.
+pub const FILE_READ_REPLY_BYTES: usize = 64 * 1024 * 1024 + 1024;
+
 /// The error reply of an agent that lacks or blocks `guest-sync-delimited`:
 /// QEMU reports both as `CommandNotFound`, naming the command.
 fn sync_refusal(line: &[u8]) -> Option<RemoteError> {

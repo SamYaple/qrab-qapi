@@ -1,12 +1,14 @@
 //! Real QMP smoke test. It needs no KVM, guest image or systemd.
 use qapi::{QapiCommand, commands::*};
-use qapi_protocol::{ClientOptions, Qmp, Required, Unavailability};
+use qapi_protocol::{
+    ClientOptions, Error, Qmp, Required, Unavailability, async_io, blocking,
+};
 use std::{
     collections::BTreeSet,
     ffi::OsStr,
     path::{Path, PathBuf},
     process::Stdio,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -251,4 +253,186 @@ async fn real_qmp_lists_its_commands_before_the_machine_exists() {
         .unwrap()
         .unwrap();
     assert!(status.success());
+}
+
+/// A QEMU without a machine, started paused, for a client that does not
+/// run on tokio. It is killed when the test ends early.
+struct Paused {
+    child: std::process::Child,
+    socket: PathBuf,
+    _dir: tempfile::TempDir,
+}
+
+impl Paused {
+    fn launch() -> Self {
+        let binary = std::env::var_os("QRAB_TEST_QEMU")
+            .unwrap_or_else(|| "qemu-system-x86_64".into());
+        let dir = tempfile::tempdir().unwrap();
+        let socket = dir.path().join("qmp.sock");
+        let mut child = std::process::Command::new(binary)
+            .args([
+                "-machine",
+                "none",
+                "-accel",
+                "tcg",
+                "-nodefaults",
+                "-display",
+                "none",
+                "-S",
+                "-chardev",
+            ])
+            .arg(format!(
+                "socket,id=qmp,path={},server=on,wait=off",
+                socket.display()
+            ))
+            .args(["-mon", "chardev=qmp,mode=control"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .expect("failed to launch test QEMU");
+        let start = Instant::now();
+        while !socket.exists() {
+            assert!(
+                child.try_wait().unwrap().is_none(),
+                "QEMU exited before opening QMP"
+            );
+            assert!(
+                start.elapsed() < Duration::from_secs(10),
+                "QEMU did not open QMP socket"
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        Self { child, socket, _dir: dir }
+    }
+
+    /// Wait for QEMU to exit after a `quit`.
+    fn exited(mut self) {
+        let start = Instant::now();
+        loop {
+            if let Some(status) = self.child.try_wait().unwrap() {
+                assert!(status.success());
+                return;
+            }
+            assert!(
+                start.elapsed() < Duration::from_secs(5),
+                "QEMU did not exit"
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+}
+
+impl Drop for Paused {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+#[test]
+#[ignore = "requires a QEMU binary; set QRAB_TEST_QEMU and run with --ignored"]
+fn real_qmp_with_the_blocking_client() {
+    let qemu = Paused::launch();
+    let mut qmp = blocking::Qmp::connect(&qemu.socket).unwrap();
+    let version = qmp.execute(&QueryVersion::default()).unwrap();
+    let triple =
+        version.qemu.expect("modern query-version must include VersionTriple");
+    assert_eq!(
+        qmp.version(),
+        (triple.major as u32, triple.minor as u32, triple.micro as u32)
+    );
+    eprintln!("Validated QMP peer version: {:?}, blocking", qmp.version());
+    let commands = qmp.commands().expect("QEMU answers query-commands");
+    assert!(commands.offers("query-status"));
+    assert!(!qmp.execute(&QueryStatus::default()).unwrap().running);
+    let schema = qmp.execute(&QueryQmpSchema::default()).unwrap();
+    assert!(schema.iter().any(|s| s.name == QueryStatus::NAME));
+    // A name that QEMU did not list fails before anything is sent.
+    assert!(matches!(
+        qmp.execute_raw::<serde_json::Value>(
+            "qrab-no-such-command",
+            serde_json::json!({})
+        ),
+        Err(Error::Unavailable { reason: Unavailability::NotOffered, .. })
+    ));
+    // QEMU keeps the descriptor under its name until it is closed there.
+    let (read, _write) = rustix::pipe::pipe().unwrap();
+    qmp.getfd("qrab-live-fd", read).unwrap();
+    qmp.execute_raw::<serde_json::Value>(
+        "closefd",
+        serde_json::json!({"fdname": "qrab-live-fd"}),
+    )
+    .unwrap();
+    // The event of a command arrives around its reply.
+    qmp.execute(&Cont::default()).unwrap();
+    let resume = qmp.wait_event(Duration::from_secs(5)).unwrap().unwrap();
+    assert_eq!(resume.event, "RESUME");
+    assert!(qmp.execute(&QueryStatus::default()).unwrap().running);
+    qmp.execute(&Quit::default()).unwrap();
+    // QEMU reports its shutdown and closes the connection.
+    let mut last = Vec::new();
+    let closed = loop {
+        match qmp.wait_event(Duration::from_secs(5)) {
+            Ok(Some(event)) => last.push(event.event),
+            Ok(None) => panic!("QEMU did not close its monitor"),
+            Err(error) => break error,
+        }
+    };
+    assert!(last.iter().any(|event| event == "SHUTDOWN"), "{last:?}");
+    assert!(matches!(closed, Error::Disconnected(_)), "{closed:?}");
+    qemu.exited();
+}
+
+#[test]
+#[ignore = "requires a QEMU binary; set QRAB_TEST_QEMU and run with --ignored"]
+fn real_qmp_with_the_async_io_client() {
+    let qemu = Paused::launch();
+    smol::block_on(async {
+        let (qmp, mut events, driver) =
+            async_io::connect(&qemu.socket, ClientOptions::default())
+                .await
+                .unwrap();
+        let driver = smol::spawn(driver);
+        let version = qmp.execute(&QueryVersion::default()).await.unwrap();
+        let triple = version
+            .qemu
+            .expect("modern query-version must include VersionTriple");
+        assert_eq!(
+            qmp.version(),
+            (triple.major as u32, triple.minor as u32, triple.micro as u32)
+        );
+        eprintln!("Validated QMP peer version: {:?}, async-io", qmp.version());
+        assert!(qmp.commands().expect("the list").offers("query-status"));
+        // Pipelined and out-of-band commands, as on tokio.
+        let query_name = QueryName::default();
+        let query_status = QueryStatus::default();
+        let query_yank = QueryYank::default();
+        let (name, (status, yank)) = smol::future::zip(
+            qmp.execute(&query_name),
+            smol::future::zip(
+                qmp.execute(&query_status),
+                qmp.execute_oob(&query_yank),
+            ),
+        )
+        .await;
+        name.unwrap();
+        assert!(!status.unwrap().running);
+        yank.unwrap();
+        let (read, _write) = rustix::pipe::pipe().unwrap();
+        qmp.getfd("qrab-live-fd", read).await.unwrap();
+        qmp.execute(&Cont::default()).await.unwrap();
+        assert_eq!(events.recv().await.unwrap().event, "RESUME");
+        qmp.execute(&Quit::default()).await.unwrap();
+        // QEMU reports its shutdown and closes the connection, which ends
+        // the events and the driver.
+        let mut last = Vec::new();
+        while let Some(event) = events.recv().await {
+            last.push(event.event);
+        }
+        assert!(last.iter().any(|event| event == "SHUTDOWN"), "{last:?}");
+        driver.await;
+        assert!(qmp.is_closed());
+    });
+    qemu.exited();
 }

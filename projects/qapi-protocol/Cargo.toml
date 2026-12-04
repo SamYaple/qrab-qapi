@@ -1,7 +1,7 @@
 [package]
 name = "qrab-qapi-protocol"
 version = "0.2.2"
-description = "Async QEMU QMP and guest agent (QGA) clients and mock servers"
+description = "Async and blocking QEMU QMP and guest agent (QGA) clients and mock servers"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -11,10 +11,11 @@ documentation = "https://docs.rs/qrab-qapi-protocol"
 readme = "README.md"
 keywords = ["qemu", "qmp", "qga", "async", "virtualization"]
 categories = ["api-bindings", "asynchronous", "virtualization"]
-include = ["/src/**", "/tests/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
 
 [package.metadata.docs.rs]
-features = ["mock"]
+features = ["mock", "async-io", "blocking", "stream"]
+rustdoc-args = ["--cfg", "docsrs"]
 targets = ["x86_64-unknown-linux-gnu"]
 
 [lib]
@@ -22,14 +23,46 @@ name = "qapi_protocol"
 
 [features]
 default = ["tokio"]
-# The QMP and guest agent clients, which run on Tokio.
-tokio = ["dep:tokio", "dep:getrandom", "dep:rustix"]
-# The mock sessions of the server module, for tests.
-mock = ["tokio"]
+# The async QMP and guest agent clients on Tokio's sockets, with the
+# constructors that spawn the QMP driver on Tokio. The clients do not use
+# tokio's io-util. The feature enables it because it always did, and a
+# dependent that uses tokio's I/O helpers may have them only through here.
+tokio = [
+    "dep:tokio",
+    "tokio?/io-util",
+    "tokio?/net",
+    "tokio?/rt",
+    "tokio?/sync",
+    "tokio?/time",
+    "dep:getrandom",
+    "dep:rustix",
+]
+# The same async clients on async-io's sockets and timers, for smol,
+# async-std and any other executor: the caller runs the QMP driver. Of
+# Tokio it needs only the channels, which run on any executor.
+async-io = [
+    "dep:async-io",
+    "dep:tokio",
+    "tokio?/sync",
+    "dep:getrandom",
+    "dep:rustix",
+]
+# The blocking clients on the standard library's sockets, with no async
+# runtime and no thread.
+blocking = ["dep:getrandom", "dep:rustix", "rustix?/event"]
+# `futures_core::Stream` for the events of the async QMP client.
+stream = ["dep:futures-core"]
+# The mock sessions of the server module, for tests, which run on Tokio
+# and read and write with its io-util.
+mock = ["tokio", "tokio?/io-util"]
 
 [dependencies]
+# Its connect takes an abstract socket name from 2.2.2 on.
+async-io = { version = "2.2.2", optional = true }
+futures-core = { version = "0.3", optional = true, default-features = false }
 getrandom = { version = "0.4", optional = true }
-# sendmsg with SCM_RIGHTS, for the descriptors of a QMP command.
+# sendmsg with SCM_RIGHTS, for the descriptors of a QMP command, and poll
+# for the blocking clients.
 rustix = { workspace = true, features = ["net"], optional = true }
 thiserror = { workspace = true }
 # Skipping string bodies when framing large replies.
@@ -38,20 +71,100 @@ serde = { workspace = true }
 serde_json = { workspace = true, features = ["raw_value"] }
 qapi-core = { workspace = true }
 
+# Each feature that needs Tokio names the Tokio features it uses.
 [dependencies.tokio]
 workspace = true
 optional = true
-features = ["net", "io-util", "sync", "rt", "time"]
 
 [dev-dependencies]
-# The crate's own tests use the mock sessions.
-qrab-qapi-protocol = { path = ".", features = ["mock"] }
+# The crate's own tests use the mock sessions and every backend. Cargo
+# leaves this entry out of the published manifest, so each test target
+# below also names the features it needs.
+qrab-qapi-protocol = { path = ".", features = ["mock", "async-io", "blocking", "stream"] }
 # The generated types of the tests and the documentation's examples.
 qapi = { workspace = true }
 tempfile = { workspace = true }
 # The tests receive the descriptors that the client sends.
 rustix = { workspace = true, features = ["net", "pipe"] }
+# The executor of the async-io tests and of the smol example.
+smol = "2"
 
 [dev-dependencies.tokio]
 workspace = true
 features = ["net", "io-util", "sync", "rt", "macros", "rt-multi-thread", "process", "time", "test-util"]
+
+[[example]]
+name = "tokio"
+required-features = ["tokio"]
+
+[[example]]
+name = "smol"
+required-features = ["async-io"]
+
+[[example]]
+name = "blocking"
+required-features = ["blocking"]
+
+# A test target without its features is skipped, not broken: the tests of
+# the published package build under any feature set, and all of them run
+# with `--all-features`.
+
+[[test]]
+name = "async_io"
+required-features = ["mock", "async-io", "stream"]
+
+[[test]]
+name = "blocking"
+required-features = ["mock", "blocking"]
+
+[[test]]
+name = "command_flags"
+required-features = ["mock"]
+
+[[test]]
+name = "concurrent"
+required-features = ["mock"]
+
+[[test]]
+name = "connect"
+required-features = ["mock", "async-io", "blocking"]
+
+[[test]]
+name = "deadlines"
+required-features = ["tokio", "async-io", "blocking"]
+
+[[test]]
+name = "fd_passing"
+required-features = ["tokio"]
+
+[[test]]
+name = "framing"
+required-features = ["mock"]
+
+[[test]]
+name = "guest_agent"
+required-features = ["mock"]
+
+[[test]]
+name = "live_qemu"
+required-features = ["tokio", "async-io", "blocking"]
+
+[[test]]
+name = "live_qga"
+required-features = ["tokio"]
+
+[[test]]
+name = "mock_server"
+required-features = ["mock"]
+
+[[test]]
+name = "peer_commands"
+required-features = ["mock"]
+
+[[test]]
+name = "send_sync"
+required-features = ["mock", "async-io", "blocking"]
+
+[[test]]
+name = "versions"
+required-features = ["mock"]

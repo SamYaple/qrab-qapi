@@ -6,17 +6,19 @@ use crate::{
         connection::{self, Output, QmpConnection, Request},
         qmp::{Established, QmpHandshake},
     },
+    socket::{Turn, before, read_frame, until, write_all},
     wire,
 };
 use qapi_core::QapiCommand;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json, value::RawValue};
+#[cfg(feature = "tokio")]
+use std::path::Path;
 use std::{
     future::{Future, poll_fn},
     io,
     os::fd::OwnedFd,
-    path::Path,
-    pin::{Pin, pin},
+    pin::Pin,
     sync::{
         Arc,
         atomic::{AtomicU64, AtomicUsize, Ordering},
@@ -24,11 +26,9 @@ use std::{
     task::{Context, Poll},
     time::{Duration, Instant},
 };
-use tokio::{
-    net::UnixStream,
-    sync::{mpsc, oneshot, watch},
-    time::timeout,
-};
+#[cfg(feature = "tokio")]
+use tokio::net::UnixStream;
+use tokio::sync::{mpsc, oneshot, watch};
 
 /// The events of one QMP connection, in the order the peer sent them.
 ///
@@ -53,6 +53,20 @@ impl QmpEvents {
     /// queued, whether or not the connection is closed.
     pub fn try_recv(&mut self) -> Option<QmpEvent> {
         self.rx.try_recv().ok()
+    }
+}
+
+/// The events as a stream, which ends once the connection is closed and
+/// every queued event was received, as [`recv`](QmpEvents::recv) does.
+#[cfg(feature = "stream")]
+impl futures_core::Stream for QmpEvents {
+    type Item = QmpEvent;
+
+    fn poll_next(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<QmpEvent>> {
+        self.rx.poll_recv(cx)
     }
 }
 
@@ -118,9 +132,10 @@ impl Drop for Closing {
 ///
 /// Its [`QmpDriver`] owns the socket and every request: it writes one frame
 /// at a time, routes the replies and the events and enforces the deadlines,
-/// so no shared mutable routing state is needed.
-/// [`from_stream`](Self::from_stream) and the connecting constructors spawn
-/// it on tokio; [`handshake`](Self::handshake) returns it.
+/// so no shared mutable routing state is needed. With the `tokio` feature,
+/// `from_stream` and the connecting constructors spawn it on tokio;
+/// [`handshake`](Self::handshake) returns it, as the `async-io` feature's
+/// `async_io::connect` does, for the caller to run on any executor.
 ///
 /// At most [`QMP_QUEUE_CAPACITY`](crate::QMP_QUEUE_CAPACITY) in-band and as
 /// many out-of-band requests are dispatched at a time; the others wait in the
@@ -150,6 +165,9 @@ impl std::fmt::Debug for Qmp {
     }
 }
 
+/// The constructors of the `tokio` feature: they run the connection on
+/// tokio's socket and spawn its driver on the current tokio runtime.
+#[cfg(feature = "tokio")]
 impl Qmp {
     pub async fn new(path: &Path) -> Result<(Self, QmpEvents)> {
         Self::connect_with_options(path, ClientOptions::default()).await
@@ -159,13 +177,8 @@ impl Qmp {
         path: &Path,
         options: ClientOptions,
     ) -> Result<(Self, QmpEvents)> {
-        options.validate()?;
-        let stream =
-            timeout(options.connect_timeout, UnixStream::connect(path))
-                .await
-                .map_err(|_| Error::Timeout {
-                    phase: TimeoutPhase::Connect,
-                })??;
+        options.validate(UnixStream::now())?;
+        let stream = crate::socket::connect_tokio(path, &options).await?;
         Self::from_stream_with_options(stream, options).await
     }
 
@@ -184,15 +197,18 @@ impl Qmp {
         tokio::spawn(driver);
         Ok((qmp, events))
     }
+}
 
-    /// Handshake on a connected socket, and return the client, its events
-    /// and the connection's [`QmpDriver`], for code that runs the driver
-    /// itself, such as on a `LocalSet` or next to its own work.
-    /// [`from_stream_with_options`](Self::from_stream_with_options) spawns it
-    /// instead. Until the driver runs, no request is sent and no deadline
-    /// expires.
+impl Qmp {
+    /// Handshake on a connected socket of any supported runtime
+    /// ([`Socket`]), and return the client, its events and the connection's
+    /// [`QmpDriver`], for code that runs the driver itself: on another
+    /// executor than tokio, on a `LocalSet`, or next to its own work. The
+    /// `tokio` feature's `from_stream_with_options` spawns it instead.
+    /// Until the driver runs, no request is sent and no deadline expires.
     ///
     /// ```no_run
+    /// # #[cfg(feature = "tokio")]
     /// # async fn run(
     /// #     stream: tokio::net::UnixStream,
     /// # ) -> qapi_protocol::Result<()> {
@@ -208,16 +224,17 @@ impl Qmp {
         mut socket: S,
         options: ClientOptions,
     ) -> Result<(Self, QmpEvents, QmpDriver)> {
-        options.validate()?;
+        options.validate(S::now())?;
         let limit = options.max_message_bytes;
-        let deadline = S::now().checked_add(options.handshake_timeout).ok_or(
-            Error::InvalidRequest(InvalidRequestKind::Options {
-                option: "handshake_timeout",
-            }),
+        let deadline = crate::deadline(
+            S::now(),
+            options.handshake_timeout,
+            "handshake_timeout",
         )?;
         let mut inbound = Inbound::new();
         let steps = async {
-            let mut handshake = QmpHandshake::new(&options);
+            let mut handshake = QmpHandshake::new(&options, true);
+            let mut turn = Turn::default();
             loop {
                 if let Some(frame) = handshake.poll_transmit() {
                     write_all(&mut socket, &frame).await?;
@@ -226,13 +243,14 @@ impl Qmp {
                     break;
                 }
                 handshake.handle_frame(
-                    &read_frame(&mut socket, &mut inbound, limit).await?,
+                    &read_frame(&mut socket, &mut inbound, &mut turn, limit)
+                        .await?,
                 )?;
             }
             Ok::<_, Error>(handshake.finish())
         };
         let Established { greeting, oob, commands, events: early } =
-            within::<S, _>(deadline, steps)
+            before(until::<S>(deadline), steps)
                 .await
                 .ok_or(Error::Timeout { phase: TimeoutPhase::Handshake })??;
         let shared = Arc::new(Shared::default());
@@ -354,7 +372,7 @@ impl Qmp {
         duration: Duration,
     ) -> Result<C::Returns> {
         if !C::sends_success_response(self.version()) {
-            return Err(no_success_response::<C>());
+            return Err(wire::no_success_response::<C>());
         }
         let request =
             wire::command(cmd, self.version(), self.commands(), false)?;
@@ -380,7 +398,7 @@ impl Qmp {
             ));
         }
         if !C::sends_success_response(self.version()) {
-            return Err(no_success_response::<C>());
+            return Err(wire::no_success_response::<C>());
         }
         let request =
             wire::command(cmd, self.version(), self.commands(), true)?;
@@ -529,17 +547,12 @@ impl Qmp {
     }
 }
 
-pub(crate) fn no_success_response<C: QapiCommand>() -> Error {
-    Error::InvalidRequest(InvalidRequestKind::NoSuccessResponse {
-        command: C::NAME.into(),
-    })
-}
-
 /// The I/O and the deadlines of one QMP connection, as a future to spawn
-/// or to poll next to other work. Until it runs, no request is sent and no
-/// deadline expires. It ends once the connection closes, also when the
-/// [`Qmp`] is dropped. [`Qmp::from_stream`] spawns it on tokio, and
-/// [`Qmp::handshake`] returns it.
+/// on any executor or to poll next to other work. Until it runs, no request
+/// is sent and no deadline expires. It ends once the connection closes,
+/// also when the [`Qmp`] is dropped. [`Qmp::handshake`] returns it; the
+/// `tokio` feature's `Qmp::from_stream` and connecting constructors spawn
+/// it on tokio instead.
 #[must_use = "the driver does the connection's I/O and deadlines: spawn it or poll it"]
 pub struct QmpDriver(Pin<Box<dyn Future<Output = ()> + Send + 'static>>);
 
@@ -554,53 +567,6 @@ impl Future for QmpDriver {
 impl std::fmt::Debug for QmpDriver {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("QmpDriver").finish_non_exhaustive()
-    }
-}
-
-/// `future`, unless the socket's timer reaches `deadline` first.
-async fn within<S: Socket, F: Future>(
-    deadline: Instant,
-    future: F,
-) -> Option<F::Output> {
-    let mut future = pin!(future);
-    let mut sleep = pin!(S::sleep_until(deadline));
-    poll_fn(|cx| {
-        if let Poll::Ready(output) = future.as_mut().poll(cx) {
-            return Poll::Ready(Some(output));
-        }
-        if sleep.as_mut().poll(cx).is_ready() {
-            return Poll::Ready(None);
-        }
-        Poll::Pending
-    })
-    .await
-}
-
-async fn write_all<S: Socket>(socket: &mut S, mut bytes: &[u8]) -> Result<()> {
-    while !bytes.is_empty() {
-        let n = poll_fn(|cx| socket.poll_write(cx, bytes, &[])).await?;
-        if n == 0 {
-            return Err(io::Error::from(io::ErrorKind::WriteZero).into());
-        }
-        bytes = &bytes[n..];
-    }
-    Ok(())
-}
-
-async fn read_frame<S: Socket>(
-    socket: &mut S,
-    inbound: &mut Inbound,
-    limit: usize,
-) -> Result<Vec<u8>> {
-    loop {
-        if let Some(frame) = inbound.frame(limit)? {
-            return Ok(frame);
-        }
-        let n = poll_fn(|cx| socket.poll_read(cx, inbound.space())).await?;
-        if n == 0 {
-            return Err(inbound.eof());
-        }
-        inbound.filled(n);
     }
 }
 

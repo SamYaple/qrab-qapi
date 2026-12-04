@@ -5,6 +5,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
+## Unreleased
+
+- Blocking clients, behind the new `blocking` feature: `blocking::Qmp` and
+  `blocking::Qga` on the standard library's socket, with no async runtime
+  and no thread. Their calls take `&mut self` and run one at a time, with
+  the options, checks, deadlines and errors of the async clients. The QMP
+  client queues the events that arrive during a call for `try_event` and
+  `wait_event`, and leaves out-of-band execution off. A build with
+  `blocking` alone does not depend on tokio.
+- The async clients on async-io, for smol, async-std and other executors,
+  behind the new `async-io` feature. `async_io::connect` returns the same
+  `Qmp`, `QmpEvents` and `QmpDriver` as `Qmp::handshake`, for the caller to
+  spawn the driver, and `async_io::connect_qga` the same `qga::Qga`.
+  `Socket` is implemented for
+  `async_io::Async<std::os::unix::net::UnixStream>`. Without the `tokio`
+  feature, such a build uses only `tokio::sync`.
+- `Qga::handshake` takes a connected socket of any supported runtime, as
+  `Qmp::handshake` does.
+- The new `stream` feature implements `futures_core::Stream` for
+  `QmpEvents`.
+- A connect to a listener whose backlog is full waits for room until the
+  connect timeout, and then fails with `TimeoutPhase::Connect`, on every
+  runtime. QEMU's monitor listens with a backlog of one, so this is a
+  client that connects while the monitor serves one and others wait. The
+  tokio clients failed there at once, with an `Io` error of the kind
+  `WouldBlock`.
+- A handshake and a guest agent call return at their deadline also while
+  the peer sends without pause, and an async one lets the other tasks of
+  its executor run meanwhile: it returns to the executor after a
+  millisecond of reads that found input at once. Against a peer that sent
+  faster than the client read, the QMP handshake did not notice its
+  deadline, and a guest agent call noticed it late.
+- A request without descriptors is sent with `MSG_NOSIGNAL`, as one with
+  descriptors was. The tokio clients wrote it through tokio, which with the
+  standard library of Rust 1.88, the crate's minimum, is a `write`: to a
+  peer that had closed, it raised SIGPIPE in a process that does not ignore
+  the signal.
+- Each test target names the features it needs, so the tests of the
+  published package build under any feature set. Those that use the mock
+  sessions did not compile outside the repository.
+- The package has examples: `tokio`, `smol` and `blocking`.
+- docs.rs builds every feature and marks the items that need one.
+
 ## 0.2.2
 
 - `RemoteError`'s message, and so that of `Error::Remote`, shows the
