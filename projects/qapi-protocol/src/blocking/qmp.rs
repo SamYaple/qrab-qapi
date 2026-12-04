@@ -117,7 +117,7 @@ impl Qmp {
                 channel.frame(limit, deadline)?.ok_or_else(timed_out)?;
             handshake.handle_frame(&frame)?;
         }
-        let Established { greeting, oob, commands, events } =
+        let Established { greeting, oob, commands, events, dropped } =
             handshake.finish();
         let mut connection = QmpConnection::new(&options, oob, events);
         // What the peer sent right after the handshake's last reply.
@@ -130,7 +130,7 @@ impl Qmp {
             connection,
             channel,
             events: VecDeque::new(),
-            dropped: 0,
+            dropped,
         })
     }
 

@@ -77,9 +77,12 @@ pub(crate) struct Established {
     pub oob: bool,
     /// The reply to the probe, `None` when it was off or refused.
     pub commands: Option<PeerCommands>,
-    /// The events that arrived during the handshake, in order, with `None`
-    /// for one dropped as too large.
-    pub events: Vec<Option<QmpEvent>>,
+    /// The first events that arrived during the handshake, in order: as
+    /// many as the session queues.
+    pub events: Vec<QmpEvent>,
+    /// The events of the handshake that were dropped: those too large, and
+    /// those beyond the session's queue.
+    pub dropped: u64,
 }
 
 /// The QMP handshake: the greeting, `qmp_capabilities`, and with
@@ -97,11 +100,13 @@ pub(crate) struct QmpHandshake {
     uses_oob: bool,
     limit: usize,
     event_limit: usize,
+    event_capacity: usize,
     greeting: Option<Greeting>,
     oob: bool,
     commands: Option<PeerCommands>,
     transmit: Option<Vec<u8>>,
-    events: Vec<Option<QmpEvent>>,
+    events: Vec<QmpEvent>,
+    dropped: u64,
 }
 
 impl QmpHandshake {
@@ -114,11 +119,13 @@ impl QmpHandshake {
             uses_oob,
             limit: options.max_message_bytes,
             event_limit: options.max_event_bytes,
+            event_capacity: options.event_capacity,
             greeting: None,
             oob: false,
             commands: None,
             transmit: None,
             events: Vec::new(),
+            dropped: 0,
         }
     }
 
@@ -157,9 +164,17 @@ impl QmpHandshake {
             self.step = Step::Capabilities;
             return Ok(());
         }
-        // Events may precede a reply; they are kept for the session.
+        // Events may precede a reply. The first of them are kept for the
+        // session, as many as its queue holds. The others are dropped and
+        // counted, as the session drops an event that finds its queue full:
+        // a peer that sends events without end fills no memory.
         if envelope.event.is_some() {
-            self.events.push(event(bytes, &envelope, self.event_limit)?);
+            match event(bytes, &envelope, self.event_limit)? {
+                Some(event) if self.events.len() < self.event_capacity => {
+                    self.events.push(event);
+                }
+                _ => self.dropped += 1,
+            }
             return Ok(());
         }
         match self.step {
@@ -206,6 +221,7 @@ impl QmpHandshake {
             oob: self.oob,
             commands: self.commands,
             events: self.events,
+            dropped: self.dropped,
         }
     }
 }
@@ -353,13 +369,43 @@ mod tests {
             handshake.handle_frame(frame).unwrap();
             handshake.poll_transmit();
         }
-        let events: Vec<Option<String>> = handshake
-            .finish()
+        let established = handshake.finish();
+        let events: Vec<String> =
+            established.events.into_iter().map(|event| event.event).collect();
+        assert_eq!(events, ["STOP", "RESUME"]);
+        assert_eq!(established.dropped, 1);
+    }
+
+    #[test]
+    fn the_handshake_keeps_as_many_events_as_the_session_queues() {
+        let options = ClientOptions::default().with_event_capacity(2);
+        let mut handshake = QmpHandshake::new(&options, true);
+        handshake.handle_frame(GREETING).unwrap();
+        handshake.poll_transmit();
+        for seconds in 1..=5 {
+            let event = format!(
+                r#"{{"event": "TICK", "timestamp": {{"seconds": {seconds}, "microseconds": 0}}}}"#
+            );
+            handshake.handle_frame(event.as_bytes()).unwrap();
+        }
+        // An event that breaks the protocol still ends the handshake.
+        assert!(matches!(
+            handshake.handle_frame(
+                br#"{"event": "TICK", "id": 1, "timestamp": {"seconds": 6, "microseconds": 0}}"#
+            ),
+            Err(Error::Protocol(ProtocolViolation::EventWithResponseFields))
+        ));
+        handshake.handle_frame(br#"{"return": {}, "id": 0}"#).unwrap();
+        handshake.poll_transmit();
+        handshake.handle_frame(br#"{"return": [], "id": 0}"#).unwrap();
+        let established = handshake.finish();
+        let seconds: Vec<i64> = established
             .events
-            .into_iter()
-            .map(|event| event.map(|event| event.event))
+            .iter()
+            .map(|event| event.timestamp.seconds)
             .collect();
-        assert_eq!(events, [Some("STOP".into()), None, Some("RESUME".into())]);
+        assert_eq!(seconds, [1, 2], "the first events are the ones kept");
+        assert_eq!(established.dropped, 3);
     }
 
     #[test]

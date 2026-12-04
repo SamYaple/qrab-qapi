@@ -249,16 +249,19 @@ impl Qmp {
             }
             Ok::<_, Error>(handshake.finish())
         };
-        let Established { greeting, oob, commands, events: early } =
+        let Established { greeting, oob, commands, events: early, dropped } =
             before(until::<S>(deadline), steps)
                 .await
                 .ok_or(Error::Timeout { phase: TimeoutPhase::Handshake })??;
-        let shared = Arc::new(Shared::default());
+        let shared = Arc::new(Shared {
+            depth: AtomicUsize::new(0),
+            dropped: AtomicU64::new(dropped),
+        });
         let (event_tx, event_rx) = mpsc::channel(options.event_capacity);
         let events = Events { tx: event_tx, shared: shared.clone() };
         // The events of the handshake are queued before the client is returned.
         for event in early {
-            events.deliver(event);
+            events.deliver(Some(event));
         }
         let (requests, request_rx) = mpsc::unbounded_channel();
         let (closed_tx, closed) = watch::channel(None);

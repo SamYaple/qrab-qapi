@@ -99,7 +99,9 @@ The raw calls decode into the type the caller names, which may be a `Value`.
 QMP validates the typed greeting and sends a correlated `qmp_capabilities`
 request. It enables OOB only if advertised. A missing, malformed or incorrectly
 correlated capabilities acknowledgement fails the handshake. Events arriving
-during negotiation are retained within the configured buffer. `greeting()`
+during negotiation are queued for the client within the configured buffer:
+the first `event_capacity` of them are kept, and the others are dropped and
+counted by `dropped_events()`. `greeting()`
 exposes the peer's version, package string and advertised capabilities.
 
 ## The peer's commands

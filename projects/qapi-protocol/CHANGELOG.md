@@ -42,6 +42,9 @@ and the version numbers follow the policy in the repository's
   standard library of Rust 1.88, the crate's minimum, is a `write`: to a
   peer that had closed, it raised SIGPIPE in a process that does not ignore
   the signal.
+- The QMP handshake keeps the first `event_capacity` events that arrive
+  during it, and counts the others in `dropped_events()`. It held every one
+  in memory until the handshake ended.
 - The manifest requires what the crate uses: tokio 1.27 and serde_json
   1.0.29, where it accepted any 1.x.
 - Each test target names the features it needs, so the tests of the

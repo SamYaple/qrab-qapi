@@ -234,12 +234,11 @@ pub(crate) struct QmpConnection<W> {
 
 impl<W> QmpConnection<W> {
     /// The connection of a handshake that negotiated `oob`, with the events
-    /// that arrived during the handshake (`None` for one dropped) as its
-    /// first outputs.
+    /// that the handshake kept as its first outputs.
     pub fn new(
         options: &ClientOptions,
         oob: bool,
-        events: Vec<Option<QmpEvent>>,
+        events: Vec<QmpEvent>,
     ) -> Self {
         Self {
             limit: options.max_message_bytes,
@@ -250,10 +249,7 @@ impl<W> QmpConnection<W> {
             pending: HashMap::new(),
             in_flight: [0, 0],
             writing: None,
-            outputs: events
-                .into_iter()
-                .map(|event| event.map_or(Output::EventDropped, Output::Event))
-                .collect(),
+            outputs: events.into_iter().map(Output::Event).collect(),
             closed: None,
         }
     }
@@ -1063,7 +1059,7 @@ mod tests {
         )
         .unwrap();
         let mut connection: QmpConnection<u32> =
-            QmpConnection::new(&options, false, vec![Some(stop), None]);
+            QmpConnection::new(&options, false, vec![stop]);
         connection.handle_frame(
             br#"{"event": "RESUME", "timestamp": {"seconds": 3, "microseconds": 4}}"#,
         );
@@ -1080,10 +1076,7 @@ mod tests {
                 Output::Reply(..) => panic!("no request was sent"),
             });
         }
-        assert_eq!(
-            events,
-            [Some("STOP".into()), None, Some("RESUME".into()), None]
-        );
+        assert_eq!(events, [Some("STOP".into()), Some("RESUME".into()), None]);
         connection.handle_frame(
             br#"{"event": "STOP", "id": 1, "timestamp": {"seconds": 1, "microseconds": 2}}"#,
         );

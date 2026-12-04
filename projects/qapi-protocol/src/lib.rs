@@ -566,7 +566,8 @@ pub struct ClientOptions {
     /// queued event holds its data as a `serde_json::Value`, which can take
     /// up to about 16 times its JSON size, so a consumer that stops reading
     /// lets a full queue hold up to `event_capacity` times 16 times
-    /// `max_event_bytes`: about 2 GiB at the defaults.
+    /// `max_event_bytes`: about 2 GiB at the defaults. The events that
+    /// arrive during the handshake are queued within the same bound.
     pub event_capacity: usize,
     /// Learn the peer's commands while connecting, so that a command it
     /// does not list fails before anything is sent: QMP sends one
