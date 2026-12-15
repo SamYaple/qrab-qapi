@@ -2,6 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The same formatting job the CI workflow runs, through the `xfmt` alias of
+# .cargo/config.toml so that the import style is the one CI checks. It is
+# first because it needs no registry and no build, so a tree that CI's fmt
+# job would reject fails here in seconds instead of after the whole gate.
+cargo xfmt --check
+
 # The generator tests build fixture crates with --offline from the registry
 # cache, so a fresh checkout (CI) needs every locked package downloaded first.
 cargo fetch --locked
