@@ -41,6 +41,9 @@ and the version numbers follow the policy in the repository's
   deprecated item and, the `Once` poisoned, on each one after it. The
   warning is now a write to the process's standard error itself, which
   the test harness's output capture does not hold.
+- The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
+  `NOTICE` cites for the documentation and that no package held
+  before.
 
 ## 0.2.0
 

@@ -11,7 +11,7 @@ documentation = "https://docs.rs/qrab-qapi-protocol"
 readme = "README.md"
 keywords = ["qemu", "qmp", "qga", "async", "virtualization"]
 categories = ["api-bindings", "asynchronous", "virtualization"]
-include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
+include = ["/src/**", "/tests/**", "/examples/**", "/README.md", "/CHANGELOG.md", "/LICENSE", "/NOTICE", "/LICENSE-docs"]
 
 [package.metadata.docs.rs]
 features = ["mock", "async-io", "blocking", "stream"]

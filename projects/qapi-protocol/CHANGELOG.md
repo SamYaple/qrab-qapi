@@ -70,6 +70,9 @@ and the version numbers follow the policy in the repository's
   sessions did not compile outside the repository.
 - The package has examples: `tokio`, `smol` and `blocking`.
 - docs.rs builds every feature and marks the items that need one.
+- The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
+  `NOTICE` cites for the documentation and that no package held
+  before.
 
 ## 0.2.2
 

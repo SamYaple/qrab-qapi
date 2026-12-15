@@ -21,6 +21,9 @@ The output for the pinned QEMU releases is unchanged.
   lifetime, and the struct is data alone. The struct was a command too,
   under the struct's name as its wire name or with the lifetime of the
   struct, beside a second command type for the other releases.
+- The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
+  `NOTICE` cites for the documentation and that no package held
+  before.
 
 ## 0.2.0
 

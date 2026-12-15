@@ -38,6 +38,9 @@ The generated sources are unchanged.
   itself, so a test harness that captures output no longer holds it.
 - Requires the `qrab-qapi-macros` release whose expansion does the
   above.
+- The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
+  `NOTICE` cites for the documentation and that no package held
+  before.
 
 ## 0.2.1
 
