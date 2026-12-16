@@ -189,3 +189,74 @@ fn main() {
 "#,
     );
 }
+
+/// A rename that renames a member type with it is not coalesced: the
+/// successor extended back would name a member type that the earlier
+/// releases do not have, and its replies would not decode there.
+#[test]
+fn a_return_type_whose_member_type_was_renamed_too_is_not_coalesced() {
+    let workspace = workspace();
+    let temp = tempfile::tempdir().unwrap();
+    let repo = temp.path().join("schema");
+    releases(
+        &repo,
+        "",
+        &[
+            (
+                "v9.0.0",
+                "{'struct':'InnerOld','data':{'v':'int'}}
+                 {'struct':'InfoA','data':{'x':'InnerOld'}}
+                 {'command':'query-info','returns':'InfoA'}",
+            ),
+            (
+                "v9.1.0",
+                "{'struct':'Inner','data':{'v':'int'}}
+                 {'struct':'InfoB','data':{'x':'Inner'}}
+                 {'command':'query-info','returns':'InfoB'}",
+            ),
+        ],
+    );
+    let output = generate(&repo, &["v9.0.0", "v9.1.0"]).unwrap();
+    let history: Vec<&str> = output
+        .commands
+        .lines()
+        .filter(|line| line.starts_with("#[qapi(returns"))
+        .collect();
+    assert_eq!(
+        history,
+        [
+            r#"#[qapi(returns = "InfoB")]"#,
+            r#"#[qapi(returns(added = "9.0.0", value = "InfoA"))]"#,
+            r#"#[qapi(returns(added = "9.1.0", value = "InfoB"))]"#,
+            r#"#[qapi(returns_enum = "QueryInfoReturns")]"#,
+        ]
+    );
+    let fixture = temp.path().join("fixture");
+    write_module(&fixture.join("src/generated"), output);
+    // Each release decodes into the type whose member type it has.
+    run_fixture(
+        &workspace,
+        &fixture,
+        r#"
+use qapi::{QapiCommand, with_version};
+mod generated;
+pub use generated::*;
+use generated::commands::{QueryInfo, QueryInfoReturns};
+type Returns = <QueryInfo as QapiCommand>::Returns;
+fn decode(version: (u32, u32, u32), reply: serde_json::Value) -> Returns {
+    with_version(version, || serde_json::from_value(reply)).unwrap()
+}
+fn main() {
+    use serde_json::json;
+    match decode((9, 0, 0), json!({"x": {"v": 1}})) {
+        QueryInfoReturns::V9_0_0(InfoA { x: InnerOld { v: 1 } }) => {}
+        other => panic!("{other:?}"),
+    }
+    match decode((9, 1, 0), json!({"x": {"v": 2}})) {
+        QueryInfoReturns::V9_1_0(InfoB { x: Inner { v: 2 } }) => {}
+        other => panic!("{other:?}"),
+    }
+}
+"#,
+    );
+}

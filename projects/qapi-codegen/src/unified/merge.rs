@@ -1035,7 +1035,14 @@ const WIRE_DEPTH: usize = 8;
 /// Whether the type `left` in release `left_at` and `right` in `right_at`
 /// are the same on the wire: one Rust type, or plain structs whose members
 /// in those releases have the same wire names, optionality, arrays and
-/// build conditions, and types that are the same on the wire in turn.
+/// build conditions, and types that are the same on the wire in turn and
+/// that `left_at` has.
+///
+/// A member type of another name must itself be available in `left_at`,
+/// the earlier release. Coalescing carries `right` back over `left`'s
+/// releases, while the member types it names keep their own lifetimes, so
+/// a member type that `left_at` lacks would leave the carried-back type
+/// naming something unavailable there and its replies would not decode.
 fn same_on_the_wire(
     registry: &UnifiedRegistry,
     (left, left_at): (&str, Version),
@@ -1105,12 +1112,21 @@ fn same_on_the_wire(
                     && left.array == right.array
                     && condition(&left.meta).is_some()
                         == condition(&right.meta).is_some()
-                    && same_on_the_wire(
-                        registry,
-                        (&rustify_type(&left.r#type), left_at),
-                        (&rustify_type(&right.r#type), right_at),
-                        depth - 1,
-                    )
+                    && {
+                        let (left, right) = (
+                            rustify_type(&left.r#type),
+                            rustify_type(&right.r#type),
+                        );
+                        left == right
+                            || (registry.types.get(&right).is_some_and(
+                                |member| has_release(member, left_at),
+                            ) && same_on_the_wire(
+                                registry,
+                                (&left, left_at),
+                                (&right, right_at),
+                                depth - 1,
+                            ))
+                    }
             })
         })
 }

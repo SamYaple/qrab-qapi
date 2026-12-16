@@ -483,7 +483,16 @@ registry as `UnifiedStruct::returns_history`, and the emitter writes them as
 The merge coalesces a new return type with its predecessor where the
 predecessor is the same on the wire: the same member wire names,
 optionality, arrays, build conditions and types, which are one Rust type
-or structs the same in turn. The new type then returns, and its Rust
+or structs the same in turn, each of another name available in the earlier
+release itself. A member type of another name must be available there
+because coalescing carries the new type back over the predecessor's
+releases while the member types it names keep their own lifetimes:
+`InfoA { x: InnerOld }` and `InfoB { x: Inner }` are the same on the wire,
+but where `Inner` starts with `InfoB`, `InfoB` carried back would name a
+type that the earlier releases lack and a reply would not decode there.
+Such a rename keeps both return types, which is right on the wire in every
+release. Where both member types span both releases, the rename coalesces
+as before. The new type then returns, and its Rust
 lifetime starts, from the earliest release from which the predecessor is
 the same as the new type in its first release, while its metadata keeps
 QAPI's release. The predecessor takes

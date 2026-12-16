@@ -9,6 +9,16 @@ and the version numbers follow the policy in the repository's
 
 The output for the pinned QEMU releases is unchanged.
 
+- Two return types coalesce only where each member type of another name is
+  itself available in the earlier release. Coalescing carries the new type
+  back over its predecessor's releases, but a member type keeps its own
+  lifetime, so `InfoA { x: InnerOld }` and `InfoB { x: Inner }`, where
+  `Inner` starts with `InfoB`, gave an `InfoB` that returned from the
+  earlier release and named a type unavailable there: a reply failed to
+  decode with "Inner is not available in QEMU 9.0.0". Such a rename now
+  keeps both return types. A rename whose member types span both releases
+  coalesces as before, and `query-target`, the one coalescing of the
+  pinned releases, keeps its member type's name and is unaffected.
 - A command whose return type is renamed in two or more releases, each
   new type the same on the wire as the one before, keeps its return
   types in order, each from the release that the one before it starts
