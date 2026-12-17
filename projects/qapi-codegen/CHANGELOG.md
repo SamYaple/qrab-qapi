@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
+## 0.4.0
+
+- The embedded `qemu-versions.lock` pins QEMU 11.2.0, the new newest
+  pin, so the default output is the `qrab-qapi` 0.3.0 sources.
+  `qrab-qapi` 0.3.0 requires this release exactly.
+- `--schema-docs` reads a definition's introduction that is indented
+  under its `@name:` line, as QEMU's parser has since 11.1, and strips
+  its indentation, so it renders as prose instead of a literal block.
+  QEMU 11.2 writes nearly every introduction so. The default output is
+  unchanged.
+
 ## 0.3.0
 
 A new minor because `qrab-qapi` 0.2.2 adopts it, and `qrab-qapi`

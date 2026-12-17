@@ -76,7 +76,7 @@ dependencies to the library names, so that the `[dependencies]` keys match:
 
 ```toml
 [dependencies]
-qapi = { package = "qrab-qapi", version = "0.2" }
+qapi = { package = "qrab-qapi", version = "0.3" }
 qapi-protocol = { package = "qrab-qapi-protocol", version = "0.2" }
 ```
 

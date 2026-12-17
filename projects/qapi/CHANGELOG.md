@@ -6,6 +6,34 @@ the version numbers follow the policy in the repository's
 `docs/versioning.md`. Each entry names the QEMU baseline, the newest QEMU
 release that its types are generated from.
 
+## 0.3.0
+
+QEMU baseline: 11.2.0.
+
+- Breaking: QEMU 11.2.0 gives the `host_device` block driver options of
+  its own, so `BlockdevOptionsBranch::HostDevice` now holds the new
+  `BlockdevOptionsHostDevice`, added in 11.2.0. The `BlockdevOptionsFile`
+  payload of QEMU 2.1.0 to 11.1 stays as `HostDeviceLegacy`, marked
+  "removed in QEMU 11.2.0".
+- Breaking: the `rng-builtin` object takes no properties in QEMU 11.2.0,
+  so `ObjectOptionsBranch::RngBuiltin` is now a unit variant. Its
+  `RngProperties` payload stays as `RngBuiltinLegacy`.
+- Breaking: `RngProperties`, the `opened` field of `RngEgdProperties` and
+  `RngRandomProperties`, and `TraceEventState::Unavailable` are marked
+  "removed in QEMU 11.2.0".
+- `TraceEventSetState::ignore_unavailable` is deprecated in QEMU 11.2.0.
+- QEMU 11.2.0's additions: the commands `chardev-window-size-changed` and
+  the unstable `x-qemu-io`, `x-query-network` and `x-query-usernet`, and
+  their types; `MachineInfo::secure`, `MigrationParameters::local`, the
+  SEV `debug_swap` options and other optional fields; and new enum
+  values, among them `CompatPolicyInput::Warn` and
+  `QCryptoCipherMode::Gcm`. The guest agent types only widen platform
+  conditions to the BSDs.
+- With the `schema-docs` feature, a definition's introduction that QEMU
+  11.1 and later write indented under its name renders as prose, not as a
+  literal block. The feature requires `qrab-qapi-codegen` 0.4.0, whose
+  embedded pins are the ones these sources are generated from.
+
 ## 0.2.2
 
 QEMU baseline: 11.1.4. The generated sources are unchanged.

@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "qrab-qapi-codegen",
  "qrab-qapi-core",
@@ -392,7 +392,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi-codegen"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "heck",
  "nom",
