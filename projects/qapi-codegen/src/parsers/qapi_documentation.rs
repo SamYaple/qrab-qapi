@@ -240,6 +240,13 @@ impl<'i> QapiDocumentation<'i> {
     /// [`doc_comment`](super::doc_comment); before 2.9, tags are matched
     /// regardless of case.
     fn parse_lines(&mut self, lines: &[&'i str], legacy: bool) {
+        let dedented;
+        let lines = if !legacy && parser_version() >= (11, 1, 0) {
+            dedented = dedent_introduction(lines);
+            &dedented[..]
+        } else {
+            lines
+        };
         #[derive(Clone, Copy)]
         enum Section {
             Description,
@@ -409,6 +416,36 @@ impl<'i> QapiDocumentation<'i> {
             trim_lines(lines);
         }
     }
+}
+
+/// From 11.1, QEMU reads an indented block right after the `@symbol:`
+/// line as the definition's introduction, as it reads the text of a
+/// member's description, and strips its indentation: the block's first
+/// line sets it, and the block ends at a line indented less. QEMU 11.2
+/// writes most introductions so. Left indented, the block would read as
+/// literal text.
+fn dedent_introduction<'i>(lines: &[&'i str]) -> Vec<&'i str> {
+    let indentation =
+        |line: &str| line.len() - line.trim_start_matches([' ', '\t']).len();
+    let mut lines = lines.to_vec();
+    let Some(first) = lines.iter().position(|line| !line.trim().is_empty())
+    else {
+        return lines;
+    };
+    let indent = indentation(lines[first]);
+    if indent == 0 {
+        return lines;
+    }
+    for line in &mut lines[first..] {
+        if line.trim().is_empty() {
+            continue;
+        }
+        if indentation(line) < indent {
+            break;
+        }
+        *line = &line[indent..];
+    }
+    lines
 }
 
 // ─── QapiSectionDocumentation ─────────────────────────────────────
@@ -642,6 +679,43 @@ mod tests {
         assert!(doc.body.contains(&"    # literal comment"));
         assert!(doc.body.contains(&"    @not-a-field: value"));
         assert!(!doc.body.iter().any(|line| line.starts_with("@member:")));
+    }
+
+    #[test]
+    fn an_indented_introduction_is_prose_from_11_1() {
+        let input = concat!(
+            "##\n# @add_client:\n",
+            "#     Allow client connections for VNC, Spice and socket based\n",
+            "#     character devices.\n#\n",
+            "#         literal, indented further\n#\n",
+            "# If the FD is not a socket, the command will fail.\n#\n",
+            "#     Indented after a paragraph: literal again.\n#\n",
+            "# @fdname: file descriptor name\n#\n# Since: 0.14\n##\n",
+            "{ 'command': 'add_client', 'data': { 'fdname': 'str' } }",
+        );
+        set_parser_version((11, 1, 0));
+        let (_, doc) = QapiDocumentation::parse(input).unwrap();
+        assert_eq!(
+            doc.description,
+            [
+                "Allow client connections for VNC, Spice and socket based",
+                "character devices.",
+                "",
+                "    literal, indented further",
+                "",
+                "If the FD is not a socket, the command will fail.",
+                "",
+                "    Indented after a paragraph: literal again.",
+            ]
+        );
+        assert_eq!(doc.fields, [("fdname", vec!["file descriptor name"])]);
+        // Before 11.1 the block stays as QEMU read it: indented text.
+        set_parser_version((11, 0, 0));
+        let (_, doc) = QapiDocumentation::parse(input).unwrap();
+        assert_eq!(
+            doc.description[0],
+            "    Allow client connections for VNC, Spice and socket based"
+        );
     }
 
     #[test]
