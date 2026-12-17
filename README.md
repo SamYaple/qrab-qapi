@@ -46,7 +46,7 @@ Most users want `qrab-qapi-protocol` together with `qrab-qapi`.
   pinned in
   [`projects/qapi-codegen/qemu-versions.lock`](projects/qapi-codegen/qemu-versions.lock):
   QMP from QEMU 1.0, where its schema first appears, and QGA from 0.15,
-  through the current baseline, **QEMU 11.1.4**.
+  through the current baseline, **QEMU 11.2.0**.
 - **Maintained matrix.** The release series **9.2, 10.0, 10.1, 10.2, 11.0
   and 11.1** are maintained: the generator's tests compare the latest pinned
   patch of each series with that release's own QAPI parser.

@@ -889,6 +889,17 @@ pub struct ChardevSendBreak {
     pub id: String,
 }
 
+/// QMP command `chardev-window-size-changed`; see the QEMU QMP Reference Manual.
+#[qapi(command)]
+#[qapi(name = "chardev-window-size-changed")]
+#[qapi(returns = "()")]
+#[qapi(added = "11.2.0")]
+pub struct ChardevWindowSizeChanged {
+    pub cols: u16,
+    pub id: String,
+    pub rows: u16,
+}
+
 /// QMP command `client_migrate_info`; see the QEMU QMP Reference Manual.
 #[qapi(command)]
 #[qapi(name = "client_migrate_info")]
@@ -1449,6 +1460,7 @@ pub struct GetWin32Socket {
 #[qapi(command)]
 #[qapi(name = "human-monitor-command")]
 #[qapi(returns = "String")]
+#[qapi(condition = "CONFIG_HMP")]
 #[qapi(added = "1.1.0")]
 pub struct HumanMonitorCommand {
     #[qapi(name = "command-line")]
@@ -1763,6 +1775,9 @@ pub struct MigrateSetParameters {
     #[qapi(added = "2.8.0")]
     #[qapi(removed = "6.0.0")]
     pub downtime_limit_legacy: Option<i64>,
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub local: Option<bool>,
     #[qapi(name = "max-bandwidth")]
     #[qapi(added = "6.0.0")]
     pub max_bandwidth: Option<u64>,
@@ -2134,6 +2149,8 @@ pub struct QomListProperties {
 pub struct QomListTypes {
     pub r#abstract: Option<bool>,
     pub implements: Option<String>,
+    #[qapi(added = "11.2.0")]
+    pub secure: Option<bool>,
 }
 
 /// QMP command `qom-set`; see the QEMU QMP Reference Manual.
@@ -3106,6 +3123,7 @@ pub struct TraceEventGetState {
 pub struct TraceEventSetState {
     pub enable: bool,
     #[qapi(name = "ignore-unavailable")]
+    #[qapi(deprecated(added = "11.2.0"))]
     pub ignore_unavailable: Option<bool>,
     pub name: String,
     #[qapi(added = "2.7.0")]
@@ -3475,6 +3493,19 @@ pub struct XOobTest {
     pub lock: bool,
 }
 
+/// QMP command `x-qemu-io`; see the QEMU QMP Reference Manual.
+#[qapi(command)]
+#[qapi(name = "x-qemu-io")]
+#[qapi(returns = "()")]
+#[qapi(added = "11.2.0")]
+#[qapi(unstable(added = "11.2.0"))]
+#[qapi(allow_preconfig)]
+pub struct XQemuIo {
+    pub command: String,
+    pub device: Option<String>,
+    pub qdev: Option<String>,
+}
+
 /// QMP command `x-query-interrupt-controllers`; see the QEMU QMP Reference Manual.
 #[qapi(command)]
 #[qapi(name = "x-query-interrupt-controllers")]
@@ -3499,6 +3530,14 @@ pub struct XQueryIrq {}
 #[qapi(added = "6.2.0")]
 #[qapi(unstable(added = "6.2.0"))]
 pub struct XQueryJit {}
+
+/// QMP command `x-query-network`; see the QEMU QMP Reference Manual.
+#[qapi(command)]
+#[qapi(name = "x-query-network")]
+#[qapi(returns = "NetworkInfo")]
+#[qapi(added = "11.2.0")]
+#[qapi(unstable(added = "11.2.0"))]
+pub struct XQueryNetwork {}
 
 /// QMP command `x-query-numa`; see the QEMU QMP Reference Manual.
 #[qapi(command)]
@@ -3560,6 +3599,15 @@ pub struct XQueryRoms {}
 #[qapi(added = "6.2.0")]
 #[qapi(unstable(added = "6.2.0"))]
 pub struct XQueryUsb {}
+
+/// QMP command `x-query-usernet`; see the QEMU QMP Reference Manual.
+#[qapi(command)]
+#[qapi(name = "x-query-usernet")]
+#[qapi(condition = "CONFIG_SLIRP")]
+#[qapi(returns = "Vec<UsernetInfo>")]
+#[qapi(added = "11.2.0")]
+#[qapi(unstable(added = "11.2.0"))]
+pub struct XQueryUsernet {}
 
 /// QMP command `x-query-virtio`; see the QEMU QMP Reference Manual.
 #[qapi(command)]

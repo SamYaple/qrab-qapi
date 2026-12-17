@@ -422,7 +422,7 @@ fn schema_docs_mode_changes_only_documentation() {
     for (protocol, prose) in [
         (
             Qmp,
-            "/// Allow client connections for VNC, Spice and socket based character",
+            "/// Allow client connections for VNC, Spice and socket based\n/// character devices",
         ),
         (Qga, "/// Ping the guest agent, a non-error return implies success"),
     ] {

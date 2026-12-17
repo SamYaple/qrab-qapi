@@ -11,7 +11,7 @@ pub use crate::metadata_types::{
 
 /// Every type that a field, variant payload or command return refers to.
 pub static TYPE_REFS: &[TypeRef] = &TYPES;
-static TYPES: [TypeRef; 867] = [
+static TYPES: [TypeRef; 888] = [
     TypeRef { kind: TypeKind::Struct, name: "Abort", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "Accelerator", prim: None, element: None },
     TypeRef { kind: TypeKind::List, name: "List<Accelerator>", prim: None, element: Some(&TYPES[1]) },
@@ -151,6 +151,7 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsBlkdebug", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsBlkverify", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsQuorum", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsHostDevice", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsArchipelago", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsNull", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevOptionsLuks", prim: None, element: None },
@@ -175,11 +176,11 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "OnOffAuto", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "BlockdevRefOrNull", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SocketAddress", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SocketAddress>", prim: None, element: Some(&TYPES[162]) },
+    TypeRef { kind: TypeKind::List, name: "List<SocketAddress>", prim: None, element: Some(&TYPES[163]) },
     TypeRef { kind: TypeKind::Struct, name: "GlusterServer", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<GlusterServer>", prim: None, element: Some(&TYPES[164]) },
+    TypeRef { kind: TypeKind::List, name: "List<GlusterServer>", prim: None, element: Some(&TYPES[165]) },
     TypeRef { kind: TypeKind::Struct, name: "SocketAddressFlat", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SocketAddressFlat>", prim: None, element: Some(&TYPES[166]) },
+    TypeRef { kind: TypeKind::List, name: "List<SocketAddressFlat>", prim: None, element: Some(&TYPES[167]) },
     TypeRef { kind: TypeKind::Enum, name: "IscsiTransport", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "IscsiHeaderDigest", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "NfsServer", prim: None, element: None },
@@ -188,9 +189,9 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "BlockdevQcow2Encryption", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QuorumReadPattern", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "InetSocketAddressBase", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<InetSocketAddressBase>", prim: None, element: Some(&TYPES[175]) },
+    TypeRef { kind: TypeKind::List, name: "List<InetSocketAddressBase>", prim: None, element: Some(&TYPES[176]) },
     TypeRef { kind: TypeKind::Enum, name: "RbdAuthMode", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<RbdAuthMode>", prim: None, element: Some(&TYPES[177]) },
+    TypeRef { kind: TypeKind::List, name: "List<RbdAuthMode>", prim: None, element: Some(&TYPES[178]) },
     TypeRef { kind: TypeKind::Struct, name: "RbdEncryptionOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "ReplicationMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "InetSocketAddress", prim: None, element: None },
@@ -207,9 +208,9 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "BlockdevSnapshotSync", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockDirtyBitmapAdd", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "BlockDirtyBitmapOrStr", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockDirtyBitmapOrStr>", prim: None, element: Some(&TYPES[194]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockDirtyBitmapOrStr>", prim: None, element: Some(&TYPES[195]) },
     TypeRef { kind: TypeKind::Enum, name: "BlockDirtyBitmapMergeSource", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockDirtyBitmapMergeSource>", prim: None, element: Some(&TYPES[196]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockDirtyBitmapMergeSource>", prim: None, element: Some(&TYPES[197]) },
     TypeRef { kind: TypeKind::Struct, name: "BlockDirtyBitmapMerge", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "DirtyBitmapStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "BlockExportType", prim: None, element: None },
@@ -222,10 +223,10 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "BlockExportOptionsVduseBlk", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "FuseExportAllowOther", prim: None, element: None },
     TypeRef { kind: TypeKind::Primitive, name: "uint16", prim: Some(Prim::U16), element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SnapshotInfo>", prim: None, element: Some(&TYPES[190]) },
+    TypeRef { kind: TypeKind::List, name: "List<SnapshotInfo>", prim: None, element: Some(&TYPES[191]) },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecific", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockChildInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockChildInfo>", prim: None, element: Some(&TYPES[212]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockChildInfo>", prim: None, element: Some(&TYPES[213]) },
     TypeRef { kind: TypeKind::Struct, name: "BlockLimitsInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockDeviceInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "BlockDeviceIoStatus", prim: None, element: None },
@@ -286,7 +287,7 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Primitive, name: "any", prim: Some(Prim::Any), element: None },
     TypeRef { kind: TypeKind::Enum, name: "CommandDropReason", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CommandLineParameterInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CommandLineParameterInfo>", prim: None, element: Some(&TYPES[273]) },
+    TypeRef { kind: TypeKind::List, name: "List<CommandLineParameterInfo>", prim: None, element: Some(&TYPES[274]) },
     TypeRef { kind: TypeKind::Enum, name: "CommandLineParameterType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CompatPolicyInput", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CompatPolicyOutput", prim: None, element: None },
@@ -311,22 +312,22 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "CpuS390Polarization", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CxlExtentSelectionPolicy", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CxlDynamicCapacityExtent", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CxlDynamicCapacityExtent>", prim: None, element: Some(&TYPES[298]) },
+    TypeRef { kind: TypeKind::List, name: "List<CxlDynamicCapacityExtent>", prim: None, element: Some(&TYPES[299]) },
     TypeRef { kind: TypeKind::Enum, name: "CxlEventLog", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CxlFixedMemoryWindowOptions", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CxlFixedMemoryWindowOptions>", prim: None, element: Some(&TYPES[301]) },
+    TypeRef { kind: TypeKind::List, name: "List<CxlFixedMemoryWindowOptions>", prim: None, element: Some(&TYPES[302]) },
     TypeRef { kind: TypeKind::Enum, name: "CxlCorErrorType", prim: None, element: None },
     TypeRef { kind: TypeKind::Primitive, name: "int16", prim: Some(Prim::I16), element: None },
     TypeRef { kind: TypeKind::Struct, name: "CxlUncorErrorRecord", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CxlUncorErrorRecord>", prim: None, element: Some(&TYPES[305]) },
+    TypeRef { kind: TypeKind::List, name: "List<CxlUncorErrorRecord>", prim: None, element: Some(&TYPES[306]) },
     TypeRef { kind: TypeKind::Enum, name: "CxlExtentRemovalPolicy", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CxlUncorErrorType", prim: None, element: None },
     TypeRef { kind: TypeKind::List, name: "List<uint32>", prim: None, element: Some(&TYPES[5]) },
     TypeRef { kind: TypeKind::Struct, name: "ObjectPropertyInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertyInfo>", prim: None, element: Some(&TYPES[310]) },
+    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertyInfo>", prim: None, element: Some(&TYPES[311]) },
     TypeRef { kind: TypeKind::Enum, name: "DirtyRateStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DirtyRateVcpu", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<DirtyRateVcpu>", prim: None, element: Some(&TYPES[313]) },
+    TypeRef { kind: TypeKind::List, name: "List<DirtyRateVcpu>", prim: None, element: Some(&TYPES[314]) },
     TypeRef { kind: TypeKind::Enum, name: "DisplayType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "DisplayGlMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DisplayGtk", prim: None, element: None },
@@ -343,21 +344,23 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "DisplayUpdateOptionsVnc", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DriveBackup", prim: None, element: None },
     TypeRef { kind: TypeKind::List, name: "List<BlockGraphInfo>", prim: None, element: Some(&TYPES[49]) },
+    TypeRef { kind: TypeKind::Struct, name: "BootCertificates", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<BootCertificates>", prim: None, element: Some(&TYPES[332]) },
     TypeRef { kind: TypeKind::Struct, name: "X86cpuFeatureWordInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<X86cpuFeatureWordInfo>", prim: None, element: Some(&TYPES[331]) },
+    TypeRef { kind: TypeKind::List, name: "List<X86cpuFeatureWordInfo>", prim: None, element: Some(&TYPES[334]) },
     TypeRef { kind: TypeKind::Struct, name: "IoThreadVirtQueueMapping", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<IoThreadVirtQueueMapping>", prim: None, element: Some(&TYPES[333]) },
+    TypeRef { kind: TypeKind::List, name: "List<IoThreadVirtQueueMapping>", prim: None, element: Some(&TYPES[336]) },
     TypeRef { kind: TypeKind::Struct, name: "VirtIogpuOutput", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VirtIogpuOutput>", prim: None, element: Some(&TYPES[335]) },
+    TypeRef { kind: TypeKind::List, name: "List<VirtIogpuOutput>", prim: None, element: Some(&TYPES[338]) },
     TypeRef { kind: TypeKind::Struct, name: "DumpQueryResult", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "DumpGuestMemoryFormat", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<DumpGuestMemoryFormat>", prim: None, element: Some(&TYPES[338]) },
+    TypeRef { kind: TypeKind::List, name: "List<DumpGuestMemoryFormat>", prim: None, element: Some(&TYPES[341]) },
     TypeRef { kind: TypeKind::Enum, name: "DumpStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "EvtchnPortType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "DisplayProtocol", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ExpirePasswordOptionsVnc", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "FdsetFdInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<FdsetFdInfo>", prim: None, element: Some(&TYPES[344]) },
+    TypeRef { kind: TypeKind::List, name: "List<FdsetFdInfo>", prim: None, element: Some(&TYPES[347]) },
     TypeRef { kind: TypeKind::Struct, name: "FdSocketAddress", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "NetFilterDirection", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "NetfilterInsert", prim: None, element: None },
@@ -378,18 +381,22 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificLuksWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificRbdWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificFileWrapper", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificParallelsWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificQCow2", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificVmdk", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoBlockInfoLuks", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificRbd", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificFile", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "ParallelsBitmapInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<ParallelsBitmapInfo>", prim: None, element: Some(&TYPES[375]) },
+    TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificParallels", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ImageInfoSpecificQCow2Encryption", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "Qcow2BitmapInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<Qcow2BitmapInfo>", prim: None, element: Some(&TYPES[372]) },
+    TypeRef { kind: TypeKind::List, name: "List<Qcow2BitmapInfo>", prim: None, element: Some(&TYPES[379]) },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoBlockInfoQCow", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "RbdImageEncryptionFormat", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VmdkExtentInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VmdkExtentInfo>", prim: None, element: Some(&TYPES[376]) },
+    TypeRef { kind: TypeKind::List, name: "List<VmdkExtentInfo>", prim: None, element: Some(&TYPES[383]) },
     TypeRef { kind: TypeKind::List, name: "List<ImageInfo>", prim: None, element: Some(&TYPES[104]) },
     TypeRef { kind: TypeKind::Enum, name: "InputButton", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "InputBtnEvent", prim: None, element: None },
@@ -406,14 +413,14 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "InputMultiTouchType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "InputMultiTouchEvent", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "InputEvent", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<InputEvent>", prim: None, element: Some(&TYPES[393]) },
-    TypeRef { kind: TypeKind::List, name: "List<uint16>", prim: None, element: Some(&TYPES[209]) },
+    TypeRef { kind: TypeKind::List, name: "List<InputEvent>", prim: None, element: Some(&TYPES[400]) },
+    TypeRef { kind: TypeKind::List, name: "List<uint16>", prim: None, element: Some(&TYPES[210]) },
     TypeRef { kind: TypeKind::Enum, name: "KeyValueKind", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "IntWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QKeyCodeWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QKeyCode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CompatProperty", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CompatProperty>", prim: None, element: Some(&TYPES[400]) },
+    TypeRef { kind: TypeKind::List, name: "List<CompatProperty>", prim: None, element: Some(&TYPES[407]) },
     TypeRef { kind: TypeKind::Enum, name: "HostMemPolicy", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "MemoryDeviceInfoKind", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PcdimmDeviceInfoWrapper", prim: None, element: None },
@@ -429,14 +436,14 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "MemoryFailureAction", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MemoryFailureFlags", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MigrationChannel", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MigrationChannel>", prim: None, element: Some(&TYPES[416]) },
+    TypeRef { kind: TypeKind::List, name: "List<MigrationChannel>", prim: None, element: Some(&TYPES[423]) },
     TypeRef { kind: TypeKind::Enum, name: "MigrationStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MigrationCapabilityStatus", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MigrationCapabilityStatus>", prim: None, element: Some(&TYPES[419]) },
+    TypeRef { kind: TypeKind::List, name: "List<MigrationCapabilityStatus>", prim: None, element: Some(&TYPES[426]) },
     TypeRef { kind: TypeKind::Enum, name: "StrOrNull", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "MultiFdCompression", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BitmapMigrationNodeAlias", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BitmapMigrationNodeAlias>", prim: None, element: Some(&TYPES[423]) },
+    TypeRef { kind: TypeKind::List, name: "List<BitmapMigrationNodeAlias>", prim: None, element: Some(&TYPES[430]) },
     TypeRef { kind: TypeKind::Enum, name: "MigMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "ZeroPageDetection", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "MigrationAddressType", prim: None, element: None },
@@ -480,22 +487,30 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "NetdevPasstOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "NetDevPasstOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QapiString", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QapiString>", prim: None, element: Some(&TYPES[467]) },
+    TypeRef { kind: TypeKind::List, name: "List<QapiString>", prim: None, element: Some(&TYPES[474]) },
     TypeRef { kind: TypeKind::Struct, name: "PasstSearch", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PasstSearch>", prim: None, element: Some(&TYPES[469]) },
+    TypeRef { kind: TypeKind::List, name: "List<PasstSearch>", prim: None, element: Some(&TYPES[476]) },
     TypeRef { kind: TypeKind::Struct, name: "PasstPortForward", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PasstPortForward>", prim: None, element: Some(&TYPES[471]) },
+    TypeRef { kind: TypeKind::List, name: "List<PasstPortForward>", prim: None, element: Some(&TYPES[478]) },
     TypeRef { kind: TypeKind::Struct, name: "PasstParameter", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PasstParameter>", prim: None, element: Some(&TYPES[473]) },
+    TypeRef { kind: TypeKind::List, name: "List<PasstParameter>", prim: None, element: Some(&TYPES[480]) },
     TypeRef { kind: TypeKind::Struct, name: "NetdevUserHostForward", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<NetdevUserHostForward>", prim: None, element: Some(&TYPES[475]) },
+    TypeRef { kind: TypeKind::List, name: "List<NetdevUserHostForward>", prim: None, element: Some(&TYPES[482]) },
     TypeRef { kind: TypeKind::Struct, name: "NetdevUserGuestForward", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<NetdevUserGuestForward>", prim: None, element: Some(&TYPES[477]) },
+    TypeRef { kind: TypeKind::List, name: "List<NetdevUserGuestForward>", prim: None, element: Some(&TYPES[484]) },
     TypeRef { kind: TypeKind::Struct, name: "NetdevUserDomainSuffix", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<NetdevUserDomainSuffix>", prim: None, element: Some(&TYPES[479]) },
+    TypeRef { kind: TypeKind::List, name: "List<NetdevUserDomainSuffix>", prim: None, element: Some(&TYPES[486]) },
+    TypeRef { kind: TypeKind::Struct, name: "NetHubPortInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<NetHubPortInfo>", prim: None, element: Some(&TYPES[488]) },
+    TypeRef { kind: TypeKind::Struct, name: "NetworkClientInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "NetLegacyOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "NetLegacyOptionsKind", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "NetLegacyOptionsType", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "NetFilterInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<NetFilterInfo>", prim: None, element: Some(&TYPES[494]) },
+    TypeRef { kind: TypeKind::Struct, name: "NetHubInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<NetHubInfo>", prim: None, element: Some(&TYPES[496]) },
+    TypeRef { kind: TypeKind::List, name: "List<NetworkClientInfo>", prim: None, element: Some(&TYPES[490]) },
     TypeRef { kind: TypeKind::Enum, name: "NfsTransport", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "HmatCacheAssociativity", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "HmatCacheWritePolicy", prim: None, element: None },
@@ -531,7 +546,6 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "MemoryBackendMemfdProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MemoryBackendProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PrManagerHelperProperties", prim: None, element: None },
-    TypeRef { kind: TypeKind::Struct, name: "RngProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RngEgdProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RngRandomProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SecretProperties", prim: None, element: None },
@@ -557,129 +571,132 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "TdxGuestProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MonitorHmpProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MonitorQmpProperties", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "RngProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "ObjectPropertyValue", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertyValue>", prim: None, element: Some(&TYPES[545]) },
+    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertyValue>", prim: None, element: Some(&TYPES[560]) },
     TypeRef { kind: TypeKind::Struct, name: "PciBusInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciDeviceInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PciDeviceInfo>", prim: None, element: Some(&TYPES[548]) },
+    TypeRef { kind: TypeKind::List, name: "List<PciDeviceInfo>", prim: None, element: Some(&TYPES[563]) },
     TypeRef { kind: TypeKind::Struct, name: "PciBridgeInfoBus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciMemoryRange", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciDeviceClass", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciDeviceId", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciBridgeInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciMemoryRegion", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PciMemoryRegion>", prim: None, element: Some(&TYPES[555]) },
+    TypeRef { kind: TypeKind::List, name: "List<PciMemoryRegion>", prim: None, element: Some(&TYPES[570]) },
     TypeRef { kind: TypeKind::Struct, name: "PciDeviceInfoClassInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "PciDeviceInfoId", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QAuthZListFormat", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "Qcow2BitmapInfoFlags", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<Qcow2BitmapInfoFlags>", prim: None, element: Some(&TYPES[560]) },
+    TypeRef { kind: TypeKind::List, name: "List<Qcow2BitmapInfoFlags>", prim: None, element: Some(&TYPES[575]) },
     TypeRef { kind: TypeKind::Enum, name: "Qcow2OverlapCheckMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "Qcow2OverlapCheckFlags", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoAkCipherAlgo", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoAkCipherAlgorithm", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoAkCipherOptionsRsa", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "QCryptoAkCipherOptionsEcdsa", prim: None, element: None },
+    TypeRef { kind: TypeKind::Enum, name: "QCryptoCurveId", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoRsaPaddingAlgo", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoRsaPaddingAlgorithm", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoBlockFormat", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoBlockAmendOptionsLuks", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoBlockCreateOptionsLuks", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QCryptoBlockInfoLuksSlot", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QCryptoBlockInfoLuksSlot>", prim: None, element: Some(&TYPES[572]) },
+    TypeRef { kind: TypeKind::List, name: "List<QCryptoBlockInfoLuksSlot>", prim: None, element: Some(&TYPES[589]) },
     TypeRef { kind: TypeKind::Enum, name: "QCryptodevBackendType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptodevBackendServiceType", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QCryptodevBackendServiceType>", prim: None, element: Some(&TYPES[575]) },
+    TypeRef { kind: TypeKind::List, name: "List<QCryptodevBackendServiceType>", prim: None, element: Some(&TYPES[592]) },
     TypeRef { kind: TypeKind::Struct, name: "QCryptodevBackendClient", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QCryptodevBackendClient>", prim: None, element: Some(&TYPES[577]) },
+    TypeRef { kind: TypeKind::List, name: "List<QCryptodevBackendClient>", prim: None, element: Some(&TYPES[594]) },
     TypeRef { kind: TypeKind::Enum, name: "QmpCapability", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QmpCapability>", prim: None, element: Some(&TYPES[579]) },
+    TypeRef { kind: TypeKind::List, name: "List<QmpCapability>", prim: None, element: Some(&TYPES[596]) },
     TypeRef { kind: TypeKind::Struct, name: "ObjectPropertiesValues", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertiesValues>", prim: None, element: Some(&TYPES[581]) },
+    TypeRef { kind: TypeKind::List, name: "List<ObjectPropertiesValues>", prim: None, element: Some(&TYPES[598]) },
     TypeRef { kind: TypeKind::Struct, name: "ObjectTypeInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ObjectTypeInfo>", prim: None, element: Some(&TYPES[583]) },
+    TypeRef { kind: TypeKind::List, name: "List<ObjectTypeInfo>", prim: None, element: Some(&TYPES[600]) },
     TypeRef { kind: TypeKind::Struct, name: "AcceleratorInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::List, name: "List<AcpiostInfo>", prim: None, element: Some(&TYPES[3]) },
     TypeRef { kind: TypeKind::Struct, name: "Audiodev", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<Audiodev>", prim: None, element: Some(&TYPES[587]) },
+    TypeRef { kind: TypeKind::List, name: "List<Audiodev>", prim: None, element: Some(&TYPES[604]) },
     TypeRef { kind: TypeKind::Struct, name: "BalloonInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockInfo>", prim: None, element: Some(&TYPES[590]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockInfo>", prim: None, element: Some(&TYPES[607]) },
     TypeRef { kind: TypeKind::Struct, name: "BlockExportInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockExportInfo>", prim: None, element: Some(&TYPES[592]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockExportInfo>", prim: None, element: Some(&TYPES[609]) },
     TypeRef { kind: TypeKind::Struct, name: "BlockJobInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockJobInfo>", prim: None, element: Some(&TYPES[594]) },
-    TypeRef { kind: TypeKind::List, name: "List<BlockStats>", prim: None, element: Some(&TYPES[227]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockJobInfo>", prim: None, element: Some(&TYPES[611]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockStats>", prim: None, element: Some(&TYPES[228]) },
     TypeRef { kind: TypeKind::Struct, name: "ChardevInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ChardevInfo>", prim: None, element: Some(&TYPES[597]) },
+    TypeRef { kind: TypeKind::List, name: "List<ChardevInfo>", prim: None, element: Some(&TYPES[614]) },
     TypeRef { kind: TypeKind::Struct, name: "ChardevBackendInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<ChardevBackendInfo>", prim: None, element: Some(&TYPES[599]) },
+    TypeRef { kind: TypeKind::List, name: "List<ChardevBackendInfo>", prim: None, element: Some(&TYPES[616]) },
     TypeRef { kind: TypeKind::Struct, name: "ColoStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CommandLineOptionInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CommandLineOptionInfo>", prim: None, element: Some(&TYPES[602]) },
+    TypeRef { kind: TypeKind::List, name: "List<CommandLineOptionInfo>", prim: None, element: Some(&TYPES[619]) },
     TypeRef { kind: TypeKind::Struct, name: "CommandInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CommandInfo>", prim: None, element: Some(&TYPES[604]) },
+    TypeRef { kind: TypeKind::List, name: "List<CommandInfo>", prim: None, element: Some(&TYPES[621]) },
     TypeRef { kind: TypeKind::Struct, name: "CpuDefinitionInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CpuDefinitionInfo>", prim: None, element: Some(&TYPES[606]) },
+    TypeRef { kind: TypeKind::List, name: "List<CpuDefinitionInfo>", prim: None, element: Some(&TYPES[623]) },
     TypeRef { kind: TypeKind::Struct, name: "CpuModelBaselineInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CpuModelCompareInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CpuModelExpansionType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CpuModelExpansionInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "CpuInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CpuInfo>", prim: None, element: Some(&TYPES[612]) },
+    TypeRef { kind: TypeKind::List, name: "List<CpuInfo>", prim: None, element: Some(&TYPES[629]) },
     TypeRef { kind: TypeKind::Struct, name: "CpuInfoFast", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<CpuInfoFast>", prim: None, element: Some(&TYPES[614]) },
+    TypeRef { kind: TypeKind::List, name: "List<CpuInfoFast>", prim: None, element: Some(&TYPES[631]) },
     TypeRef { kind: TypeKind::Struct, name: "QCryptodevInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<QCryptodevInfo>", prim: None, element: Some(&TYPES[616]) },
+    TypeRef { kind: TypeKind::List, name: "List<QCryptodevInfo>", prim: None, element: Some(&TYPES[633]) },
     TypeRef { kind: TypeKind::Struct, name: "CurrentMachineParams", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DirtyRateInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DisplayOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DumpGuestMemoryCapability", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "EventInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<EventInfo>", prim: None, element: Some(&TYPES[622]) },
+    TypeRef { kind: TypeKind::List, name: "List<EventInfo>", prim: None, element: Some(&TYPES[639]) },
     TypeRef { kind: TypeKind::Struct, name: "FdsetInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<FdsetInfo>", prim: None, element: Some(&TYPES[624]) },
+    TypeRef { kind: TypeKind::List, name: "List<FdsetInfo>", prim: None, element: Some(&TYPES[641]) },
     TypeRef { kind: TypeKind::Struct, name: "FirmwareLog", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "GicCapability", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<GicCapability>", prim: None, element: Some(&TYPES[627]) },
+    TypeRef { kind: TypeKind::List, name: "List<GicCapability>", prim: None, element: Some(&TYPES[644]) },
     TypeRef { kind: TypeKind::Struct, name: "HotpluggableCpu", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<HotpluggableCpu>", prim: None, element: Some(&TYPES[629]) },
+    TypeRef { kind: TypeKind::List, name: "List<HotpluggableCpu>", prim: None, element: Some(&TYPES[646]) },
     TypeRef { kind: TypeKind::Struct, name: "HvBalloonInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "IoThreadInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<IoThreadInfo>", prim: None, element: Some(&TYPES[632]) },
+    TypeRef { kind: TypeKind::List, name: "List<IoThreadInfo>", prim: None, element: Some(&TYPES[649]) },
     TypeRef { kind: TypeKind::Struct, name: "JobInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<JobInfo>", prim: None, element: Some(&TYPES[634]) },
+    TypeRef { kind: TypeKind::List, name: "List<JobInfo>", prim: None, element: Some(&TYPES[651]) },
     TypeRef { kind: TypeKind::Struct, name: "KvmInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MachineInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MachineInfo>", prim: None, element: Some(&TYPES[637]) },
+    TypeRef { kind: TypeKind::List, name: "List<MachineInfo>", prim: None, element: Some(&TYPES[654]) },
     TypeRef { kind: TypeKind::Struct, name: "Memdev", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<Memdev>", prim: None, element: Some(&TYPES[639]) },
+    TypeRef { kind: TypeKind::List, name: "List<Memdev>", prim: None, element: Some(&TYPES[656]) },
     TypeRef { kind: TypeKind::Struct, name: "MemoryDeviceInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MemoryDeviceInfo>", prim: None, element: Some(&TYPES[641]) },
+    TypeRef { kind: TypeKind::List, name: "List<MemoryDeviceInfo>", prim: None, element: Some(&TYPES[658]) },
     TypeRef { kind: TypeKind::Struct, name: "MemoryInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MouseInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MouseInfo>", prim: None, element: Some(&TYPES[644]) },
+    TypeRef { kind: TypeKind::List, name: "List<MouseInfo>", prim: None, element: Some(&TYPES[661]) },
     TypeRef { kind: TypeKind::Struct, name: "MigrationInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MigrationParameters", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "MigrationThreadInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<MigrationThreadInfo>", prim: None, element: Some(&TYPES[648]) },
+    TypeRef { kind: TypeKind::List, name: "List<MigrationThreadInfo>", prim: None, element: Some(&TYPES[665]) },
     TypeRef { kind: TypeKind::Struct, name: "NameInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockDeviceInfo>", prim: None, element: Some(&TYPES[215]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockDeviceInfo>", prim: None, element: Some(&TYPES[216]) },
     TypeRef { kind: TypeKind::Struct, name: "PciInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PciInfo>", prim: None, element: Some(&TYPES[652]) },
+    TypeRef { kind: TypeKind::List, name: "List<PciInfo>", prim: None, element: Some(&TYPES[669]) },
     TypeRef { kind: TypeKind::Struct, name: "PrManagerInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<PrManagerInfo>", prim: None, element: Some(&TYPES[654]) },
+    TypeRef { kind: TypeKind::List, name: "List<PrManagerInfo>", prim: None, element: Some(&TYPES[671]) },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SchemaInfo>", prim: None, element: Some(&TYPES[656]) },
+    TypeRef { kind: TypeKind::List, name: "List<SchemaInfo>", prim: None, element: Some(&TYPES[673]) },
     TypeRef { kind: TypeKind::Struct, name: "ReplayInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RockerSwitch", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RockerOfDpaFlow", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<RockerOfDpaFlow>", prim: None, element: Some(&TYPES[660]) },
+    TypeRef { kind: TypeKind::List, name: "List<RockerOfDpaFlow>", prim: None, element: Some(&TYPES[677]) },
     TypeRef { kind: TypeKind::Struct, name: "RockerOfDpaGroup", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<RockerOfDpaGroup>", prim: None, element: Some(&TYPES[662]) },
+    TypeRef { kind: TypeKind::List, name: "List<RockerOfDpaGroup>", prim: None, element: Some(&TYPES[679]) },
     TypeRef { kind: TypeKind::Struct, name: "RockerPort", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<RockerPort>", prim: None, element: Some(&TYPES[664]) },
+    TypeRef { kind: TypeKind::List, name: "List<RockerPort>", prim: None, element: Some(&TYPES[681]) },
     TypeRef { kind: TypeKind::Struct, name: "RxFilterInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<RxFilterInfo>", prim: None, element: Some(&TYPES[666]) },
+    TypeRef { kind: TypeKind::List, name: "List<RxFilterInfo>", prim: None, element: Some(&TYPES[683]) },
     TypeRef { kind: TypeKind::Struct, name: "CpuPolarizationInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SevInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SevAttestationReport", prim: None, element: None },
@@ -689,31 +706,31 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "SpiceInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "StatsTarget", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "StatsRequest", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<StatsRequest>", prim: None, element: Some(&TYPES[676]) },
+    TypeRef { kind: TypeKind::List, name: "List<StatsRequest>", prim: None, element: Some(&TYPES[693]) },
     TypeRef { kind: TypeKind::Struct, name: "StatsResult", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<StatsResult>", prim: None, element: Some(&TYPES[678]) },
+    TypeRef { kind: TypeKind::List, name: "List<StatsResult>", prim: None, element: Some(&TYPES[695]) },
     TypeRef { kind: TypeKind::Enum, name: "StatsProvider", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "StatsSchema", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<StatsSchema>", prim: None, element: Some(&TYPES[681]) },
+    TypeRef { kind: TypeKind::List, name: "List<StatsSchema>", prim: None, element: Some(&TYPES[698]) },
     TypeRef { kind: TypeKind::Struct, name: "StatusInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "QemuTargetInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "TpmInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<TpmInfo>", prim: None, element: Some(&TYPES[685]) },
+    TypeRef { kind: TypeKind::List, name: "List<TpmInfo>", prim: None, element: Some(&TYPES[702]) },
     TypeRef { kind: TypeKind::Enum, name: "TpmModel", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<TpmModel>", prim: None, element: Some(&TYPES[687]) },
+    TypeRef { kind: TypeKind::List, name: "List<TpmModel>", prim: None, element: Some(&TYPES[704]) },
     TypeRef { kind: TypeKind::Enum, name: "TpmType", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<TpmType>", prim: None, element: Some(&TYPES[689]) },
+    TypeRef { kind: TypeKind::List, name: "List<TpmType>", prim: None, element: Some(&TYPES[706]) },
     TypeRef { kind: TypeKind::Struct, name: "UuidInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DirtyLimitInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<DirtyLimitInfo>", prim: None, element: Some(&TYPES[692]) },
+    TypeRef { kind: TypeKind::List, name: "List<DirtyLimitInfo>", prim: None, element: Some(&TYPES[709]) },
     TypeRef { kind: TypeKind::Struct, name: "VersionInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "GuidInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VncInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VncInfo2", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VncInfo2>", prim: None, element: Some(&TYPES[697]) },
+    TypeRef { kind: TypeKind::List, name: "List<VncInfo2>", prim: None, element: Some(&TYPES[714]) },
     TypeRef { kind: TypeKind::Struct, name: "ReplicationStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "YankInstance", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<YankInstance>", prim: None, element: Some(&TYPES[700]) },
+    TypeRef { kind: TypeKind::List, name: "List<YankInstance>", prim: None, element: Some(&TYPES[717]) },
     TypeRef { kind: TypeKind::Enum, name: "QuorumOpType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RbdEncryptionCreateOptionsLuks", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "RbdEncryptionCreateOptionsLuks2", prim: None, element: None },
@@ -733,7 +750,7 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "RxState", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "SchemaMetaType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoAlternateMember", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoAlternateMember>", prim: None, element: Some(&TYPES[720]) },
+    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoAlternateMember>", prim: None, element: Some(&TYPES[737]) },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoBuiltin", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoEnum", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoArray", prim: None, element: None },
@@ -743,14 +760,14 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoEvent", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "JsonType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoEnumMember", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoEnumMember>", prim: None, element: Some(&TYPES[730]) },
+    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoEnumMember>", prim: None, element: Some(&TYPES[747]) },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoObjectMember", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoObjectMember>", prim: None, element: Some(&TYPES[732]) },
+    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoObjectMember>", prim: None, element: Some(&TYPES[749]) },
     TypeRef { kind: TypeKind::Struct, name: "SchemaInfoObjectVariant", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoObjectVariant>", prim: None, element: Some(&TYPES[734]) },
+    TypeRef { kind: TypeKind::List, name: "List<SchemaInfoObjectVariant>", prim: None, element: Some(&TYPES[751]) },
     TypeRef { kind: TypeKind::Enum, name: "ImageFormat", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QCryptoSecretFormat", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<KeyValue>", prim: None, element: Some(&TYPES[388]) },
+    TypeRef { kind: TypeKind::List, name: "List<KeyValue>", prim: None, element: Some(&TYPES[395]) },
     TypeRef { kind: TypeKind::Enum, name: "RebootAction", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "ShutdownAction", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "PanicAction", prim: None, element: None },
@@ -763,18 +780,18 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "SevSnpGuestInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SgxEpcDeviceInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SgxEpc", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SgxEpc>", prim: None, element: Some(&TYPES[750]) },
+    TypeRef { kind: TypeKind::List, name: "List<SgxEpc>", prim: None, element: Some(&TYPES[767]) },
     TypeRef { kind: TypeKind::Struct, name: "SgxEpcSection", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SgxEpcSection>", prim: None, element: Some(&TYPES[752]) },
+    TypeRef { kind: TypeKind::List, name: "List<SgxEpcSection>", prim: None, element: Some(&TYPES[769]) },
     TypeRef { kind: TypeKind::Struct, name: "SgxepcSection", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SgxepcSection>", prim: None, element: Some(&TYPES[754]) },
+    TypeRef { kind: TypeKind::List, name: "List<SgxepcSection>", prim: None, element: Some(&TYPES[771]) },
     TypeRef { kind: TypeKind::Enum, name: "SheepdogRedundancyType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SheepdogRedundancyFull", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SheepdogRedundancyErasureCoded", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CacheLevelAndType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "CpuTopologyLevel", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SmpCacheProperties", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SmpCacheProperties>", prim: None, element: Some(&TYPES[761]) },
+    TypeRef { kind: TypeKind::List, name: "List<SmpCacheProperties>", prim: None, element: Some(&TYPES[778]) },
     TypeRef { kind: TypeKind::Enum, name: "SocketAddressKind", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "SocketAddressType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VsockSocketAddress", prim: None, element: None },
@@ -788,7 +805,7 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "NetworkAddressFamily", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SpiceBasicInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SpiceChannel", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<SpiceChannel>", prim: None, element: Some(&TYPES[775]) },
+    TypeRef { kind: TypeKind::List, name: "List<SpiceChannel>", prim: None, element: Some(&TYPES[792]) },
     TypeRef { kind: TypeKind::Enum, name: "SpiceQueryMouseMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SpiceServerInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "SpMemDeviceInfo", prim: None, element: None },
@@ -799,9 +816,9 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Enum, name: "StatsValue", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "StatsVcpuFilter", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "Stats", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<Stats>", prim: None, element: Some(&TYPES[786]) },
+    TypeRef { kind: TypeKind::List, name: "List<Stats>", prim: None, element: Some(&TYPES[803]) },
     TypeRef { kind: TypeKind::Struct, name: "StatsSchemaValue", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<StatsSchemaValue>", prim: None, element: Some(&TYPES[788]) },
+    TypeRef { kind: TypeKind::List, name: "List<StatsSchemaValue>", prim: None, element: Some(&TYPES[805]) },
     TypeRef { kind: TypeKind::Enum, name: "StatsType", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "StatsUnit", prim: None, element: None },
     TypeRef { kind: TypeKind::Primitive, name: "int8", prim: Some(Prim::I8), element: None },
@@ -816,13 +833,13 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "TpmPassthroughOptionsWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "TpmEmulatorOptionsWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "TraceEventInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<TraceEventInfo>", prim: None, element: Some(&TYPES[803]) },
+    TypeRef { kind: TypeKind::List, name: "List<TraceEventInfo>", prim: None, element: Some(&TYPES[820]) },
     TypeRef { kind: TypeKind::Enum, name: "TraceEventState", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "TransactionAction", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<TransactionAction>", prim: None, element: Some(&TYPES[806]) },
+    TypeRef { kind: TypeKind::List, name: "List<TransactionAction>", prim: None, element: Some(&TYPES[823]) },
     TypeRef { kind: TypeKind::Struct, name: "TransactionProperties", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevAction", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<BlockdevAction>", prim: None, element: Some(&TYPES[809]) },
+    TypeRef { kind: TypeKind::List, name: "List<BlockdevAction>", prim: None, element: Some(&TYPES[826]) },
     TypeRef { kind: TypeKind::Enum, name: "TransactionActionKind", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevSnapshotSyncWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "DriveBackupWrapper", prim: None, element: None },
@@ -835,15 +852,16 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "BlockDirtyBitmapMergeWrapper", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "ActionCompletionMode", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "UefiVariable", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<UefiVariable>", prim: None, element: Some(&TYPES[822]) },
+    TypeRef { kind: TypeKind::List, name: "List<UefiVariable>", prim: None, element: Some(&TYPES[839]) },
     TypeRef { kind: TypeKind::Struct, name: "VersionTriple", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VersionInfoQemu", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "QapiVfioMigrationState", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "VfioMigrationState", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtioDeviceFeatures", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VhostDeviceProtocols", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "VirtioBalloonStats", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtioRingDesc", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VirtioRingDesc>", prim: None, element: Some(&TYPES[830]) },
+    TypeRef { kind: TypeKind::List, name: "List<VirtioRingDesc>", prim: None, element: Some(&TYPES[848]) },
     TypeRef { kind: TypeKind::Struct, name: "VirtioRingAvail", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtioRingUsed", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtioDeviceStatus", prim: None, element: None },
@@ -851,27 +869,30 @@ static TYPES: [TypeRef; 867] = [
     TypeRef { kind: TypeKind::Struct, name: "VncServerInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VncBasicInfo", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VncClientInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VncClientInfo>", prim: None, element: Some(&TYPES[838]) },
+    TypeRef { kind: TypeKind::List, name: "List<VncClientInfo>", prim: None, element: Some(&TYPES[856]) },
     TypeRef { kind: TypeKind::Struct, name: "VncServerInfo2", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VncServerInfo2>", prim: None, element: Some(&TYPES[840]) },
+    TypeRef { kind: TypeKind::List, name: "List<VncServerInfo2>", prim: None, element: Some(&TYPES[858]) },
     TypeRef { kind: TypeKind::Enum, name: "VncPrimaryAuth", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "VncVencryptSubAuth", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VncBasicInfo>", prim: None, element: Some(&TYPES[837]) },
+    TypeRef { kind: TypeKind::List, name: "List<VncBasicInfo>", prim: None, element: Some(&TYPES[855]) },
     TypeRef { kind: TypeKind::Enum, name: "WatchdogExpirationAction", prim: None, element: None },
     TypeRef { kind: TypeKind::Enum, name: "X86cpuRegister32", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "HumanReadableText", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockdevAmendOptions", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "XDbgBlockGraphNode", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<XDbgBlockGraphNode>", prim: None, element: Some(&TYPES[849]) },
+    TypeRef { kind: TypeKind::List, name: "List<XDbgBlockGraphNode>", prim: None, element: Some(&TYPES[867]) },
     TypeRef { kind: TypeKind::Struct, name: "XDbgBlockGraphEdge", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<XDbgBlockGraphEdge>", prim: None, element: Some(&TYPES[851]) },
+    TypeRef { kind: TypeKind::List, name: "List<XDbgBlockGraphEdge>", prim: None, element: Some(&TYPES[869]) },
     TypeRef { kind: TypeKind::Enum, name: "XDbgBlockGraphNodeType", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "BlockDirtyBitmapSha256", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "XDbgBlockGraph", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "EvtchnInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<EvtchnInfo>", prim: None, element: Some(&TYPES[856]) },
+    TypeRef { kind: TypeKind::List, name: "List<EvtchnInfo>", prim: None, element: Some(&TYPES[874]) },
+    TypeRef { kind: TypeKind::Struct, name: "NetworkInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::Struct, name: "UsernetInfo", prim: None, element: None },
+    TypeRef { kind: TypeKind::List, name: "List<UsernetInfo>", prim: None, element: Some(&TYPES[877]) },
     TypeRef { kind: TypeKind::Struct, name: "VirtioInfo", prim: None, element: None },
-    TypeRef { kind: TypeKind::List, name: "List<VirtioInfo>", prim: None, element: Some(&TYPES[858]) },
+    TypeRef { kind: TypeKind::List, name: "List<VirtioInfo>", prim: None, element: Some(&TYPES[879]) },
     TypeRef { kind: TypeKind::Struct, name: "VirtioQueueElement", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtQueueStatus", prim: None, element: None },
     TypeRef { kind: TypeKind::Struct, name: "VirtioStatus", prim: None, element: None },
@@ -3553,47 +3574,48 @@ static VARIANTS_BlockdevOptionsBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Blkdebug", wire_name: "blkdebug", payload_struct: Some("BlockdevOptionsBlkdebug"), payload_type: Some(&TYPES[136]), since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Blkverify", wire_name: "blkverify", payload_struct: Some("BlockdevOptionsBlkverify"), payload_type: Some(&TYPES[137]), since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Quorum", wire_name: "quorum", payload_struct: Some("BlockdevOptionsQuorum"), payload_type: Some(&TYPES[138]), since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HostDevice", wire_name: "host_device", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HostDevice", wire_name: "host_device", payload_struct: Some("BlockdevOptionsHostDevice"), payload_type: Some(&TYPES[139]), since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "HostCdrom", wire_name: "host_cdrom", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "HostFloppy", wire_name: "host_floppy", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (2u32, 1u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Archipelago", wire_name: "archipelago", payload_struct: Some("BlockdevOptionsArchipelago"), payload_type: Some(&TYPES[139]), since: (2u32, 2u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NullAio", wire_name: "null-aio", payload_struct: Some("BlockdevOptionsNull"), payload_type: Some(&TYPES[140]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NullCo", wire_name: "null-co", payload_struct: Some("BlockdevOptionsNull"), payload_type: Some(&TYPES[140]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("BlockdevOptionsLuks"), payload_type: Some(&TYPES[141]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Archipelago", wire_name: "archipelago", payload_struct: Some("BlockdevOptionsArchipelago"), payload_type: Some(&TYPES[140]), since: (2u32, 2u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NullAio", wire_name: "null-aio", payload_struct: Some("BlockdevOptionsNull"), payload_type: Some(&TYPES[141]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NullCo", wire_name: "null-co", payload_struct: Some("BlockdevOptionsNull"), payload_type: Some(&TYPES[141]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("BlockdevOptionsLuks"), payload_type: Some(&TYPES[142]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Gluster", wire_name: "gluster", payload_struct: Some("BlockdevOptionsGluster"), payload_type: Some(&TYPES[81]), since: (2u32, 7u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockdevOptionsNbd"), payload_type: Some(&TYPES[142]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockdevOptionsNbd"), payload_type: Some(&TYPES[143]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Nfs", wire_name: "nfs", payload_struct: Some("BlockdevOptionsNfs"), payload_type: Some(&TYPES[90]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Replication", wire_name: "replication", payload_struct: Some("BlockdevOptionsReplication"), payload_type: Some(&TYPES[143]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Replication", wire_name: "replication", payload_struct: Some("BlockdevOptionsReplication"), payload_type: Some(&TYPES[144]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Ssh", wire_name: "ssh", payload_struct: Some("BlockdevOptionsSsh"), payload_type: Some(&TYPES[98]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Iscsi", wire_name: "iscsi", payload_struct: Some("BlockdevOptionsIscsi"), payload_type: Some(&TYPES[144]), since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Iscsi", wire_name: "iscsi", payload_struct: Some("BlockdevOptionsIscsi"), payload_type: Some(&TYPES[145]), since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Rbd", wire_name: "rbd", payload_struct: Some("BlockdevOptionsRbd"), payload_type: Some(&TYPES[94]), since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Sheepdog", wire_name: "sheepdog", payload_struct: Some("BlockdevOptionsSheepdog"), payload_type: Some(&TYPES[96]), since: (2u32, 9u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vxhs", wire_name: "vxhs", payload_struct: Some("BlockdevOptionsVxHs"), payload_type: Some(&TYPES[145]), since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Throttle", wire_name: "throttle", payload_struct: Some("BlockdevOptionsThrottle"), payload_type: Some(&TYPES[146]), since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nvme", wire_name: "nvme", payload_struct: Some("BlockdevOptionsNvMe"), payload_type: Some(&TYPES[147]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Blklogwrites", wire_name: "blklogwrites", payload_struct: Some("BlockdevOptionsBlklogwrites"), payload_type: Some(&TYPES[148]), since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CopyOnRead", wire_name: "copy-on-read", payload_struct: Some("BlockdevOptionsCor"), payload_type: Some(&TYPES[149]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Blkreplay", wire_name: "blkreplay", payload_struct: Some("BlockdevOptionsBlkreplay"), payload_type: Some(&TYPES[150]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vxhs", wire_name: "vxhs", payload_struct: Some("BlockdevOptionsVxHs"), payload_type: Some(&TYPES[146]), since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Throttle", wire_name: "throttle", payload_struct: Some("BlockdevOptionsThrottle"), payload_type: Some(&TYPES[147]), since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nvme", wire_name: "nvme", payload_struct: Some("BlockdevOptionsNvMe"), payload_type: Some(&TYPES[148]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Blklogwrites", wire_name: "blklogwrites", payload_struct: Some("BlockdevOptionsBlklogwrites"), payload_type: Some(&TYPES[149]), since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CopyOnRead", wire_name: "copy-on-read", payload_struct: Some("BlockdevOptionsCor"), payload_type: Some(&TYPES[150]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Blkreplay", wire_name: "blkreplay", payload_struct: Some("BlockdevOptionsBlkreplay"), payload_type: Some(&TYPES[151]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Compress", wire_name: "compress", payload_struct: Some("BlockdevOptionsGenericFormat"), payload_type: Some(&TYPES[131]), since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Preallocate", wire_name: "preallocate", payload_struct: Some("BlockdevOptionsPreallocate"), payload_type: Some(&TYPES[151]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CopyBeforeWrite", wire_name: "copy-before-write", payload_struct: Some("BlockdevOptionsCbw"), payload_type: Some(&TYPES[152]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Preallocate", wire_name: "preallocate", payload_struct: Some("BlockdevOptionsPreallocate"), payload_type: Some(&TYPES[152]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CopyBeforeWrite", wire_name: "copy-before-write", payload_struct: Some("BlockdevOptionsCbw"), payload_type: Some(&TYPES[153]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "SnapshotAccess", wire_name: "snapshot-access", payload_struct: Some("BlockdevOptionsGenericFormat"), payload_type: Some(&TYPES[131]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "IoUring", wire_name: "io_uring", payload_struct: Some("BlockdevOptionsIoUring"), payload_type: Some(&TYPES[153]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NvmeIoUring", wire_name: "nvme-io_uring", payload_struct: Some("BlockdevOptionsNvmeIoUring"), payload_type: Some(&TYPES[154]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioBlkVfioPci", wire_name: "virtio-blk-vfio-pci", payload_struct: Some("BlockdevOptionsVirtioBlkVfioPci"), payload_type: Some(&TYPES[155]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioBlkVhostUser", wire_name: "virtio-blk-vhost-user", payload_struct: Some("BlockdevOptionsVirtioBlkVhostUser"), payload_type: Some(&TYPES[156]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioBlkVhostVdpa", wire_name: "virtio-blk-vhost-vdpa", payload_struct: Some("BlockdevOptionsVirtioBlkVhostVdpa"), payload_type: Some(&TYPES[157]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "IoUring", wire_name: "io_uring", payload_struct: Some("BlockdevOptionsIoUring"), payload_type: Some(&TYPES[154]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NvmeIoUring", wire_name: "nvme-io_uring", payload_struct: Some("BlockdevOptionsNvmeIoUring"), payload_type: Some(&TYPES[155]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioBlkVfioPci", wire_name: "virtio-blk-vfio-pci", payload_struct: Some("BlockdevOptionsVirtioBlkVfioPci"), payload_type: Some(&TYPES[156]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioBlkVhostUser", wire_name: "virtio-blk-vhost-user", payload_struct: Some("BlockdevOptionsVirtioBlkVhostUser"), payload_type: Some(&TYPES[157]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioBlkVhostVdpa", wire_name: "virtio-blk-vhost-vdpa", payload_struct: Some("BlockdevOptionsVirtioBlkVhostVdpa"), payload_type: Some(&TYPES[158]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "FtpLegacy", wire_name: "ftp", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (1u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "FtpsLegacy", wire_name: "ftps", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (1u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "HttpLegacy", wire_name: "http", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (1u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "HttpsLegacy", wire_name: "https", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (1u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "RawLegacy", wire_name: "raw", payload_struct: Some("BlockdevOptionsGenericFormat"), payload_type: Some(&TYPES[131]), since: (1u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FtpLegacy2", wire_name: "ftp", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[158]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FtpsLegacy2", wire_name: "ftps", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[158]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HttpLegacy2", wire_name: "http", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[158]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HttpsLegacy2", wire_name: "https", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[158]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FtpLegacy2", wire_name: "ftp", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[159]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FtpsLegacy2", wire_name: "ftps", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[159]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HttpLegacy2", wire_name: "http", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[159]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HttpsLegacy2", wire_name: "https", payload_struct: Some("BlockdevOptionsCurl"), payload_type: Some(&TYPES[159]), since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "QcowLegacy", wire_name: "qcow", payload_struct: Some("BlockdevOptionsGenericCowFormat"), payload_type: Some(&TYPES[132]), since: (1u32, 7u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "CopyOnReadLegacy", wire_name: "copy-on-read", payload_struct: Some("BlockdevOptionsGenericFormat"), payload_type: Some(&TYPES[131]), since: (3u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HostDeviceLegacy", wire_name: "host_device", payload_struct: Some("BlockdevOptionsFile"), payload_type: Some(&TYPES[125]), since: (2u32, 1u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockdevOptionsBranch: EnumMeta = EnumMeta {
     name: "BlockdevOptionsBranch",
@@ -3608,7 +3630,7 @@ static ENUM_BlockdevOptionsBranch: EnumMeta = EnumMeta {
 static FIELDS_BlockdevOptionsCbw: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmap", wire_name: "bitmap", ty: &TYPES[159], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmap", wire_name: "bitmap", ty: &TYPES[160], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "on_cbw_error", wire_name: "on-cbw-error", ty: &TYPES[41], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cbw_timeout", wire_name: "cbw-timeout", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "min_cluster_size", wire_name: "min-cluster-size", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -3788,7 +3810,7 @@ static STRUCT_BlockdevOptionsCurlHttps: StructMeta = StructMeta {
 static FIELDS_BlockdevOptionsFile: &[FieldMeta] = &[
     FieldMeta { name: "filename", wire_name: "filename", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "aio", wire_name: "aio", ty: &TYPES[115], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "locking", wire_name: "locking", ty: &TYPES[160], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "locking", wire_name: "locking", ty: &TYPES[161], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pr_manager", wire_name: "pr-manager", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_check_cache_dropped", wire_name: "x-check-cache-dropped", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "drop_cache", wire_name: "drop-cache", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -3810,7 +3832,7 @@ static STRUCT_BlockdevOptionsFile: StructMeta = StructMeta {
 };
 static FIELDS_BlockdevOptionsGenericCowFormat: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[161], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[162], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backing_legacy", wire_name: "backing", ty: &TYPES[86], optional: true, discriminator: &[], boxed: true, since: (1u32, 7u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsGenericCowFormat: StructMeta = StructMeta {
@@ -3847,12 +3869,12 @@ static STRUCT_BlockdevOptionsGenericFormat: StructMeta = StructMeta {
 static FIELDS_BlockdevOptionsGluster: &[FieldMeta] = &[
     FieldMeta { name: "volume", wire_name: "volume", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[164], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "debug_level", wire_name: "debug-level", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "debug", wire_name: "debug", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "logfile", wire_name: "logfile", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[165], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy2", wire_name: "server", ty: &TYPES[167], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[166], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy2", wire_name: "server", ty: &TYPES[168], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsGluster: StructMeta = StructMeta {
     name: "BlockdevOptionsGluster",
@@ -3865,6 +3887,30 @@ static STRUCT_BlockdevOptionsGluster: StructMeta = StructMeta {
     free_form: &[],
     since: (2u32, 7u32, 0u32),
     until: Some((11u32, 1u32, 0u32)),
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_BlockdevOptionsHostDevice: &[FieldMeta] = &[
+    FieldMeta { name: "filename", wire_name: "filename", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "pr_manager", wire_name: "pr-manager", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "locking", wire_name: "locking", ty: &TYPES[161], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "aio", wire_name: "aio", ty: &TYPES[115], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "aio_max_batch", wire_name: "aio-max-batch", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "drop_cache", wire_name: "drop-cache", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "x_check_cache_dropped", wire_name: "x-check-cache-dropped", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
+    FieldMeta { name: "accept_read_only_device", wire_name: "accept-read-only-device", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_BlockdevOptionsHostDevice: StructMeta = StructMeta {
+    name: "BlockdevOptionsHostDevice",
+    wire_name: "BlockdevOptionsHostDevice",
+    fields: FIELDS_BlockdevOptionsHostDevice,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
     deprecated: &[],
     unstable: &[],
 };
@@ -3886,14 +3932,14 @@ static STRUCT_BlockdevOptionsIoUring: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevOptionsIscsi: &[FieldMeta] = &[
-    FieldMeta { name: "transport", wire_name: "transport", ty: &TYPES[168], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "transport", wire_name: "transport", ty: &TYPES[169], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "portal", wire_name: "portal", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "lun", wire_name: "lun", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "user", wire_name: "user", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "password_secret", wire_name: "password-secret", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "initiator_name", wire_name: "initiator-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "header_digest", wire_name: "header-digest", ty: &TYPES[169], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "header_digest", wire_name: "header-digest", ty: &TYPES[170], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "timeout", wire_name: "timeout", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsIscsi: StructMeta = StructMeta {
@@ -3930,15 +3976,15 @@ static STRUCT_BlockdevOptionsLuks: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevOptionsNbd: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "export", wire_name: "export", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_dirty_bitmap", wire_name: "x-dirty-bitmap", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "reconnect_delay", wire_name: "reconnect-delay", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_hostname", wire_name: "tls-hostname", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "open_timeout", wire_name: "open-timeout", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy2", wire_name: "server", ty: &TYPES[166], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy2", wire_name: "server", ty: &TYPES[167], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsNbd: StructMeta = StructMeta {
     name: "BlockdevOptionsNbd",
@@ -3955,7 +4001,7 @@ static STRUCT_BlockdevOptionsNbd: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevOptionsNfs: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[170], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[171], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "user", wire_name: "user", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "group", wire_name: "group", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -4053,8 +4099,8 @@ static STRUCT_BlockdevOptionsPreallocate: StructMeta = StructMeta {
 };
 static FIELDS_BlockdevOptionsQcow: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[161], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[171], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[162], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[172], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsQcow: StructMeta = StructMeta {
     name: "BlockdevOptionsQcow",
@@ -4072,17 +4118,17 @@ static STRUCT_BlockdevOptionsQcow: StructMeta = StructMeta {
 };
 static FIELDS_BlockdevOptionsQcow2: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[161], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[162], optional: true, discriminator: &[], boxed: true, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "lazy_refcounts", wire_name: "lazy-refcounts", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pass_discard_request", wire_name: "pass-discard-request", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pass_discard_snapshot", wire_name: "pass-discard-snapshot", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pass_discard_other", wire_name: "pass-discard-other", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "overlap_check", wire_name: "overlap-check", ty: &TYPES[172], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "overlap_check", wire_name: "overlap-check", ty: &TYPES[173], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cache_size", wire_name: "cache-size", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "l2_cache_size", wire_name: "l2-cache-size", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "refcount_cache_size", wire_name: "refcount-cache-size", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cache_clean_interval", wire_name: "cache-clean-interval", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[173], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[174], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "l2_cache_entry_size", wire_name: "l2-cache-entry-size", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "data_file", wire_name: "data-file", ty: &TYPES[86], optional: true, discriminator: &[], boxed: true, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "discard_no_unref", wire_name: "discard-no-unref", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -4107,7 +4153,7 @@ static FIELDS_BlockdevOptionsQuorum: &[FieldMeta] = &[
     FieldMeta { name: "children", wire_name: "children", ty: &TYPES[100], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vote_threshold", wire_name: "vote-threshold", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "rewrite_corrupted", wire_name: "rewrite-corrupted", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "read_pattern", wire_name: "read-pattern", ty: &TYPES[174], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "read_pattern", wire_name: "read-pattern", ty: &TYPES[175], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsQuorum: StructMeta = StructMeta {
     name: "BlockdevOptionsQuorum",
@@ -4148,11 +4194,11 @@ static FIELDS_BlockdevOptionsRbd: &[FieldMeta] = &[
     FieldMeta { name: "conf", wire_name: "conf", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "snapshot", wire_name: "snapshot", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "user", wire_name: "user", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[176], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "auth_client_required", wire_name: "auth-client-required", ty: &TYPES[178], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[177], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "auth_client_required", wire_name: "auth-client-required", ty: &TYPES[179], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "key_secret", wire_name: "key-secret", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "namespace", wire_name: "namespace", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[179], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[180], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsRbd: StructMeta = StructMeta {
     name: "BlockdevOptionsRbd",
@@ -4170,7 +4216,7 @@ static STRUCT_BlockdevOptionsRbd: StructMeta = StructMeta {
 };
 static FIELDS_BlockdevOptionsReplication: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[86], optional: false, discriminator: &[], boxed: true, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[180], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[181], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "top_id", wire_name: "top-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsReplication: StructMeta = StructMeta {
@@ -4188,11 +4234,11 @@ static STRUCT_BlockdevOptionsReplication: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevOptionsSheepdog: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "vdi", wire_name: "vdi", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "snap_id", wire_name: "snap-id", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "tag", wire_name: "tag", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[166], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[167], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsSheepdog: StructMeta = StructMeta {
     name: "BlockdevOptionsSheepdog",
@@ -4209,10 +4255,10 @@ static STRUCT_BlockdevOptionsSheepdog: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevOptionsSsh: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[181], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[182], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "user", wire_name: "user", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_key_check", wire_name: "host-key-check", ty: &TYPES[182], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_key_check", wire_name: "host-key-check", ty: &TYPES[183], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsSsh: StructMeta = StructMeta {
     name: "BlockdevOptionsSsh",
@@ -4320,7 +4366,7 @@ static STRUCT_BlockdevOptionsVvfat: StructMeta = StructMeta {
 };
 static FIELDS_BlockdevOptionsVxHs: &[FieldMeta] = &[
     FieldMeta { name: "vdisk_id", wire_name: "vdisk-id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[175], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[176], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevOptionsVxHs: StructMeta = StructMeta {
@@ -4338,7 +4384,7 @@ static STRUCT_BlockdevOptionsVxHs: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevQcow2Encryption: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[183], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[184], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevQcow2Encryption: StructMeta = StructMeta {
     name: "BlockdevQcow2Encryption",
@@ -4355,8 +4401,8 @@ static STRUCT_BlockdevQcow2Encryption: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockdevQcow2EncryptionBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Aes", wire_name: "aes", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[184]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockOptionsLuks"), payload_type: Some(&TYPES[185]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Aes", wire_name: "aes", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[185]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockOptionsLuks"), payload_type: Some(&TYPES[186]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockdevQcow2EncryptionBranch: EnumMeta = EnumMeta {
     name: "BlockdevQcow2EncryptionBranch",
@@ -4397,7 +4443,7 @@ static ENUM_BlockdevQcow2Version: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevQcowEncryption: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[186], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[187], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevQcowEncryption: StructMeta = StructMeta {
     name: "BlockdevQcowEncryption",
@@ -4414,7 +4460,7 @@ static STRUCT_BlockdevQcowEncryption: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockdevQcowEncryptionBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Aes", wire_name: "aes", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[184]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Aes", wire_name: "aes", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[185]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockdevQcowEncryptionBranch: EnumMeta = EnumMeta {
     name: "BlockdevQcowEncryptionBranch",
@@ -4456,7 +4502,7 @@ static ENUM_BlockdevRef: EnumMeta = EnumMeta {
 static VARIANTS_BlockdevRefOrNull: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Definition", wire_name: "definition", payload_struct: Some("BlockdevOptions"), payload_type: Some(&TYPES[52]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Reference", wire_name: "reference", payload_struct: None, payload_type: Some(&TYPES[4]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Null", wire_name: "null", payload_struct: None, payload_type: Some(&TYPES[187]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Null", wire_name: "null", payload_struct: None, payload_type: Some(&TYPES[188]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockdevRefOrNull: EnumMeta = EnumMeta {
     name: "BlockdevRefOrNull",
@@ -4486,7 +4532,7 @@ static STRUCT_BlockdevRemoveMedium: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevReopen: &[FieldMeta] = &[
-    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[188], optional: false, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[189], optional: false, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevReopen: StructMeta = StructMeta {
     name: "BlockdevReopen",
@@ -4524,7 +4570,7 @@ static FIELDS_BlockdevSnapshot: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "snapshot_file", wire_name: "snapshot-file", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "format", wire_name: "format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[189], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[190], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "snapshot_node_name", wire_name: "snapshot-node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "node", wire_name: "node", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -4619,7 +4665,7 @@ static STRUCT_BlockdevSnapshotInternalSync: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevSnapshotInternalWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[191], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[192], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevSnapshotInternalWrapper: StructMeta = StructMeta {
     name: "BlockdevSnapshotInternalWrapper",
@@ -4639,7 +4685,7 @@ static FIELDS_BlockdevSnapshotSync: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "snapshot_file", wire_name: "snapshot-file", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "format", wire_name: "format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[189], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[190], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "snapshot_node_name", wire_name: "snapshot-node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device_legacy", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((2u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -4659,7 +4705,7 @@ static STRUCT_BlockdevSnapshotSync: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockdevSnapshotSyncWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[192], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[193], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockdevSnapshotSyncWrapper: StructMeta = StructMeta {
     name: "BlockdevSnapshotSyncWrapper",
@@ -4795,7 +4841,7 @@ static STRUCT_BlockDirtyBitmapAdd: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockDirtyBitmapAddWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[193], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[194], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockDirtyBitmapAddWrapper: StructMeta = StructMeta {
     name: "BlockDirtyBitmapAddWrapper",
@@ -4870,9 +4916,9 @@ static FIELDS_BlockDirtyBitmapMerge: &[FieldMeta] = &[
     FieldMeta { name: "dst_name", wire_name: "dst_name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "src_name", wire_name: "src_name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[195], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[196], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bitmaps_legacy", wire_name: "bitmaps", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: Some((4u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps_legacy2", wire_name: "bitmaps", ty: &TYPES[197], optional: false, discriminator: &[], boxed: false, since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps_legacy2", wire_name: "bitmaps", ty: &TYPES[198], optional: false, discriminator: &[], boxed: false, since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockDirtyBitmapMerge: StructMeta = StructMeta {
     name: "BlockDirtyBitmapMerge",
@@ -4891,9 +4937,9 @@ static STRUCT_BlockDirtyBitmapMerge: StructMeta = StructMeta {
 static FIELDS_BlockDirtyBitmapMergeCommand: &[FieldMeta] = &[
     FieldMeta { name: "node", wire_name: "node", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[195], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[196], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bitmaps_legacy", wire_name: "bitmaps", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: Some((4u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps_legacy2", wire_name: "bitmaps", ty: &TYPES[197], optional: false, discriminator: &[], boxed: false, since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps_legacy2", wire_name: "bitmaps", ty: &TYPES[198], optional: false, discriminator: &[], boxed: false, since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockDirtyBitmapMergeCommand: StructMeta = StructMeta {
     name: "BlockDirtyBitmapMergeCommand",
@@ -4911,7 +4957,7 @@ static STRUCT_BlockDirtyBitmapMergeCommand: StructMeta = StructMeta {
 };
 static VARIANTS_BlockDirtyBitmapMergeSource: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Local", wire_name: "local", payload_struct: None, payload_type: Some(&TYPES[4]), since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "External", wire_name: "external", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "External", wire_name: "external", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (4u32, 1u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockDirtyBitmapMergeSource: EnumMeta = EnumMeta {
     name: "BlockDirtyBitmapMergeSource",
@@ -4924,7 +4970,7 @@ static ENUM_BlockDirtyBitmapMergeSource: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_BlockDirtyBitmapMergeWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[198], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[199], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockDirtyBitmapMergeWrapper: StructMeta = StructMeta {
     name: "BlockDirtyBitmapMergeWrapper",
@@ -4942,7 +4988,7 @@ static STRUCT_BlockDirtyBitmapMergeWrapper: StructMeta = StructMeta {
 };
 static VARIANTS_BlockDirtyBitmapOrStr: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Local", wire_name: "local", payload_struct: None, payload_type: Some(&TYPES[4]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "External", wire_name: "external", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "External", wire_name: "external", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockDirtyBitmapOrStr: EnumMeta = EnumMeta {
     name: "BlockDirtyBitmapOrStr",
@@ -4990,7 +5036,7 @@ static STRUCT_BlockDirtyBitmapSha256: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockDirtyBitmapWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[159], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[160], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockDirtyBitmapWrapper: StructMeta = StructMeta {
     name: "BlockDirtyBitmapWrapper",
@@ -5010,7 +5056,7 @@ static FIELDS_BlockDirtyInfo: &[FieldMeta] = &[
     FieldMeta { name: "count", wire_name: "count", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "granularity", wire_name: "granularity", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[199], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[200], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "recording", wire_name: "recording", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "busy", wire_name: "busy", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "persistent", wire_name: "persistent", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5047,7 +5093,7 @@ static ENUM_BlockErrorAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_BlockExport: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[200], optional: false, discriminator: &[Releases { since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)) }], boxed: false, since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[201], optional: false, discriminator: &[Releases { since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)) }], boxed: false, since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockExport: StructMeta = StructMeta {
     name: "BlockExport",
@@ -5064,10 +5110,10 @@ static STRUCT_BlockExport: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockExportAdd: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[200], optional: false, discriminator: &[Releases { since: (5u32, 2u32, 0u32), until: None }], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[201], optional: false, discriminator: &[Releases { since: (5u32, 2u32, 0u32), until: None }], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "fixed_iothread", wire_name: "fixed-iothread", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[201], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[202], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "writable", wire_name: "writable", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "writethrough", wire_name: "writethrough", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5089,7 +5135,7 @@ static STRUCT_BlockExportAdd: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockExportBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockExportNbd"), payload_type: Some(&TYPES[202]), since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockExportNbd"), payload_type: Some(&TYPES[203]), since: (5u32, 0u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockExportBranch: EnumMeta = EnumMeta {
     name: "BlockExportBranch",
@@ -5103,7 +5149,7 @@ static ENUM_BlockExportBranch: EnumMeta = EnumMeta {
 };
 static FIELDS_BlockExportDel: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[203], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[204], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockExportDel: StructMeta = StructMeta {
     name: "BlockExportDel",
@@ -5138,7 +5184,7 @@ static STRUCT_BlockExportDeletedEvent: StructMeta = StructMeta {
 };
 static FIELDS_BlockExportInfo: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[200], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[201], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "shutting_down", wire_name: "shutting-down", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -5192,10 +5238,10 @@ static STRUCT_BlockExportNbd: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockExportOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[200], optional: false, discriminator: &[Releases { since: (5u32, 2u32, 0u32), until: None }], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[201], optional: false, discriminator: &[Releases { since: (5u32, 2u32, 0u32), until: None }], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "fixed_iothread", wire_name: "fixed-iothread", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[201], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[202], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "writable", wire_name: "writable", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "writethrough", wire_name: "writethrough", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5217,10 +5263,10 @@ static STRUCT_BlockExportOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockExportOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockExportOptionsNbd"), payload_type: Some(&TYPES[204]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VhostUserBlk", wire_name: "vhost-user-blk", payload_struct: Some("BlockExportOptionsVhostUserBlk"), payload_type: Some(&TYPES[205]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Fuse", wire_name: "fuse", payload_struct: Some("BlockExportOptionsFuse"), payload_type: Some(&TYPES[206]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VduseBlk", wire_name: "vduse-blk", payload_struct: Some("BlockExportOptionsVduseBlk"), payload_type: Some(&TYPES[207]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nbd", wire_name: "nbd", payload_struct: Some("BlockExportOptionsNbd"), payload_type: Some(&TYPES[205]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VhostUserBlk", wire_name: "vhost-user-blk", payload_struct: Some("BlockExportOptionsVhostUserBlk"), payload_type: Some(&TYPES[206]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Fuse", wire_name: "fuse", payload_struct: Some("BlockExportOptionsFuse"), payload_type: Some(&TYPES[207]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VduseBlk", wire_name: "vduse-blk", payload_struct: Some("BlockExportOptionsVduseBlk"), payload_type: Some(&TYPES[208]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_BlockExportOptionsBranch: EnumMeta = EnumMeta {
     name: "BlockExportOptionsBranch",
@@ -5235,7 +5281,7 @@ static ENUM_BlockExportOptionsBranch: EnumMeta = EnumMeta {
 static FIELDS_BlockExportOptionsFuse: &[FieldMeta] = &[
     FieldMeta { name: "mountpoint", wire_name: "mountpoint", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "growable", wire_name: "growable", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "allow_other", wire_name: "allow-other", ty: &TYPES[208], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "allow_other", wire_name: "allow-other", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockExportOptionsFuse: StructMeta = StructMeta {
     name: "BlockExportOptionsFuse",
@@ -5254,7 +5300,7 @@ static STRUCT_BlockExportOptionsFuse: StructMeta = StructMeta {
 static FIELDS_BlockExportOptionsNbd: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "description", wire_name: "description", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[195], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[196], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "allocation_depth", wire_name: "allocation-depth", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bitmaps_legacy", wire_name: "bitmaps", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: Some((7u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -5292,8 +5338,8 @@ static STRUCT_BlockExportOptionsNbdBase: StructMeta = StructMeta {
 };
 static FIELDS_BlockExportOptionsVduseBlk: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "num_queues", wire_name: "num-queues", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue_size", wire_name: "queue-size", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "num_queues", wire_name: "num-queues", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue_size", wire_name: "queue-size", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logical_block_size", wire_name: "logical-block-size", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "serial", wire_name: "serial", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -5312,9 +5358,9 @@ static STRUCT_BlockExportOptionsVduseBlk: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockExportOptionsVhostUserBlk: &[FieldMeta] = &[
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logical_block_size", wire_name: "logical-block-size", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "num_queues", wire_name: "num-queues", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "num_queues", wire_name: "num-queues", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockExportOptionsVhostUserBlk: StructMeta = StructMeta {
     name: "BlockExportOptionsVhostUserBlk",
@@ -5372,10 +5418,10 @@ static FIELDS_BlockGraphInfo: &[FieldMeta] = &[
     FieldMeta { name: "backing_filename", wire_name: "backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "full_backing_filename", wire_name: "full-backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backing_filename_format", wire_name: "backing-filename-format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "children", wire_name: "children", ty: &TYPES[213], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[214], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[212], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "children", wire_name: "children", ty: &TYPES[214], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[215], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockGraphInfo: StructMeta = StructMeta {
     name: "BlockGraphInfo",
@@ -5418,9 +5464,9 @@ static FIELDS_BlockInfo: &[FieldMeta] = &[
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "removable", wire_name: "removable", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "locked", wire_name: "locked", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "inserted", wire_name: "inserted", ty: &TYPES[215], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "inserted", wire_name: "inserted", ty: &TYPES[216], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tray_open", wire_name: "tray_open", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "io_status", wire_name: "io-status", ty: &TYPES[216], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "io_status", wire_name: "io-status", ty: &TYPES[217], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty", wire_name: "dirty", ty: &TYPES[106], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: Some((2u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty_bitmaps", wire_name: "dirty-bitmaps", ty: &TYPES[107], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "qdev", wire_name: "qdev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5441,8 +5487,8 @@ static STRUCT_BlockInfo: StructMeta = StructMeta {
 };
 static FIELDS_BlockIoErrorEvent: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "operation", wire_name: "operation", ty: &TYPES[217], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[218], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "operation", wire_name: "operation", ty: &TYPES[218], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "nospace", wire_name: "nospace", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5521,12 +5567,12 @@ static STRUCT_BlockJobCancel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockJobCancelledEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "len", wire_name: "len", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "offset", wire_name: "offset", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[221], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobCancelledEvent: StructMeta = StructMeta {
     name: "BlockJobCancelledEvent",
@@ -5544,7 +5590,7 @@ static STRUCT_BlockJobCancelledEvent: StructMeta = StructMeta {
 };
 static FIELDS_BlockJobChange: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobChange: StructMeta = StructMeta {
     name: "BlockJobChange",
@@ -5562,7 +5608,7 @@ static STRUCT_BlockJobChange: StructMeta = StructMeta {
 };
 static FIELDS_BlockJobChangeOptions: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobChangeOptions: StructMeta = StructMeta {
     name: "BlockJobChangeOptions",
@@ -5579,7 +5625,7 @@ static STRUCT_BlockJobChangeOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockJobChangeOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Mirror", wire_name: "mirror", payload_struct: Some("BlockJobChangeOptionsMirror"), payload_type: Some(&TYPES[221]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mirror", wire_name: "mirror", payload_struct: Some("BlockJobChangeOptionsMirror"), payload_type: Some(&TYPES[222]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Commit", wire_name: "commit", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Stream", wire_name: "stream", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Backup", wire_name: "backup", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5634,13 +5680,13 @@ static STRUCT_BlockJobComplete: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockJobCompletedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "len", wire_name: "len", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "offset", wire_name: "offset", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "error", wire_name: "error", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[221], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobCompletedEvent: StructMeta = StructMeta {
     name: "BlockJobCompletedEvent",
@@ -5675,8 +5721,8 @@ static STRUCT_BlockJobDismiss: StructMeta = StructMeta {
 };
 static FIELDS_BlockJobErrorEvent: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "operation", wire_name: "operation", ty: &TYPES[217], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[218], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "operation", wire_name: "operation", ty: &TYPES[218], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobErrorEvent: StructMeta = StructMeta {
     name: "BlockJobErrorEvent",
@@ -5710,20 +5756,20 @@ static STRUCT_BlockJobFinalize: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockJobInfo: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "len", wire_name: "len", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "offset", wire_name: "offset", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "busy", wire_name: "busy", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "paused", wire_name: "paused", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "io_status", wire_name: "io-status", ty: &TYPES[216], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "io_status", wire_name: "io-status", ty: &TYPES[217], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ready", wire_name: "ready", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[222], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[223], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auto_finalize", wire_name: "auto-finalize", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auto_dismiss", wire_name: "auto-dismiss", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "error", wire_name: "error", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 1u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status_legacy", wire_name: "status", ty: &TYPES[223], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status_legacy", wire_name: "status", ty: &TYPES[224], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((8u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobInfo: StructMeta = StructMeta {
@@ -5741,7 +5787,7 @@ static STRUCT_BlockJobInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockJobInfoBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Mirror", wire_name: "mirror", payload_struct: Some("BlockJobInfoMirror"), payload_type: Some(&TYPES[224]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mirror", wire_name: "mirror", payload_struct: Some("BlockJobInfoMirror"), payload_type: Some(&TYPES[225]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Commit", wire_name: "commit", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Stream", wire_name: "stream", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Backup", wire_name: "backup", payload_struct: None, payload_type: None, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -5796,9 +5842,9 @@ static STRUCT_BlockJobPause: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockJobPendingEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[221], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobPendingEvent: StructMeta = StructMeta {
     name: "BlockJobPendingEvent",
@@ -5815,12 +5861,12 @@ static STRUCT_BlockJobPendingEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_BlockJobReadyEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "len", wire_name: "len", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "offset", wire_name: "offset", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[221], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockJobReadyEvent: StructMeta = StructMeta {
     name: "BlockJobReadyEvent",
@@ -5930,8 +5976,8 @@ static ENUM_BlockJobVerb: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_BlockLatencyHistogramInfo: &[FieldMeta] = &[
-    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[225], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bins", wire_name: "bins", ty: &TYPES[225], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[226], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bins", wire_name: "bins", ty: &TYPES[226], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockLatencyHistogramInfo: StructMeta = StructMeta {
     name: "BlockLatencyHistogramInfo",
@@ -5949,11 +5995,11 @@ static STRUCT_BlockLatencyHistogramInfo: StructMeta = StructMeta {
 };
 static FIELDS_BlockLatencyHistogramSet: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_read", wire_name: "boundaries-read", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_write", wire_name: "boundaries-write", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_flush", wire_name: "boundaries-flush", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_zap", wire_name: "boundaries-zap", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_read", wire_name: "boundaries-read", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_write", wire_name: "boundaries-write", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_flush", wire_name: "boundaries-flush", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_zap", wire_name: "boundaries-zap", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockLatencyHistogramSet: StructMeta = StructMeta {
     name: "BlockLatencyHistogramSet",
@@ -6028,9 +6074,9 @@ static FIELDS_BlockNodeInfo: &[FieldMeta] = &[
     FieldMeta { name: "backing_filename", wire_name: "backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "full_backing_filename", wire_name: "full-backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backing_filename_format", wire_name: "backing-filename-format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[214], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[212], optional: true, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[215], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockNodeInfo: StructMeta = StructMeta {
     name: "BlockNodeInfo",
@@ -6162,12 +6208,12 @@ static STRUCT_BlockSetWriteThreshold: StructMeta = StructMeta {
 };
 static FIELDS_BlockStats: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[226], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "parent", wire_name: "parent", ty: &TYPES[227], optional: true, discriminator: &[], boxed: true, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[227], optional: true, discriminator: &[], boxed: true, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[227], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "parent", wire_name: "parent", ty: &TYPES[228], optional: true, discriminator: &[], boxed: true, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backing", wire_name: "backing", ty: &TYPES[228], optional: true, discriminator: &[], boxed: true, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qdev", wire_name: "qdev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "driver_specific", wire_name: "driver-specific", ty: &TYPES[228], optional: true, discriminator: &[], boxed: false, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "driver_specific", wire_name: "driver-specific", ty: &TYPES[229], optional: true, discriminator: &[], boxed: false, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_BlockStats: StructMeta = StructMeta {
     name: "BlockStats",
@@ -6201,8 +6247,8 @@ static STRUCT_BlockStatsSpecific: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_BlockStatsSpecificBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("BlockStatsSpecificFile"), payload_type: Some(&TYPES[229]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HostDevice", wire_name: "host_device", payload_struct: Some("BlockStatsSpecificFile"), payload_type: Some(&TYPES[229]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("BlockStatsSpecificFile"), payload_type: Some(&TYPES[230]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HostDevice", wire_name: "host_device", payload_struct: Some("BlockStatsSpecificFile"), payload_type: Some(&TYPES[230]), since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Blkdebug", wire_name: "blkdebug", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Blklogwrites", wire_name: "blklogwrites", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Blkreplay", wire_name: "blkreplay", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -6223,7 +6269,7 @@ static VARIANTS_BlockStatsSpecificBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Nfs", wire_name: "nfs", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "NullAio", wire_name: "null-aio", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "NullCo", wire_name: "null-co", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nvme", wire_name: "nvme", payload_struct: Some("BlockStatsSpecificNvme"), payload_type: Some(&TYPES[230]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nvme", wire_name: "nvme", payload_struct: Some("BlockStatsSpecificNvme"), payload_type: Some(&TYPES[231]), since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Parallels", wire_name: "parallels", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Qcow2", wire_name: "qcow2", payload_struct: None, payload_type: None, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -6347,6 +6393,23 @@ static STRUCT_BlockWriteThresholdEvent: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_BootCertificates: &[FieldMeta] = &[
+    FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_BootCertificates: StructMeta = StructMeta {
+    name: "BootCertificates",
+    wire_name: "BootCertificates",
+    fields: FIELDS_BootCertificates,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_BootConfiguration: &[FieldMeta] = &[
     FieldMeta { name: "order", wire_name: "order", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "once", wire_name: "once", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -6389,8 +6452,8 @@ static ENUM_CacheLevelAndType: EnumMeta = EnumMeta {
 static FIELDS_CalcDirtyRate: &[FieldMeta] = &[
     FieldMeta { name: "calc_time", wire_name: "calc-time", ty: &TYPES[42], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sample_pages", wire_name: "sample-pages", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[231], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[232], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[232], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[233], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CalcDirtyRate: StructMeta = StructMeta {
     name: "CalcDirtyRate",
@@ -6498,7 +6561,7 @@ static STRUCT_ChangeVncPassword: StructMeta = StructMeta {
 };
 static FIELDS_ChardevAdd: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backend", wire_name: "backend", ty: &TYPES[233], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backend", wire_name: "backend", ty: &TYPES[234], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevAdd: StructMeta = StructMeta {
     name: "ChardevAdd",
@@ -6515,8 +6578,8 @@ static STRUCT_ChardevAdd: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevBackend: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[235], optional: false, discriminator: &[Releases { since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[235], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[236], optional: false, discriminator: &[Releases { since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[236], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevBackend: StructMeta = StructMeta {
     name: "ChardevBackend",
@@ -6533,57 +6596,57 @@ static STRUCT_ChardevBackend: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_ChardevBackendBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("ChardevFileWrapper"), payload_type: Some(&TYPES[236]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Serial", wire_name: "serial", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[237]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Parallel", wire_name: "parallel", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[237]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("ChardevSocketWrapper"), payload_type: Some(&TYPES[238]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Pty", wire_name: "pty", payload_struct: Some("ChardevPtyWrapper"), payload_type: Some(&TYPES[239]), since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Null", wire_name: "null", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Pipe", wire_name: "pipe", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[237]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Udp", wire_name: "udp", payload_struct: Some("ChardevUdpWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Mux", wire_name: "mux", payload_struct: Some("ChardevMuxWrapper"), payload_type: Some(&TYPES[242]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Msmouse", wire_name: "msmouse", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Braille", wire_name: "braille", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Stdio", wire_name: "stdio", payload_struct: Some("ChardevStdioWrapper"), payload_type: Some(&TYPES[243]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Console", wire_name: "console", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Spicevmc", wire_name: "spicevmc", payload_struct: Some("ChardevSpiceChannelWrapper"), payload_type: Some(&TYPES[244]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Spiceport", wire_name: "spiceport", payload_struct: Some("ChardevSpicePortWrapper"), payload_type: Some(&TYPES[245]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vc", wire_name: "vc", payload_struct: Some("ChardevVcWrapper"), payload_type: Some(&TYPES[246]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Memory", wire_name: "memory", payload_struct: Some("ChardevRingbufWrapper"), payload_type: Some(&TYPES[247]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Ringbuf", wire_name: "ringbuf", payload_struct: Some("ChardevRingbufWrapper"), payload_type: Some(&TYPES[247]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Testdev", wire_name: "testdev", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Wctablet", wire_name: "wctablet", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "QemuVdagent", wire_name: "qemu-vdagent", payload_struct: Some("ChardevQemuVdAgentWrapper"), payload_type: Some(&TYPES[248]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dbus", wire_name: "dbus", payload_struct: Some("ChardevDBusWrapper"), payload_type: Some(&TYPES[249]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Hub", wire_name: "hub", payload_struct: Some("ChardevHubWrapper"), payload_type: Some(&TYPES[250]), since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PtyLegacy", wire_name: "pty", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (1u32, 4u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NullLegacy", wire_name: "null", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (1u32, 4u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MsmouseLegacy", wire_name: "msmouse", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BrailleLegacy", wire_name: "braille", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TestdevLegacy", wire_name: "testdev", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ConsoleLegacy", wire_name: "console", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[251]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FileLegacy", wire_name: "file", payload_struct: Some("ChardevFile"), payload_type: Some(&TYPES[252]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SerialLegacy", wire_name: "serial", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[253]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ParallelLegacy", wire_name: "parallel", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[253]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PipeLegacy", wire_name: "pipe", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[253]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SocketLegacy", wire_name: "socket", payload_struct: Some("ChardevSocket"), payload_type: Some(&TYPES[254]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "UdpLegacy", wire_name: "udp", payload_struct: Some("ChardevUdp"), payload_type: Some(&TYPES[255]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PtyLegacy2", wire_name: "pty", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NullLegacy2", wire_name: "null", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MuxLegacy", wire_name: "mux", payload_struct: Some("ChardevMux"), payload_type: Some(&TYPES[257]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MsmouseLegacy2", wire_name: "msmouse", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "WctabletLegacy", wire_name: "wctablet", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 9u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BrailleLegacy2", wire_name: "braille", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TestdevLegacy2", wire_name: "testdev", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "StdioLegacy", wire_name: "stdio", payload_struct: Some("ChardevStdio"), payload_type: Some(&TYPES[258]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ConsoleLegacy2", wire_name: "console", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[256]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SpicevmcLegacy", wire_name: "spicevmc", payload_struct: Some("ChardevSpiceChannel"), payload_type: Some(&TYPES[259]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SpiceportLegacy", wire_name: "spiceport", payload_struct: Some("ChardevSpicePort"), payload_type: Some(&TYPES[260]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "QemuVdagentLegacy", wire_name: "qemu-vdagent", payload_struct: Some("ChardevQemuVdAgent"), payload_type: Some(&TYPES[261]), since: (6u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VcLegacy", wire_name: "vc", payload_struct: Some("ChardevVc"), payload_type: Some(&TYPES[262]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RingbufLegacy", wire_name: "ringbuf", payload_struct: Some("ChardevRingbuf"), payload_type: Some(&TYPES[263]), since: (1u32, 5u32, 3u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryLegacy", wire_name: "memory", payload_struct: Some("ChardevRingbuf"), payload_type: Some(&TYPES[263]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PtyLegacy3", wire_name: "pty", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[240]), since: (6u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("ChardevFileWrapper"), payload_type: Some(&TYPES[237]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Serial", wire_name: "serial", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[238]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Parallel", wire_name: "parallel", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[238]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("ChardevSocketWrapper"), payload_type: Some(&TYPES[239]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Pty", wire_name: "pty", payload_struct: Some("ChardevPtyWrapper"), payload_type: Some(&TYPES[240]), since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Null", wire_name: "null", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Pipe", wire_name: "pipe", payload_struct: Some("ChardevHostdevWrapper"), payload_type: Some(&TYPES[238]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Udp", wire_name: "udp", payload_struct: Some("ChardevUdpWrapper"), payload_type: Some(&TYPES[242]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mux", wire_name: "mux", payload_struct: Some("ChardevMuxWrapper"), payload_type: Some(&TYPES[243]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Msmouse", wire_name: "msmouse", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Braille", wire_name: "braille", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Stdio", wire_name: "stdio", payload_struct: Some("ChardevStdioWrapper"), payload_type: Some(&TYPES[244]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Console", wire_name: "console", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Spicevmc", wire_name: "spicevmc", payload_struct: Some("ChardevSpiceChannelWrapper"), payload_type: Some(&TYPES[245]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Spiceport", wire_name: "spiceport", payload_struct: Some("ChardevSpicePortWrapper"), payload_type: Some(&TYPES[246]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vc", wire_name: "vc", payload_struct: Some("ChardevVcWrapper"), payload_type: Some(&TYPES[247]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Memory", wire_name: "memory", payload_struct: Some("ChardevRingbufWrapper"), payload_type: Some(&TYPES[248]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Ringbuf", wire_name: "ringbuf", payload_struct: Some("ChardevRingbufWrapper"), payload_type: Some(&TYPES[248]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Testdev", wire_name: "testdev", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Wctablet", wire_name: "wctablet", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "QemuVdagent", wire_name: "qemu-vdagent", payload_struct: Some("ChardevQemuVdAgentWrapper"), payload_type: Some(&TYPES[249]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dbus", wire_name: "dbus", payload_struct: Some("ChardevDBusWrapper"), payload_type: Some(&TYPES[250]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Hub", wire_name: "hub", payload_struct: Some("ChardevHubWrapper"), payload_type: Some(&TYPES[251]), since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PtyLegacy", wire_name: "pty", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (1u32, 4u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NullLegacy", wire_name: "null", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (1u32, 4u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MsmouseLegacy", wire_name: "msmouse", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BrailleLegacy", wire_name: "braille", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TestdevLegacy", wire_name: "testdev", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ConsoleLegacy", wire_name: "console", payload_struct: Some("ChardevDummy"), payload_type: Some(&TYPES[252]), since: (1u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FileLegacy", wire_name: "file", payload_struct: Some("ChardevFile"), payload_type: Some(&TYPES[253]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SerialLegacy", wire_name: "serial", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[254]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ParallelLegacy", wire_name: "parallel", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[254]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PipeLegacy", wire_name: "pipe", payload_struct: Some("ChardevHostdev"), payload_type: Some(&TYPES[254]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SocketLegacy", wire_name: "socket", payload_struct: Some("ChardevSocket"), payload_type: Some(&TYPES[255]), since: (1u32, 4u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "UdpLegacy", wire_name: "udp", payload_struct: Some("ChardevUdp"), payload_type: Some(&TYPES[256]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PtyLegacy2", wire_name: "pty", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NullLegacy2", wire_name: "null", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MuxLegacy", wire_name: "mux", payload_struct: Some("ChardevMux"), payload_type: Some(&TYPES[258]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MsmouseLegacy2", wire_name: "msmouse", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "WctabletLegacy", wire_name: "wctablet", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 9u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BrailleLegacy2", wire_name: "braille", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TestdevLegacy2", wire_name: "testdev", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "StdioLegacy", wire_name: "stdio", payload_struct: Some("ChardevStdio"), payload_type: Some(&TYPES[259]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ConsoleLegacy2", wire_name: "console", payload_struct: Some("ChardevCommon"), payload_type: Some(&TYPES[257]), since: (2u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SpicevmcLegacy", wire_name: "spicevmc", payload_struct: Some("ChardevSpiceChannel"), payload_type: Some(&TYPES[260]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SpiceportLegacy", wire_name: "spiceport", payload_struct: Some("ChardevSpicePort"), payload_type: Some(&TYPES[261]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "QemuVdagentLegacy", wire_name: "qemu-vdagent", payload_struct: Some("ChardevQemuVdAgent"), payload_type: Some(&TYPES[262]), since: (6u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VcLegacy", wire_name: "vc", payload_struct: Some("ChardevVc"), payload_type: Some(&TYPES[263]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RingbufLegacy", wire_name: "ringbuf", payload_struct: Some("ChardevRingbuf"), payload_type: Some(&TYPES[264]), since: (1u32, 5u32, 3u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryLegacy", wire_name: "memory", payload_struct: Some("ChardevRingbuf"), payload_type: Some(&TYPES[264]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PtyLegacy3", wire_name: "pty", payload_struct: Some("ChardevCommonWrapper"), payload_type: Some(&TYPES[241]), since: (6u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_ChardevBackendBranch: EnumMeta = EnumMeta {
     name: "ChardevBackendBranch",
@@ -6649,7 +6712,7 @@ static ENUM_ChardevBackendKind: EnumMeta = EnumMeta {
 };
 static FIELDS_ChardevChange: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backend", wire_name: "backend", ty: &TYPES[233], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backend", wire_name: "backend", ty: &TYPES[234], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevChange: StructMeta = StructMeta {
     name: "ChardevChange",
@@ -6685,7 +6748,7 @@ static STRUCT_ChardevCommon: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevCommonWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[256], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[257], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevCommonWrapper: StructMeta = StructMeta {
     name: "ChardevCommonWrapper",
@@ -6706,7 +6769,7 @@ static FIELDS_ChardevDBus: &[FieldMeta] = &[
     FieldMeta { name: "logappend", wire_name: "logappend", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logtimestamp", wire_name: "logtimestamp", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encoding", wire_name: "encoding", ty: &TYPES[264], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encoding", wire_name: "encoding", ty: &TYPES[265], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevDBus: StructMeta = StructMeta {
     name: "ChardevDBus",
@@ -6723,7 +6786,7 @@ static STRUCT_ChardevDBus: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevDBusWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[265], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[266], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevDBusWrapper: StructMeta = StructMeta {
     name: "ChardevDBusWrapper",
@@ -6778,7 +6841,7 @@ static STRUCT_ChardevFile: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevFileWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[252], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[253], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevFileWrapper: StructMeta = StructMeta {
     name: "ChardevFileWrapper",
@@ -6815,7 +6878,7 @@ static STRUCT_ChardevHostdev: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevHostdevWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[253], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[254], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevHostdevWrapper: StructMeta = StructMeta {
     name: "ChardevHostdevWrapper",
@@ -6852,7 +6915,7 @@ static STRUCT_ChardevHub: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevHubWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[266], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[267], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevHubWrapper: StructMeta = StructMeta {
     name: "ChardevHubWrapper",
@@ -6908,7 +6971,7 @@ static STRUCT_ChardevMux: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevMuxWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[257], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[258], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevMuxWrapper: StructMeta = StructMeta {
     name: "ChardevMuxWrapper",
@@ -6945,7 +7008,7 @@ static STRUCT_ChardevPty: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevPtyWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[267], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[268], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevPtyWrapper: StructMeta = StructMeta {
     name: "ChardevPtyWrapper",
@@ -6983,7 +7046,7 @@ static STRUCT_ChardevQemuVdAgent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevQemuVdAgentWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[261], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[262], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevQemuVdAgentWrapper: StructMeta = StructMeta {
     name: "ChardevQemuVdAgentWrapper",
@@ -7054,7 +7117,7 @@ static STRUCT_ChardevRingbuf: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevRingbufWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[263], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[264], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevRingbufWrapper: StructMeta = StructMeta {
     name: "ChardevRingbufWrapper",
@@ -7088,7 +7151,7 @@ static STRUCT_ChardevSendBreak: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevSocket: &[FieldMeta] = &[
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[268], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "server", wire_name: "server", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "wait", wire_name: "wait", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "nodelay", wire_name: "nodelay", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -7102,7 +7165,7 @@ static FIELDS_ChardevSocket: &[FieldMeta] = &[
     FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reconnect_ms", wire_name: "reconnect-ms", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logtimestamp", wire_name: "logtimestamp", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "addr_legacy", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr_legacy", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevSocket: StructMeta = StructMeta {
     name: "ChardevSocket",
@@ -7119,7 +7182,7 @@ static STRUCT_ChardevSocket: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevSocketWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[254], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[255], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevSocketWrapper: StructMeta = StructMeta {
     name: "ChardevSocketWrapper",
@@ -7156,7 +7219,7 @@ static STRUCT_ChardevSpiceChannel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevSpiceChannelWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[259], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[260], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevSpiceChannelWrapper: StructMeta = StructMeta {
     name: "ChardevSpiceChannelWrapper",
@@ -7193,7 +7256,7 @@ static STRUCT_ChardevSpicePort: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevSpicePortWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[260], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[261], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevSpicePortWrapper: StructMeta = StructMeta {
     name: "ChardevSpicePortWrapper",
@@ -7230,7 +7293,7 @@ static STRUCT_ChardevStdio: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevStdioWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[258], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[259], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevStdioWrapper: StructMeta = StructMeta {
     name: "ChardevStdioWrapper",
@@ -7247,13 +7310,13 @@ static STRUCT_ChardevStdioWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevUdp: &[FieldMeta] = &[
-    FieldMeta { name: "remote", wire_name: "remote", ty: &TYPES[268], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[268], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "remote", wire_name: "remote", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[269], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logfile", wire_name: "logfile", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logappend", wire_name: "logappend", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logtimestamp", wire_name: "logtimestamp", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "remote_legacy", wire_name: "remote", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "local_legacy", wire_name: "local", ty: &TYPES[162], optional: true, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "remote_legacy", wire_name: "remote", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "local_legacy", wire_name: "local", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevUdp: StructMeta = StructMeta {
     name: "ChardevUdp",
@@ -7270,7 +7333,7 @@ static STRUCT_ChardevUdp: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ChardevUdpWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[255], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[256], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevUdpWrapper: StructMeta = StructMeta {
     name: "ChardevUdpWrapper",
@@ -7294,7 +7357,7 @@ static FIELDS_ChardevVc: &[FieldMeta] = &[
     FieldMeta { name: "logfile", wire_name: "logfile", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logappend", wire_name: "logappend", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "logtimestamp", wire_name: "logtimestamp", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encoding", wire_name: "encoding", ty: &TYPES[264], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encoding", wire_name: "encoding", ty: &TYPES[265], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevVc: StructMeta = StructMeta {
     name: "ChardevVc",
@@ -7325,7 +7388,7 @@ static ENUM_ChardevVcEncoding: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ChardevVcWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[262], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[263], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ChardevVcWrapper: StructMeta = StructMeta {
     name: "ChardevVcWrapper",
@@ -7337,6 +7400,25 @@ static STRUCT_ChardevVcWrapper: StructMeta = StructMeta {
     simple_union: &[],
     free_form: &[],
     since: (6u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_ChardevWindowSizeChanged: &[FieldMeta] = &[
+    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cols", wire_name: "cols", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "rows", wire_name: "rows", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_ChardevWindowSizeChanged: StructMeta = StructMeta {
+    name: "ChardevWindowSizeChanged",
+    wire_name: "chardev-window-size-changed",
+    fields: FIELDS_ChardevWindowSizeChanged,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -7405,8 +7487,8 @@ static STRUCT_ColoCompareProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ColoExitEvent: &[FieldMeta] = &[
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[270], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[270], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[271], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ColoExitEvent: StructMeta = StructMeta {
     name: "ColoExitEvent",
@@ -7474,9 +7556,9 @@ static ENUM_ColoMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ColoStatus: &[FieldMeta] = &[
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[270], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "last_mode", wire_name: "last-mode", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[270], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[271], optional: false, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "last_mode", wire_name: "last-mode", ty: &TYPES[270], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ColoStatus: StructMeta = StructMeta {
     name: "ColoStatus",
@@ -7493,8 +7575,8 @@ static STRUCT_ColoStatus: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CommandDroppedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[271], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[272], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[272], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[273], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CommandDroppedEvent: StructMeta = StructMeta {
     name: "CommandDroppedEvent",
@@ -7542,7 +7624,7 @@ static STRUCT_CommandInfo: StructMeta = StructMeta {
 };
 static FIELDS_CommandLineOptionInfo: &[FieldMeta] = &[
     FieldMeta { name: "option", wire_name: "option", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "parameters", wire_name: "parameters", ty: &TYPES[274], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "parameters", wire_name: "parameters", ty: &TYPES[275], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CommandLineOptionInfo: StructMeta = StructMeta {
     name: "CommandLineOptionInfo",
@@ -7560,7 +7642,7 @@ static STRUCT_CommandLineOptionInfo: StructMeta = StructMeta {
 };
 static FIELDS_CommandLineParameterInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[275], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[276], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "help", wire_name: "help", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "default", wire_name: "default", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -7595,10 +7677,11 @@ static ENUM_CommandLineParameterType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_CompatPolicy: &[FieldMeta] = &[
-    FieldMeta { name: "deprecated_input", wire_name: "deprecated-input", ty: &TYPES[276], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "deprecated_output", wire_name: "deprecated-output", ty: &TYPES[277], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "unstable_input", wire_name: "unstable-input", ty: &TYPES[276], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "unstable_output", wire_name: "unstable-output", ty: &TYPES[277], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "deprecated_input", wire_name: "deprecated-input", ty: &TYPES[277], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "deprecated_output", wire_name: "deprecated-output", ty: &TYPES[278], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unstable_input", wire_name: "unstable-input", ty: &TYPES[277], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unstable_output", wire_name: "unstable-output", ty: &TYPES[278], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insecure_input", wire_name: "insecure-input", ty: &TYPES[277], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CompatPolicy: StructMeta = StructMeta {
     name: "CompatPolicy",
@@ -7618,6 +7701,7 @@ static VARIANTS_CompatPolicyInput: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Accept", wire_name: "accept", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Reject", wire_name: "reject", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Crash", wire_name: "crash", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Warn", wire_name: "warn", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_CompatPolicyInput: EnumMeta = EnumMeta {
     name: "CompatPolicyInput",
@@ -7766,8 +7850,8 @@ static FIELDS_CpuInfo: &[FieldMeta] = &[
     FieldMeta { name: "pc_alt", wire_name: "PC", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "thread_id", wire_name: "thread_id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_path", wire_name: "qom_path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[278], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], boxed: false, since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[279], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[279], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], boxed: false, since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[280], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuInfo: StructMeta = StructMeta {
     name: "CpuInfo",
@@ -7804,15 +7888,15 @@ static ENUM_CpuInfoArch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static VARIANTS_CpuInfoBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "X86", wire_name: "x86", payload_struct: Some("CpuInfoX86"), payload_type: Some(&TYPES[280]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Sparc", wire_name: "sparc", payload_struct: Some("CpuInfoSparc"), payload_type: Some(&TYPES[281]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Ppc", wire_name: "ppc", payload_struct: Some("CpuInfoPpc"), payload_type: Some(&TYPES[282]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Mips", wire_name: "mips", payload_struct: Some("CpuInfoMips"), payload_type: Some(&TYPES[283]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tricore", wire_name: "tricore", payload_struct: Some("CpuInfoTricore"), payload_type: Some(&TYPES[284]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "X86", wire_name: "x86", payload_struct: Some("CpuInfoX86"), payload_type: Some(&TYPES[281]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Sparc", wire_name: "sparc", payload_struct: Some("CpuInfoSparc"), payload_type: Some(&TYPES[282]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Ppc", wire_name: "ppc", payload_struct: Some("CpuInfoPpc"), payload_type: Some(&TYPES[283]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mips", wire_name: "mips", payload_struct: Some("CpuInfoMips"), payload_type: Some(&TYPES[284]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tricore", wire_name: "tricore", payload_struct: Some("CpuInfoTricore"), payload_type: Some(&TYPES[285]), since: (2u32, 6u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Other", wire_name: "other", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[285]), since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Riscv", wire_name: "riscv", payload_struct: Some("CpuInfoRiscv"), payload_type: Some(&TYPES[286]), since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "OtherLegacy", wire_name: "other", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 6u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[286]), since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Riscv", wire_name: "riscv", payload_struct: Some("CpuInfoRiscv"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "OtherLegacy", wire_name: "other", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 6u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_CpuInfoBranch: EnumMeta = EnumMeta {
     name: "CpuInfoBranch",
@@ -7828,9 +7912,9 @@ static FIELDS_CpuInfoFast: &[FieldMeta] = &[
     FieldMeta { name: "cpu_index", wire_name: "cpu-index", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_path", wire_name: "qom-path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "thread_id", wire_name: "thread-id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[279], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[278], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)) }], boxed: false, since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[288], optional: false, discriminator: &[Releases { since: (3u32, 0u32, 0u32), until: None }], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[280], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[279], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)) }], boxed: false, since: (2u32, 12u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[289], optional: false, discriminator: &[Releases { since: (3u32, 0u32, 0u32), until: None }], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_type", wire_name: "qom-type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuInfoFast: StructMeta = StructMeta {
@@ -7848,15 +7932,15 @@ static STRUCT_CpuInfoFast: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_CpuInfoFastBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "X86", wire_name: "x86", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "X86", wire_name: "x86", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Sparc", wire_name: "sparc", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Ppc", wire_name: "ppc", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Mips", wire_name: "mips", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Tricore", wire_name: "tricore", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[285]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Riscv", wire_name: "riscv", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 1u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Other", wire_name: "other", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "S390x", wire_name: "s390x", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[285]), since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[286]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Riscv", wire_name: "riscv", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 1u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Other", wire_name: "other", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "S390x", wire_name: "s390x", payload_struct: Some("CpuInfoS390"), payload_type: Some(&TYPES[286]), since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Aarch64", wire_name: "aarch64", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Alpha", wire_name: "alpha", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Arm", wire_name: "arm", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -7888,11 +7972,11 @@ static VARIANTS_CpuInfoFastBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Avr", wire_name: "avr", payload_struct: None, payload_type: None, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Loongarch64", wire_name: "loongarch64", payload_struct: None, payload_type: None, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Hexagon", wire_name: "hexagon", payload_struct: None, payload_type: None, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RiscvLegacy", wire_name: "riscv", payload_struct: Some("CpuInfoRiscv"), payload_type: Some(&TYPES[286]), since: (2u32, 12u32, 0u32), until: Some((2u32, 12u32, 1u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MipsLegacy", wire_name: "mips", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PpcLegacy", wire_name: "ppc", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SparcLegacy", wire_name: "sparc", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TricoreLegacy", wire_name: "tricore", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RiscvLegacy", wire_name: "riscv", payload_struct: Some("CpuInfoRiscv"), payload_type: Some(&TYPES[287]), since: (2u32, 12u32, 0u32), until: Some((2u32, 12u32, 1u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MipsLegacy", wire_name: "mips", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PpcLegacy", wire_name: "ppc", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SparcLegacy", wire_name: "sparc", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TricoreLegacy", wire_name: "tricore", payload_struct: Some("CpuInfoOther"), payload_type: Some(&TYPES[288]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_CpuInfoFastBranch: EnumMeta = EnumMeta {
     name: "CpuInfoFastBranch",
@@ -7972,11 +8056,11 @@ static STRUCT_CpuInfoRiscv: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CpuInfoS390: &[FieldMeta] = &[
-    FieldMeta { name: "cpu_state", wire_name: "cpu-state", ty: &TYPES[289], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cpu_state", wire_name: "cpu-state", ty: &TYPES[290], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dedicated", wire_name: "dedicated", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "entitlement", wire_name: "entitlement", ty: &TYPES[290], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "cpu_state_legacy", wire_name: "cpu-state", ty: &TYPES[291], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "entitlement_legacy", wire_name: "entitlement", ty: &TYPES[292], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "entitlement", wire_name: "entitlement", ty: &TYPES[291], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cpu_state_legacy", wire_name: "cpu-state", ty: &TYPES[292], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "entitlement_legacy", wire_name: "entitlement", ty: &TYPES[293], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuInfoS390: StructMeta = StructMeta {
     name: "CpuInfoS390",
@@ -8070,7 +8154,7 @@ static STRUCT_CpuInstanceProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CpuModelBaselineInfo: &[FieldMeta] = &[
-    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuModelBaselineInfo: StructMeta = StructMeta {
     name: "CpuModelBaselineInfo",
@@ -8087,7 +8171,7 @@ static STRUCT_CpuModelBaselineInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CpuModelCompareInfo: &[FieldMeta] = &[
-    FieldMeta { name: "result", wire_name: "result", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "result", wire_name: "result", ty: &TYPES[295], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "responsible_properties", wire_name: "responsible-properties", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuModelCompareInfo: StructMeta = StructMeta {
@@ -8121,7 +8205,7 @@ static ENUM_CpuModelCompareResult: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_CpuModelExpansionInfo: &[FieldMeta] = &[
-    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "deprecated_props", wire_name: "deprecated-props", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "deprecated_props_legacy", wire_name: "deprecated-props", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -8155,7 +8239,7 @@ static ENUM_CpuModelExpansionType: EnumMeta = EnumMeta {
 };
 static FIELDS_CpuModelInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[271], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[272], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuModelInfo: StructMeta = StructMeta {
     name: "CpuModelInfo",
@@ -8172,8 +8256,8 @@ static STRUCT_CpuModelInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CpuPolarizationChangeEvent: &[FieldMeta] = &[
-    FieldMeta { name: "polarization", wire_name: "polarization", ty: &TYPES[295], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "polarization_legacy", wire_name: "polarization", ty: &TYPES[296], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "polarization", wire_name: "polarization", ty: &TYPES[296], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "polarization_legacy", wire_name: "polarization", ty: &TYPES[297], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuPolarizationChangeEvent: StructMeta = StructMeta {
     name: "CpuPolarizationChangeEvent",
@@ -8190,8 +8274,8 @@ static STRUCT_CpuPolarizationChangeEvent: StructMeta = StructMeta {
     unstable: &[Releases { since: (8u32, 2u32, 0u32), until: None }],
 };
 static FIELDS_CpuPolarizationInfo: &[FieldMeta] = &[
-    FieldMeta { name: "polarization", wire_name: "polarization", ty: &TYPES[295], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "polarization_legacy", wire_name: "polarization", ty: &TYPES[296], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "polarization", wire_name: "polarization", ty: &TYPES[296], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "polarization_legacy", wire_name: "polarization", ty: &TYPES[297], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CpuPolarizationInfo: StructMeta = StructMeta {
     name: "CpuPolarizationInfo",
@@ -8333,11 +8417,11 @@ static STRUCT_CurrentMachineParams: StructMeta = StructMeta {
 };
 static FIELDS_CxlAddDynamicCapacity: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_id", wire_name: "host-id", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "selection_policy", wire_name: "selection-policy", ty: &TYPES[297], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_id", wire_name: "host-id", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "selection_policy", wire_name: "selection-policy", ty: &TYPES[298], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "region", wire_name: "region", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tag", wire_name: "tag", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[299], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlAddDynamicCapacity: StructMeta = StructMeta {
     name: "CxlAddDynamicCapacity",
@@ -8355,11 +8439,11 @@ static STRUCT_CxlAddDynamicCapacity: StructMeta = StructMeta {
 };
 static FIELDS_CxlCommonEventBase: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlCommonEventBase: StructMeta = StructMeta {
@@ -8397,11 +8481,11 @@ static ENUM_CxlCorErrorType: EnumMeta = EnumMeta {
 };
 static FIELDS_CxldramEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dpa", wire_name: "dpa", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "descriptor", wire_name: "descriptor", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8413,8 +8497,8 @@ static FIELDS_CxldramEvent: &[FieldMeta] = &[
     FieldMeta { name: "bank_group", wire_name: "bank-group", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bank", wire_name: "bank", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "row", wire_name: "row", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "column", wire_name: "column", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "correction_mask", wire_name: "correction-mask", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "column", wire_name: "column", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "correction_mask", wire_name: "correction-mask", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "component_id", wire_name: "component-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "is_comp_id_pldm", wire_name: "is-comp-id-pldm", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sub_channel", wire_name: "sub-channel", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8504,6 +8588,12 @@ static FIELDS_CxlFixedMemoryWindowOptions: &[FieldMeta] = &[
     FieldMeta { name: "size", wire_name: "size", ty: &TYPES[43], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "interleave_granularity", wire_name: "interleave-granularity", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "targets", wire_name: "targets", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "device_coherent", wire_name: "device-coherent", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_only", wire_name: "host-only", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "volatile", wire_name: "volatile", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "persistent", wire_name: "persistent", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "fixed_config", wire_name: "fixed-config", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "back_invalidate", wire_name: "back-invalidate", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlFixedMemoryWindowOptions: StructMeta = StructMeta {
     name: "CxlFixedMemoryWindowOptions",
@@ -8520,7 +8610,7 @@ static STRUCT_CxlFixedMemoryWindowOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_CxlfmwProperties: &[FieldMeta] = &[
-    FieldMeta { name: "cxl_fmw", wire_name: "cxl-fmw", ty: &TYPES[302], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cxl_fmw", wire_name: "cxl-fmw", ty: &TYPES[303], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlfmwProperties: StructMeta = StructMeta {
     name: "CxlfmwProperties",
@@ -8538,11 +8628,11 @@ static STRUCT_CxlfmwProperties: StructMeta = StructMeta {
 };
 static FIELDS_CxlGeneralMediaEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dpa", wire_name: "dpa", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "descriptor", wire_name: "descriptor", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8573,7 +8663,7 @@ static STRUCT_CxlGeneralMediaEvent: StructMeta = StructMeta {
 };
 static FIELDS_CxlInjectCorrectableError: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[303], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[304], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlInjectCorrectableError: StructMeta = StructMeta {
     name: "CxlInjectCorrectableError",
@@ -8591,7 +8681,7 @@ static STRUCT_CxlInjectCorrectableError: StructMeta = StructMeta {
 };
 static FIELDS_CxlInjectDramEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dpa", wire_name: "dpa", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "descriptor", wire_name: "descriptor", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8603,11 +8693,11 @@ static FIELDS_CxlInjectDramEvent: &[FieldMeta] = &[
     FieldMeta { name: "bank_group", wire_name: "bank-group", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bank", wire_name: "bank", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "row", wire_name: "row", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "column", wire_name: "column", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "correction_mask", wire_name: "correction-mask", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "column", wire_name: "column", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "correction_mask", wire_name: "correction-mask", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "component_id", wire_name: "component-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "is_comp_id_pldm", wire_name: "is-comp-id-pldm", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8633,7 +8723,7 @@ static STRUCT_CxlInjectDramEvent: StructMeta = StructMeta {
 };
 static FIELDS_CxlInjectGeneralMediaEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dpa", wire_name: "dpa", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "descriptor", wire_name: "descriptor", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8645,7 +8735,7 @@ static FIELDS_CxlInjectGeneralMediaEvent: &[FieldMeta] = &[
     FieldMeta { name: "component_id", wire_name: "component-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "is_comp_id_pldm", wire_name: "is-comp-id-pldm", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cme_ev_flags", wire_name: "cme-ev-flags", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8669,20 +8759,20 @@ static STRUCT_CxlInjectGeneralMediaEvent: StructMeta = StructMeta {
 };
 static FIELDS_CxlInjectMemoryModuleEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "health_status", wire_name: "health-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "media_status", wire_name: "media-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "additional_status", wire_name: "additional-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "life_used", wire_name: "life-used", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "temperature", wire_name: "temperature", ty: &TYPES[304], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "temperature", wire_name: "temperature", ty: &TYPES[305], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty_shutdown_count", wire_name: "dirty-shutdown-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "corrected_volatile_error_count", wire_name: "corrected-volatile-error-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "corrected_persistent_error_count", wire_name: "corrected-persistent-error-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "component_id", wire_name: "component-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "is_comp_id_pldm", wire_name: "is-comp-id-pldm", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8724,7 +8814,7 @@ static STRUCT_CxlInjectPoison: StructMeta = StructMeta {
 };
 static FIELDS_CxlInjectUncorrectableErrors: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "errors", wire_name: "errors", ty: &TYPES[306], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "errors", wire_name: "errors", ty: &TYPES[307], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlInjectUncorrectableErrors: StructMeta = StructMeta {
     name: "CxlInjectUncorrectableErrors",
@@ -8742,18 +8832,18 @@ static STRUCT_CxlInjectUncorrectableErrors: StructMeta = StructMeta {
 };
 static FIELDS_CxlMemModuleEvent: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "log", wire_name: "log", ty: &TYPES[301], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_class", wire_name: "maint-op-class", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maint_op_subclass", wire_name: "maint-op-subclass", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ld_id", wire_name: "ld-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head_id", wire_name: "head-id", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "health_status", wire_name: "health-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "media_status", wire_name: "media-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "additional_status", wire_name: "additional-status", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "life_used", wire_name: "life-used", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "temperature", wire_name: "temperature", ty: &TYPES[304], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "temperature", wire_name: "temperature", ty: &TYPES[305], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty_shutdown_count", wire_name: "dirty-shutdown-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "corrected_volatile_error_count", wire_name: "corrected-volatile-error-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "corrected_persistent_error_count", wire_name: "corrected-persistent-error-count", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -8777,13 +8867,13 @@ static STRUCT_CxlMemModuleEvent: StructMeta = StructMeta {
 };
 static FIELDS_CxlReleaseDynamicCapacity: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_id", wire_name: "host-id", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "removal_policy", wire_name: "removal-policy", ty: &TYPES[307], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_id", wire_name: "host-id", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "removal_policy", wire_name: "removal-policy", ty: &TYPES[308], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "forced_removal", wire_name: "forced-removal", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sanitize_on_release", wire_name: "sanitize-on-release", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "region", wire_name: "region", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tag", wire_name: "tag", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[299], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[300], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlReleaseDynamicCapacity: StructMeta = StructMeta {
     name: "CxlReleaseDynamicCapacity",
@@ -8800,8 +8890,8 @@ static STRUCT_CxlReleaseDynamicCapacity: StructMeta = StructMeta {
     unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }],
 };
 static FIELDS_CxlUncorErrorRecord: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[308], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "header", wire_name: "header", ty: &TYPES[309], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[309], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "header", wire_name: "header", ty: &TYPES[310], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_CxlUncorErrorRecord: StructMeta = StructMeta {
     name: "CxlUncorErrorRecord",
@@ -9059,13 +9149,13 @@ static STRUCT_DirtyLimitInfo: StructMeta = StructMeta {
 };
 static FIELDS_DirtyRateInfo: &[FieldMeta] = &[
     FieldMeta { name: "dirty_rate", wire_name: "dirty-rate", ty: &TYPES[42], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[312], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[313], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "start_time", wire_name: "start-time", ty: &TYPES[42], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "calc_time", wire_name: "calc-time", ty: &TYPES[42], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sample_pages", wire_name: "sample-pages", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[231], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vcpu_dirty_rate", wire_name: "vcpu-dirty-rate", ty: &TYPES[314], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[232], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[232], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vcpu_dirty_rate", wire_name: "vcpu-dirty-rate", ty: &TYPES[315], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[233], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DirtyRateInfo: StructMeta = StructMeta {
     name: "DirtyRateInfo",
@@ -9260,10 +9350,10 @@ static STRUCT_DisplayNoOpts: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DisplayOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[315], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: None }], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[316], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: None }], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "full_screen", wire_name: "full-screen", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "window_close", wire_name: "window-close", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "gl", wire_name: "gl", ty: &TYPES[316], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "gl", wire_name: "gl", ty: &TYPES[317], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "show_cursor", wire_name: "show-cursor", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "gl_legacy", wire_name: "gl", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -9284,19 +9374,19 @@ static STRUCT_DisplayOptions: StructMeta = StructMeta {
 static VARIANTS_DisplayOptionsBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Default", wire_name: "default", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "None", wire_name: "none", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Gtk", wire_name: "gtk", payload_struct: Some("DisplayGtk"), payload_type: Some(&TYPES[317]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Sdl", wire_name: "sdl", payload_struct: Some("DisplaySdl"), payload_type: Some(&TYPES[318]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "EglHeadless", wire_name: "egl-headless", payload_struct: Some("DisplayEglHeadless"), payload_type: Some(&TYPES[319]), since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Curses", wire_name: "curses", payload_struct: Some("DisplayCurses"), payload_type: Some(&TYPES[320]), since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Cocoa", wire_name: "cocoa", payload_struct: Some("DisplayCocoa"), payload_type: Some(&TYPES[321]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Gtk", wire_name: "gtk", payload_struct: Some("DisplayGtk"), payload_type: Some(&TYPES[318]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Sdl", wire_name: "sdl", payload_struct: Some("DisplaySdl"), payload_type: Some(&TYPES[319]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "EglHeadless", wire_name: "egl-headless", payload_struct: Some("DisplayEglHeadless"), payload_type: Some(&TYPES[320]), since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Curses", wire_name: "curses", payload_struct: Some("DisplayCurses"), payload_type: Some(&TYPES[321]), since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Cocoa", wire_name: "cocoa", payload_struct: Some("DisplayCocoa"), payload_type: Some(&TYPES[322]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "SpiceApp", wire_name: "spice-app", payload_struct: None, payload_type: None, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dbus", wire_name: "dbus", payload_struct: Some("DisplayDBus"), payload_type: Some(&TYPES[322]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "DefaultLegacy", wire_name: "default", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SdlLegacy", wire_name: "sdl", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "EglHeadlessLegacy", wire_name: "egl-headless", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CursesLegacy", wire_name: "curses", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CocoaLegacy", wire_name: "cocoa", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[323]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dbus", wire_name: "dbus", payload_struct: Some("DisplayDBus"), payload_type: Some(&TYPES[323]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "DefaultLegacy", wire_name: "default", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SdlLegacy", wire_name: "sdl", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "EglHeadlessLegacy", wire_name: "egl-headless", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CursesLegacy", wire_name: "curses", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CocoaLegacy", wire_name: "cocoa", payload_struct: Some("DisplayNoOpts"), payload_type: Some(&TYPES[324]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "EglHeadlessLegacy2", wire_name: "egl-headless", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: Some((3u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "CursesLegacy2", wire_name: "curses", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "CocoaLegacy2", wire_name: "cocoa", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: Some((7u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -9327,7 +9417,7 @@ static ENUM_DisplayProtocol: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_DisplayReload: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[324], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[325], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplayReload: StructMeta = StructMeta {
     name: "DisplayReload",
@@ -9344,7 +9434,7 @@ static STRUCT_DisplayReload: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DisplayReloadOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[324], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[325], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplayReloadOptions: StructMeta = StructMeta {
     name: "DisplayReloadOptions",
@@ -9361,7 +9451,7 @@ static STRUCT_DisplayReloadOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_DisplayReloadOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("DisplayReloadOptionsVnc"), payload_type: Some(&TYPES[325]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("DisplayReloadOptionsVnc"), payload_type: Some(&TYPES[326]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_DisplayReloadOptionsBranch: EnumMeta = EnumMeta {
     name: "DisplayReloadOptionsBranch",
@@ -9404,7 +9494,7 @@ static ENUM_DisplayReloadType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_DisplaySdl: &[FieldMeta] = &[
-    FieldMeta { name: "grab_mod", wire_name: "grab-mod", ty: &TYPES[326], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "grab_mod", wire_name: "grab-mod", ty: &TYPES[327], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplaySdl: StructMeta = StructMeta {
     name: "DisplaySdl",
@@ -9442,7 +9532,7 @@ static ENUM_DisplayType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_DisplayUpdate: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[327], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[328], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplayUpdate: StructMeta = StructMeta {
     name: "DisplayUpdate",
@@ -9459,7 +9549,7 @@ static STRUCT_DisplayUpdate: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DisplayUpdateOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[327], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[328], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplayUpdateOptions: StructMeta = StructMeta {
     name: "DisplayUpdateOptions",
@@ -9476,7 +9566,7 @@ static STRUCT_DisplayUpdateOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_DisplayUpdateOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("DisplayUpdateOptionsVnc"), payload_type: Some(&TYPES[328]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("DisplayUpdateOptionsVnc"), payload_type: Some(&TYPES[329]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_DisplayUpdateOptionsBranch: EnumMeta = EnumMeta {
     name: "DisplayUpdateOptionsBranch",
@@ -9489,7 +9579,7 @@ static ENUM_DisplayUpdateOptionsBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_DisplayUpdateOptionsVnc: &[FieldMeta] = &[
-    FieldMeta { name: "addresses", wire_name: "addresses", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addresses", wire_name: "addresses", ty: &TYPES[164], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DisplayUpdateOptionsVnc: StructMeta = StructMeta {
     name: "DisplayUpdateOptionsVnc",
@@ -9523,7 +9613,7 @@ static FIELDS_DriveBackup: &[FieldMeta] = &[
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "format", wire_name: "format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sync", wire_name: "sync", ty: &TYPES[37], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[189], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[190], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "on_source_error", wire_name: "on-source-error", ty: &TYPES[39], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "on_target_error", wire_name: "on-target-error", ty: &TYPES[39], optional: true, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -9553,7 +9643,7 @@ static STRUCT_DriveBackup: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DriveBackupWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[329], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[330], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DriveBackupWrapper: StructMeta = StructMeta {
     name: "DriveBackupWrapper",
@@ -9574,7 +9664,7 @@ static FIELDS_DriveMirror: &[FieldMeta] = &[
     FieldMeta { name: "target", wire_name: "target", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "format", wire_name: "format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sync", wire_name: "sync", ty: &TYPES[37], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[189], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[190], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "on_source_error", wire_name: "on-source-error", ty: &TYPES[39], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "on_target_error", wire_name: "on-target-error", ty: &TYPES[39], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -9603,7 +9693,7 @@ static STRUCT_DriveMirror: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DummyBlockCoreForceArrays: &[FieldMeta] = &[
-    FieldMeta { name: "unused_block_graph_info", wire_name: "unused-block-graph-info", ty: &TYPES[330], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unused_block_graph_info", wire_name: "unused-block-graph-info", ty: &TYPES[331], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DummyBlockCoreForceArrays: StructMeta = StructMeta {
     name: "DummyBlockCoreForceArrays",
@@ -9619,8 +9709,25 @@ static STRUCT_DummyBlockCoreForceArrays: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_DummyBootCertificates: &[FieldMeta] = &[
+    FieldMeta { name: "unused_boot_certs", wire_name: "unused-boot-certs", ty: &TYPES[333], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_DummyBootCertificates: StructMeta = StructMeta {
+    name: "DummyBootCertificates",
+    wire_name: "DummyBootCertificates",
+    fields: FIELDS_DummyBootCertificates,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_DummyForceArrays: &[FieldMeta] = &[
-    FieldMeta { name: "unused", wire_name: "unused", ty: &TYPES[332], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unused", wire_name: "unused", ty: &TYPES[335], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DummyForceArrays: StructMeta = StructMeta {
     name: "DummyForceArrays",
@@ -9637,8 +9744,8 @@ static STRUCT_DummyForceArrays: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DummyVirtioForceArrays: &[FieldMeta] = &[
-    FieldMeta { name: "unused_iothread_vq_mapping", wire_name: "unused-iothread-vq-mapping", ty: &TYPES[334], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "unused_virtio_gpu_output", wire_name: "unused-virtio-gpu-output", ty: &TYPES[336], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unused_iothread_vq_mapping", wire_name: "unused-iothread-vq-mapping", ty: &TYPES[337], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unused_virtio_gpu_output", wire_name: "unused-virtio-gpu-output", ty: &TYPES[339], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DummyVirtioForceArrays: StructMeta = StructMeta {
     name: "DummyVirtioForceArrays",
@@ -9655,7 +9762,7 @@ static STRUCT_DummyVirtioForceArrays: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DumpCompletedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "result", wire_name: "result", ty: &TYPES[337], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "result", wire_name: "result", ty: &TYPES[340], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "error", wire_name: "error", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DumpCompletedEvent: StructMeta = StructMeta {
@@ -9694,7 +9801,7 @@ static FIELDS_DumpGuestMemory: &[FieldMeta] = &[
     FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "begin", wire_name: "begin", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "length", wire_name: "length", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[338], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[341], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "detach", wire_name: "detach", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DumpGuestMemory: StructMeta = StructMeta {
@@ -9712,7 +9819,7 @@ static STRUCT_DumpGuestMemory: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_DumpGuestMemoryCapability: &[FieldMeta] = &[
-    FieldMeta { name: "formats", wire_name: "formats", ty: &TYPES[339], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "formats", wire_name: "formats", ty: &TYPES[342], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_DumpGuestMemoryCapability: StructMeta = StructMeta {
     name: "DumpGuestMemoryCapability",
@@ -9749,7 +9856,7 @@ static ENUM_DumpGuestMemoryFormat: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_DumpQueryResult: &[FieldMeta] = &[
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[340], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[343], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "completed", wire_name: "completed", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "total", wire_name: "total", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -9921,11 +10028,11 @@ static STRUCT_EventLoopBaseProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_EvtchnInfo: &[FieldMeta] = &[
-    FieldMeta { name: "port", wire_name: "port", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "port", wire_name: "port", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vcpu", wire_name: "vcpu", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[341], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[344], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "remote_domain", wire_name: "remote-domain", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pending", wire_name: "pending", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "masked", wire_name: "masked", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -9962,7 +10069,7 @@ static ENUM_EvtchnPortType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ExpirePassword: &[FieldMeta] = &[
-    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[342], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[345], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "time", wire_name: "time", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "protocol_legacy", wire_name: "protocol", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((7u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -9981,7 +10088,7 @@ static STRUCT_ExpirePassword: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ExpirePasswordOptions: &[FieldMeta] = &[
-    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[342], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[345], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "time", wire_name: "time", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ExpirePasswordOptions: StructMeta = StructMeta {
@@ -9999,7 +10106,7 @@ static STRUCT_ExpirePasswordOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_ExpirePasswordOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("ExpirePasswordOptionsVnc"), payload_type: Some(&TYPES[343]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("ExpirePasswordOptionsVnc"), payload_type: Some(&TYPES[346]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Spice", wire_name: "spice", payload_struct: None, payload_type: None, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_ExpirePasswordOptionsBranch: EnumMeta = EnumMeta {
@@ -10083,7 +10190,7 @@ static STRUCT_FdsetFdInfo: StructMeta = StructMeta {
 };
 static FIELDS_FdsetInfo: &[FieldMeta] = &[
     FieldMeta { name: "fdset_id", wire_name: "fdset-id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "fds", wire_name: "fds", ty: &TYPES[345], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "fds", wire_name: "fds", ty: &TYPES[348], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_FdsetInfo: StructMeta = StructMeta {
     name: "FdsetInfo",
@@ -10117,7 +10224,7 @@ static STRUCT_FdSocketAddress: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_FdSocketAddressWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[346], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[349], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_FdSocketAddressWrapper: StructMeta = StructMeta {
     name: "FdSocketAddressWrapper",
@@ -10153,10 +10260,10 @@ static STRUCT_FileMigrationArgs: StructMeta = StructMeta {
 };
 static FIELDS_FilterBufferProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "interval", wire_name: "interval", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_FilterBufferProperties: StructMeta = StructMeta {
@@ -10175,10 +10282,10 @@ static STRUCT_FilterBufferProperties: StructMeta = StructMeta {
 };
 static FIELDS_FilterDumpProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "maxlen", wire_name: "maxlen", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -10198,10 +10305,10 @@ static STRUCT_FilterDumpProperties: StructMeta = StructMeta {
 };
 static FIELDS_FilterMirrorProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "outdev", wire_name: "outdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vnet_hdr_support", wire_name: "vnet_hdr_support", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -10221,10 +10328,10 @@ static STRUCT_FilterMirrorProperties: StructMeta = StructMeta {
 };
 static FIELDS_FilterRedirectorProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "indev", wire_name: "indev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "outdev", wire_name: "outdev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vnet_hdr_support", wire_name: "vnet_hdr_support", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -10245,10 +10352,10 @@ static STRUCT_FilterRedirectorProperties: StructMeta = StructMeta {
 };
 static FIELDS_FilterRewriterProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vnet_hdr_support", wire_name: "vnet_hdr_support", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_FilterRewriterProperties: StructMeta = StructMeta {
@@ -10370,7 +10477,7 @@ static STRUCT_GicCapability: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_GlusterServer: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[349], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[352], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_GlusterServer: StructMeta = StructMeta {
     name: "GlusterServer",
@@ -10387,8 +10494,8 @@ static STRUCT_GlusterServer: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_GlusterServerBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[350]), since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tcp", wire_name: "tcp", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[181]), since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[353]), since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tcp", wire_name: "tcp", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[182]), since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_GlusterServerBranch: EnumMeta = EnumMeta {
     name: "GlusterServerBranch",
@@ -10450,8 +10557,8 @@ static ENUM_GranuleMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_GuestCrashloadedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[351], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[352], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[354], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[355], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_GuestCrashloadedEvent: StructMeta = StructMeta {
     name: "GuestCrashloadedEvent",
@@ -10483,7 +10590,7 @@ static ENUM_GuestPanicAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_GuestPanicInformation: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[353], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: None }], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[356], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: None }], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_GuestPanicInformation: StructMeta = StructMeta {
     name: "GuestPanicInformation",
@@ -10500,10 +10607,10 @@ static STRUCT_GuestPanicInformation: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_GuestPanicInformationBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "HyperV", wire_name: "hyper-v", payload_struct: Some("GuestPanicInformationHyperV"), payload_type: Some(&TYPES[354]), since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("GuestPanicInformationS390"), payload_type: Some(&TYPES[355]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tdx", wire_name: "tdx", payload_struct: Some("GuestPanicInformationTdx"), payload_type: Some(&TYPES[356]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Sev", wire_name: "sev", payload_struct: Some("GuestPanicInformationSev"), payload_type: Some(&TYPES[357]), since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HyperV", wire_name: "hyper-v", payload_struct: Some("GuestPanicInformationHyperV"), payload_type: Some(&TYPES[357]), since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "S390", wire_name: "s390", payload_struct: Some("GuestPanicInformationS390"), payload_type: Some(&TYPES[358]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tdx", wire_name: "tdx", payload_struct: Some("GuestPanicInformationTdx"), payload_type: Some(&TYPES[359]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Sev", wire_name: "sev", payload_struct: Some("GuestPanicInformationSev"), payload_type: Some(&TYPES[360]), since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_GuestPanicInformationBranch: EnumMeta = EnumMeta {
     name: "GuestPanicInformationBranch",
@@ -10540,7 +10647,7 @@ static FIELDS_GuestPanicInformationS390: &[FieldMeta] = &[
     FieldMeta { name: "core", wire_name: "core", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "psw_mask", wire_name: "psw-mask", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "psw_addr", wire_name: "psw-addr", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[358], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[361], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_GuestPanicInformationS390: StructMeta = StructMeta {
     name: "GuestPanicInformationS390",
@@ -10610,8 +10717,8 @@ static ENUM_GuestPanicInformationType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_GuestPanickedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[351], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[352], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[354], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[355], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_GuestPanickedEvent: StructMeta = StructMeta {
     name: "GuestPanickedEvent",
@@ -10758,7 +10865,7 @@ static ENUM_HotKeyMod: EnumMeta = EnumMeta {
 static FIELDS_HotpluggableCpu: &[FieldMeta] = &[
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vcpus_count", wire_name: "vcpus-count", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[279], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[280], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_path", wire_name: "qom-path", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_HotpluggableCpu: StructMeta = StructMeta {
@@ -10831,7 +10938,7 @@ static STRUCT_HvBalloonDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_HvBalloonDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[359], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[362], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_HvBalloonDeviceInfoWrapper: StructMeta = StructMeta {
     name: "HvBalloonDeviceInfoWrapper",
@@ -10885,6 +10992,7 @@ static STRUCT_HvBalloonStatusReportEvent: StructMeta = StructMeta {
 };
 static FIELDS_IgvmCfgProperties: &[FieldMeta] = &[
     FieldMeta { name: "file", wire_name: "file", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cmdline", wire_name: "cmdline", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_IgvmCfgProperties: StructMeta = StructMeta {
     name: "IgvmCfgProperties",
@@ -10953,11 +11061,11 @@ static FIELDS_ImageInfo: &[FieldMeta] = &[
     FieldMeta { name: "backing_filename", wire_name: "backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "full_backing_filename", wire_name: "full-backing-filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backing_filename_format", wire_name: "backing-filename-format", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "snapshots", wire_name: "snapshots", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backing_image", wire_name: "backing-image", ty: &TYPES[104], optional: true, discriminator: &[], boxed: true, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "compressed", wire_name: "compressed", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[211], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[214], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format_specific", wire_name: "format-specific", ty: &TYPES[212], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[215], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfo: StructMeta = StructMeta {
     name: "ImageInfo",
@@ -10974,8 +11082,8 @@ static STRUCT_ImageInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecific: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[360], optional: false, discriminator: &[Releases { since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[360], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[363], optional: false, discriminator: &[Releases { since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[363], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecific: StructMeta = StructMeta {
     name: "ImageInfoSpecific",
@@ -10992,15 +11100,16 @@ static STRUCT_ImageInfoSpecific: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_ImageInfoSpecificBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Qcow2", wire_name: "qcow2", payload_struct: Some("ImageInfoSpecificQCow2Wrapper"), payload_type: Some(&TYPES[361]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vmdk", wire_name: "vmdk", payload_struct: Some("ImageInfoSpecificVmdkWrapper"), payload_type: Some(&TYPES[362]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("ImageInfoSpecificLuksWrapper"), payload_type: Some(&TYPES[363]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Rbd", wire_name: "rbd", payload_struct: Some("ImageInfoSpecificRbdWrapper"), payload_type: Some(&TYPES[364]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("ImageInfoSpecificFileWrapper"), payload_type: Some(&TYPES[365]), since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Qcow2Legacy", wire_name: "qcow2", payload_struct: Some("ImageInfoSpecificQCow2"), payload_type: Some(&TYPES[366]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VmdkLegacy", wire_name: "vmdk", payload_struct: Some("ImageInfoSpecificVmdk"), payload_type: Some(&TYPES[367]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "LuksLegacy", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[368]), since: (2u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RbdLegacy", wire_name: "rbd", payload_struct: Some("ImageInfoSpecificRbd"), payload_type: Some(&TYPES[369]), since: (6u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qcow2", wire_name: "qcow2", payload_struct: Some("ImageInfoSpecificQCow2Wrapper"), payload_type: Some(&TYPES[364]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vmdk", wire_name: "vmdk", payload_struct: Some("ImageInfoSpecificVmdkWrapper"), payload_type: Some(&TYPES[365]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("ImageInfoSpecificLuksWrapper"), payload_type: Some(&TYPES[366]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Rbd", wire_name: "rbd", payload_struct: Some("ImageInfoSpecificRbdWrapper"), payload_type: Some(&TYPES[367]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("ImageInfoSpecificFileWrapper"), payload_type: Some(&TYPES[368]), since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Parallels", wire_name: "parallels", payload_struct: Some("ImageInfoSpecificParallelsWrapper"), payload_type: Some(&TYPES[369]), since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qcow2Legacy", wire_name: "qcow2", payload_struct: Some("ImageInfoSpecificQCow2"), payload_type: Some(&TYPES[370]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VmdkLegacy", wire_name: "vmdk", payload_struct: Some("ImageInfoSpecificVmdk"), payload_type: Some(&TYPES[371]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "LuksLegacy", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[372]), since: (2u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RbdLegacy", wire_name: "rbd", payload_struct: Some("ImageInfoSpecificRbd"), payload_type: Some(&TYPES[373]), since: (6u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_ImageInfoSpecificBranch: EnumMeta = EnumMeta {
     name: "ImageInfoSpecificBranch",
@@ -11030,7 +11139,7 @@ static STRUCT_ImageInfoSpecificFile: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificFileWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[370], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[374], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificFileWrapper: StructMeta = StructMeta {
     name: "ImageInfoSpecificFileWrapper",
@@ -11052,6 +11161,7 @@ static VARIANTS_ImageInfoSpecificKind: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: None, payload_type: None, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Rbd", wire_name: "rbd", payload_struct: None, payload_type: None, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "File", wire_name: "file", payload_struct: None, payload_type: None, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Parallels", wire_name: "parallels", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_ImageInfoSpecificKind: EnumMeta = EnumMeta {
     name: "ImageInfoSpecificKind",
@@ -11064,7 +11174,7 @@ static ENUM_ImageInfoSpecificKind: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificLuksWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[368], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[372], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificLuksWrapper: StructMeta = StructMeta {
     name: "ImageInfoSpecificLuksWrapper",
@@ -11080,15 +11190,49 @@ static STRUCT_ImageInfoSpecificLuksWrapper: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_ImageInfoSpecificParallels: &[FieldMeta] = &[
+    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[376], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_ImageInfoSpecificParallels: StructMeta = StructMeta {
+    name: "ImageInfoSpecificParallels",
+    wire_name: "ImageInfoSpecificParallels",
+    fields: FIELDS_ImageInfoSpecificParallels,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_ImageInfoSpecificParallelsWrapper: &[FieldMeta] = &[
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[377], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_ImageInfoSpecificParallelsWrapper: StructMeta = StructMeta {
+    name: "ImageInfoSpecificParallelsWrapper",
+    wire_name: "ImageInfoSpecificParallelsWrapper",
+    fields: FIELDS_ImageInfoSpecificParallelsWrapper,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_ImageInfoSpecificQCow2: &[FieldMeta] = &[
     FieldMeta { name: "compat", wire_name: "compat", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "lazy_refcounts", wire_name: "lazy-refcounts", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "corrupt", wire_name: "corrupt", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "refcount_bits", wire_name: "refcount-bits", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[371], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encrypt", wire_name: "encrypt", ty: &TYPES[378], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "data_file", wire_name: "data-file", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "data_file_raw", wire_name: "data-file-raw", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[373], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bitmaps", wire_name: "bitmaps", ty: &TYPES[380], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "compression_type", wire_name: "compression-type", ty: &TYPES[93], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "extended_l2", wire_name: "extended-l2", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -11107,7 +11251,7 @@ static STRUCT_ImageInfoSpecificQCow2: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificQCow2Encryption: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[183], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[184], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificQCow2Encryption: StructMeta = StructMeta {
     name: "ImageInfoSpecificQCow2Encryption",
@@ -11124,7 +11268,7 @@ static STRUCT_ImageInfoSpecificQCow2Encryption: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificQCow2EncryptionBase: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[183], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[184], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificQCow2EncryptionBase: StructMeta = StructMeta {
     name: "ImageInfoSpecificQCow2EncryptionBase",
@@ -11142,8 +11286,8 @@ static STRUCT_ImageInfoSpecificQCow2EncryptionBase: StructMeta = StructMeta {
 };
 static VARIANTS_ImageInfoSpecificQCow2EncryptionBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Aes", wire_name: "aes", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[368]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AesLegacy", wire_name: "aes", payload_struct: Some("QCryptoBlockInfoQCow"), payload_type: Some(&TYPES[374]), since: (2u32, 10u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[372]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AesLegacy", wire_name: "aes", payload_struct: Some("QCryptoBlockInfoQCow"), payload_type: Some(&TYPES[381]), since: (2u32, 10u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_ImageInfoSpecificQCow2EncryptionBranch: EnumMeta = EnumMeta {
     name: "ImageInfoSpecificQCow2EncryptionBranch",
@@ -11156,7 +11300,7 @@ static ENUM_ImageInfoSpecificQCow2EncryptionBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificQCow2Wrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[366], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[370], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificQCow2Wrapper: StructMeta = StructMeta {
     name: "ImageInfoSpecificQCow2Wrapper",
@@ -11173,7 +11317,7 @@ static STRUCT_ImageInfoSpecificQCow2Wrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificRbd: &[FieldMeta] = &[
-    FieldMeta { name: "encryption_format", wire_name: "encryption-format", ty: &TYPES[375], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "encryption_format", wire_name: "encryption-format", ty: &TYPES[382], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificRbd: StructMeta = StructMeta {
     name: "ImageInfoSpecificRbd",
@@ -11190,7 +11334,7 @@ static STRUCT_ImageInfoSpecificRbd: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificRbdWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[369], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[373], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificRbdWrapper: StructMeta = StructMeta {
     name: "ImageInfoSpecificRbdWrapper",
@@ -11210,8 +11354,8 @@ static FIELDS_ImageInfoSpecificVmdk: &[FieldMeta] = &[
     FieldMeta { name: "create_type", wire_name: "create-type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cid", wire_name: "cid", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "parent_cid", wire_name: "parent-cid", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[377], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "extents_legacy", wire_name: "extents", ty: &TYPES[378], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: Some((8u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "extents", wire_name: "extents", ty: &TYPES[384], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "extents_legacy", wire_name: "extents", ty: &TYPES[385], optional: false, discriminator: &[], boxed: false, since: (1u32, 7u32, 0u32), until: Some((8u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificVmdk: StructMeta = StructMeta {
     name: "ImageInfoSpecificVmdk",
@@ -11228,7 +11372,7 @@ static STRUCT_ImageInfoSpecificVmdk: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ImageInfoSpecificVmdkWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[367], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[371], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ImageInfoSpecificVmdkWrapper: StructMeta = StructMeta {
     name: "ImageInfoSpecificVmdkWrapper",
@@ -11247,7 +11391,7 @@ static STRUCT_ImageInfoSpecificVmdkWrapper: StructMeta = StructMeta {
 static FIELDS_InetSocketAddress: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "port", wire_name: "port", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "to", wire_name: "to", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "to", wire_name: "to", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv4", wire_name: "ipv4", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv6", wire_name: "ipv6", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "numeric", wire_name: "numeric", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -11290,7 +11434,7 @@ static STRUCT_InetSocketAddressBase: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InetSocketAddressWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[181], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[182], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InetSocketAddressWrapper: StructMeta = StructMeta {
     name: "InetSocketAddressWrapper",
@@ -11379,7 +11523,7 @@ static STRUCT_InputBarrierProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputBtnEvent: &[FieldMeta] = &[
-    FieldMeta { name: "button", wire_name: "button", ty: &TYPES[379], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "button", wire_name: "button", ty: &TYPES[386], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "down", wire_name: "down", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputBtnEvent: StructMeta = StructMeta {
@@ -11397,7 +11541,7 @@ static STRUCT_InputBtnEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputBtnEventWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[380], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[387], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputBtnEventWrapper: StructMeta = StructMeta {
     name: "InputBtnEventWrapper",
@@ -11441,8 +11585,8 @@ static ENUM_InputButton: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_InputEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[381], optional: false, discriminator: &[Releases { since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[381], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[388], optional: false, discriminator: &[Releases { since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[388], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputEvent: StructMeta = StructMeta {
     name: "InputEvent",
@@ -11459,15 +11603,15 @@ static STRUCT_InputEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_InputEventBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Key", wire_name: "key", payload_struct: Some("InputKeyEventWrapper"), payload_type: Some(&TYPES[382]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Btn", wire_name: "btn", payload_struct: Some("InputBtnEventWrapper"), payload_type: Some(&TYPES[383]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Rel", wire_name: "rel", payload_struct: Some("InputMoveEventWrapper"), payload_type: Some(&TYPES[384]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Abs", wire_name: "abs", payload_struct: Some("InputMoveEventWrapper"), payload_type: Some(&TYPES[384]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Mtt", wire_name: "mtt", payload_struct: Some("InputMultiTouchEventWrapper"), payload_type: Some(&TYPES[385]), since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "KeyLegacy", wire_name: "key", payload_struct: Some("InputKeyEvent"), payload_type: Some(&TYPES[386]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BtnLegacy", wire_name: "btn", payload_struct: Some("InputBtnEvent"), payload_type: Some(&TYPES[380]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RelLegacy", wire_name: "rel", payload_struct: Some("InputMoveEvent"), payload_type: Some(&TYPES[387]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AbsLegacy", wire_name: "abs", payload_struct: Some("InputMoveEvent"), payload_type: Some(&TYPES[387]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Key", wire_name: "key", payload_struct: Some("InputKeyEventWrapper"), payload_type: Some(&TYPES[389]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Btn", wire_name: "btn", payload_struct: Some("InputBtnEventWrapper"), payload_type: Some(&TYPES[390]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Rel", wire_name: "rel", payload_struct: Some("InputMoveEventWrapper"), payload_type: Some(&TYPES[391]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Abs", wire_name: "abs", payload_struct: Some("InputMoveEventWrapper"), payload_type: Some(&TYPES[391]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mtt", wire_name: "mtt", payload_struct: Some("InputMultiTouchEventWrapper"), payload_type: Some(&TYPES[392]), since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "KeyLegacy", wire_name: "key", payload_struct: Some("InputKeyEvent"), payload_type: Some(&TYPES[393]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BtnLegacy", wire_name: "btn", payload_struct: Some("InputBtnEvent"), payload_type: Some(&TYPES[387]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RelLegacy", wire_name: "rel", payload_struct: Some("InputMoveEvent"), payload_type: Some(&TYPES[394]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AbsLegacy", wire_name: "abs", payload_struct: Some("InputMoveEvent"), payload_type: Some(&TYPES[394]), since: (2u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_InputEventBranch: EnumMeta = EnumMeta {
     name: "InputEventBranch",
@@ -11497,7 +11641,7 @@ static ENUM_InputEventKind: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_InputKeyEvent: &[FieldMeta] = &[
-    FieldMeta { name: "key", wire_name: "key", ty: &TYPES[388], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "key", wire_name: "key", ty: &TYPES[395], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "down", wire_name: "down", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputKeyEvent: StructMeta = StructMeta {
@@ -11515,7 +11659,7 @@ static STRUCT_InputKeyEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputKeyEventWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[386], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[393], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputKeyEventWrapper: StructMeta = StructMeta {
     name: "InputKeyEventWrapper",
@@ -11535,7 +11679,7 @@ static FIELDS_InputLinuxProperties: &[FieldMeta] = &[
     FieldMeta { name: "evdev", wire_name: "evdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "grab_all", wire_name: "grab_all", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "repeat", wire_name: "repeat", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "grab_toggle", wire_name: "grab-toggle", ty: &TYPES[389], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "grab_toggle", wire_name: "grab-toggle", ty: &TYPES[396], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputLinuxProperties: StructMeta = StructMeta {
     name: "InputLinuxProperties",
@@ -11552,7 +11696,7 @@ static STRUCT_InputLinuxProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputMoveEvent: &[FieldMeta] = &[
-    FieldMeta { name: "axis", wire_name: "axis", ty: &TYPES[390], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "axis", wire_name: "axis", ty: &TYPES[397], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "value", wire_name: "value", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputMoveEvent: StructMeta = StructMeta {
@@ -11570,7 +11714,7 @@ static STRUCT_InputMoveEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputMoveEventWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[387], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[394], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputMoveEventWrapper: StructMeta = StructMeta {
     name: "InputMoveEventWrapper",
@@ -11587,10 +11731,10 @@ static STRUCT_InputMoveEventWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputMultiTouchEvent: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[391], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[398], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "slot", wire_name: "slot", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tracking_id", wire_name: "tracking-id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "axis", wire_name: "axis", ty: &TYPES[390], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "axis", wire_name: "axis", ty: &TYPES[397], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "value", wire_name: "value", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputMultiTouchEvent: StructMeta = StructMeta {
@@ -11608,7 +11752,7 @@ static STRUCT_InputMultiTouchEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_InputMultiTouchEventWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[392], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[399], optional: false, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputMultiTouchEventWrapper: StructMeta = StructMeta {
     name: "InputMultiTouchEventWrapper",
@@ -11644,7 +11788,7 @@ static ENUM_InputMultiTouchType: EnumMeta = EnumMeta {
 static FIELDS_InputSendEvent: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head", wire_name: "head", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "events", wire_name: "events", ty: &TYPES[394], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "events", wire_name: "events", ty: &TYPES[401], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_InputSendEvent: StructMeta = StructMeta {
     name: "InputSendEvent",
@@ -11756,7 +11900,7 @@ static STRUCT_IothreadProperties: StructMeta = StructMeta {
 };
 static FIELDS_IoThreadVirtQueueMapping: &[FieldMeta] = &[
     FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vqs", wire_name: "vqs", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vqs", wire_name: "vqs", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_IoThreadVirtQueueMapping: StructMeta = StructMeta {
     name: "IoThreadVirtQueueMapping",
@@ -11872,8 +12016,8 @@ static STRUCT_JobFinalize: StructMeta = StructMeta {
 };
 static FIELDS_JobInfo: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[219], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[222], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[220], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[223], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "current_progress", wire_name: "current-progress", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "total_progress", wire_name: "total-progress", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "error", wire_name: "error", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -11951,7 +12095,7 @@ static ENUM_JobStatus: EnumMeta = EnumMeta {
 };
 static FIELDS_JobStatusChangeEvent: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[222], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[223], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_JobStatusChangeEvent: StructMeta = StructMeta {
     name: "JobStatusChangeEvent",
@@ -12029,8 +12173,8 @@ static ENUM_JsonType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_KeyValue: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[396], optional: false, discriminator: &[Releases { since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[396], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[403], optional: false, discriminator: &[Releases { since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[403], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_KeyValue: StructMeta = StructMeta {
     name: "KeyValue",
@@ -12047,10 +12191,10 @@ static STRUCT_KeyValue: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_KeyValueBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Number", wire_name: "number", payload_struct: Some("IntWrapper"), payload_type: Some(&TYPES[397]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Qcode", wire_name: "qcode", payload_struct: Some("QKeyCodeWrapper"), payload_type: Some(&TYPES[398]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Number", wire_name: "number", payload_struct: Some("IntWrapper"), payload_type: Some(&TYPES[404]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qcode", wire_name: "qcode", payload_struct: Some("QKeyCodeWrapper"), payload_type: Some(&TYPES[405]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "NumberLegacy", wire_name: "number", payload_struct: None, payload_type: Some(&TYPES[7]), since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "QcodeLegacy", wire_name: "qcode", payload_struct: None, payload_type: Some(&TYPES[399]), since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "QcodeLegacy", wire_name: "qcode", payload_struct: None, payload_type: Some(&TYPES[406]), since: (1u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_KeyValueBranch: EnumMeta = EnumMeta {
     name: "KeyValueBranch",
@@ -12121,7 +12265,8 @@ static FIELDS_MachineInfo: &[FieldMeta] = &[
     FieldMeta { name: "default_cpu_type", wire_name: "default-cpu-type", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (4u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "default_ram_id", wire_name: "default-ram-id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "acpi", wire_name: "acpi", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "compat_props", wire_name: "compat-props", ty: &TYPES[401], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "compat_props", wire_name: "compat-props", ty: &TYPES[408], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "secure", wire_name: "secure", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MachineInfo: StructMeta = StructMeta {
     name: "MachineInfo",
@@ -12186,8 +12331,8 @@ static FIELDS_Memdev: &[FieldMeta] = &[
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "share", wire_name: "share", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reserve", wire_name: "reserve", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12208,9 +12353,9 @@ static STRUCT_Memdev: StructMeta = StructMeta {
 };
 static FIELDS_MemoryBackendEpcProperties: &[FieldMeta] = &[
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_threads", wire_name: "prealloc-threads", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "share", wire_name: "share", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12235,9 +12380,9 @@ static STRUCT_MemoryBackendEpcProperties: StructMeta = StructMeta {
 };
 static FIELDS_MemoryBackendFileProperties: &[FieldMeta] = &[
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_threads", wire_name: "prealloc-threads", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "share", wire_name: "share", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12251,7 +12396,7 @@ static FIELDS_MemoryBackendFileProperties: &[FieldMeta] = &[
     FieldMeta { name: "reserve", wire_name: "reserve", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_context", wire_name: "prealloc-context", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "offset", wire_name: "offset", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "rom", wire_name: "rom", ty: &TYPES[160], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "rom", wire_name: "rom", ty: &TYPES[161], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MemoryBackendFileProperties: StructMeta = StructMeta {
     name: "MemoryBackendFileProperties",
@@ -12269,9 +12414,9 @@ static STRUCT_MemoryBackendFileProperties: StructMeta = StructMeta {
 };
 static FIELDS_MemoryBackendMemfdProperties: &[FieldMeta] = &[
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_threads", wire_name: "prealloc-threads", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "share", wire_name: "share", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12282,6 +12427,7 @@ static FIELDS_MemoryBackendMemfdProperties: &[FieldMeta] = &[
     FieldMeta { name: "seal", wire_name: "seal", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reserve", wire_name: "reserve", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_context", wire_name: "prealloc-context", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "guest_memfd", wire_name: "guest-memfd", ty: &TYPES[161], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
 ];
 static STRUCT_MemoryBackendMemfdProperties: StructMeta = StructMeta {
     name: "MemoryBackendMemfdProperties",
@@ -12299,9 +12445,9 @@ static STRUCT_MemoryBackendMemfdProperties: StructMeta = StructMeta {
 };
 static FIELDS_MemoryBackendProperties: &[FieldMeta] = &[
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_threads", wire_name: "prealloc-threads", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "share", wire_name: "share", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12326,9 +12472,9 @@ static STRUCT_MemoryBackendProperties: StructMeta = StructMeta {
 };
 static FIELDS_MemoryBackendShmProperties: &[FieldMeta] = &[
     FieldMeta { name: "dump", wire_name: "dump", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_nodes", wire_name: "host-nodes", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "merge", wire_name: "merge", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[409], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc", wire_name: "prealloc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_threads", wire_name: "prealloc-threads", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "prealloc_context", wire_name: "prealloc-context", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -12352,8 +12498,8 @@ static STRUCT_MemoryBackendShmProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MemoryDeviceInfo: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[403], optional: false, discriminator: &[Releases { since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[403], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[410], optional: false, discriminator: &[Releases { since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[410], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MemoryDeviceInfo: StructMeta = StructMeta {
     name: "MemoryDeviceInfo",
@@ -12370,17 +12516,17 @@ static STRUCT_MemoryDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_MemoryDeviceInfoBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Dimm", wire_name: "dimm", payload_struct: Some("PcdimmDeviceInfoWrapper"), payload_type: Some(&TYPES[404]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nvdimm", wire_name: "nvdimm", payload_struct: Some("PcdimmDeviceInfoWrapper"), payload_type: Some(&TYPES[404]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioPmem", wire_name: "virtio-pmem", payload_struct: Some("VirtioPmemDeviceInfoWrapper"), payload_type: Some(&TYPES[405]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioMem", wire_name: "virtio-mem", payload_struct: Some("VirtioMemDeviceInfoWrapper"), payload_type: Some(&TYPES[406]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SgxEpc", wire_name: "sgx-epc", payload_struct: Some("SgxEpcDeviceInfoWrapper"), payload_type: Some(&TYPES[407]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HvBalloon", wire_name: "hv-balloon", payload_struct: Some("HvBalloonDeviceInfoWrapper"), payload_type: Some(&TYPES[408]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SpMem", wire_name: "sp-mem", payload_struct: Some("SpMemDeviceInfoWrapper"), payload_type: Some(&TYPES[409]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "DimmLegacy", wire_name: "dimm", payload_struct: Some("PcdimmDeviceInfo"), payload_type: Some(&TYPES[410]), since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NvdimmLegacy", wire_name: "nvdimm", payload_struct: Some("PcdimmDeviceInfo"), payload_type: Some(&TYPES[410]), since: (2u32, 12u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioPmemLegacy", wire_name: "virtio-pmem", payload_struct: Some("VirtioPmemDeviceInfo"), payload_type: Some(&TYPES[411]), since: (4u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VirtioMemLegacy", wire_name: "virtio-mem", payload_struct: Some("VirtioMemDeviceInfo"), payload_type: Some(&TYPES[412]), since: (5u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dimm", wire_name: "dimm", payload_struct: Some("PcdimmDeviceInfoWrapper"), payload_type: Some(&TYPES[411]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nvdimm", wire_name: "nvdimm", payload_struct: Some("PcdimmDeviceInfoWrapper"), payload_type: Some(&TYPES[411]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioPmem", wire_name: "virtio-pmem", payload_struct: Some("VirtioPmemDeviceInfoWrapper"), payload_type: Some(&TYPES[412]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioMem", wire_name: "virtio-mem", payload_struct: Some("VirtioMemDeviceInfoWrapper"), payload_type: Some(&TYPES[413]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SgxEpc", wire_name: "sgx-epc", payload_struct: Some("SgxEpcDeviceInfoWrapper"), payload_type: Some(&TYPES[414]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HvBalloon", wire_name: "hv-balloon", payload_struct: Some("HvBalloonDeviceInfoWrapper"), payload_type: Some(&TYPES[415]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SpMem", wire_name: "sp-mem", payload_struct: Some("SpMemDeviceInfoWrapper"), payload_type: Some(&TYPES[416]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "DimmLegacy", wire_name: "dimm", payload_struct: Some("PcdimmDeviceInfo"), payload_type: Some(&TYPES[417]), since: (2u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NvdimmLegacy", wire_name: "nvdimm", payload_struct: Some("PcdimmDeviceInfo"), payload_type: Some(&TYPES[417]), since: (2u32, 12u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioPmemLegacy", wire_name: "virtio-pmem", payload_struct: Some("VirtioPmemDeviceInfo"), payload_type: Some(&TYPES[418]), since: (4u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VirtioMemLegacy", wire_name: "virtio-mem", payload_struct: Some("VirtioMemDeviceInfo"), payload_type: Some(&TYPES[419]), since: (5u32, 1u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_MemoryDeviceInfoBranch: EnumMeta = EnumMeta {
     name: "MemoryDeviceInfoBranch",
@@ -12447,9 +12593,9 @@ static ENUM_MemoryFailureAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_MemoryFailureEvent: &[FieldMeta] = &[
-    FieldMeta { name: "recipient", wire_name: "recipient", ty: &TYPES[413], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[414], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[415], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "recipient", wire_name: "recipient", ty: &TYPES[420], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[421], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[422], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MemoryFailureEvent: StructMeta = StructMeta {
     name: "MemoryFailureEvent",
@@ -12596,7 +12742,7 @@ static FIELDS_Migrate: &[FieldMeta] = &[
     FieldMeta { name: "inc", wire_name: "inc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "detach", wire_name: "detach", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((11u32, 0u32, 0u32)), deprecated: &[Releases { since: (10u32, 1u32, 0u32), until: Some((11u32, 0u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "resume", wire_name: "resume", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[417], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[424], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "uri_legacy", wire_name: "uri", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((8u32, 2u32, 2u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Migrate: StructMeta = StructMeta {
@@ -12630,7 +12776,7 @@ static STRUCT_MigrateCancel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MigrateContinue: &[FieldMeta] = &[
-    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[418], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[425], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrateContinue: StructMeta = StructMeta {
     name: "MigrateContinue",
@@ -12648,7 +12794,7 @@ static STRUCT_MigrateContinue: StructMeta = StructMeta {
 };
 static FIELDS_MigrateIncoming: &[FieldMeta] = &[
     FieldMeta { name: "uri", wire_name: "uri", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[417], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[424], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "exit_on_error", wire_name: "exit-on-error", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "uri_legacy", wire_name: "uri", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: Some((8u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -12717,7 +12863,7 @@ static STRUCT_MigrateSetCacheSize: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MigrateSetCapabilities: &[FieldMeta] = &[
-    FieldMeta { name: "capabilities", wire_name: "capabilities", ty: &TYPES[420], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "capabilities", wire_name: "capabilities", ty: &TYPES[427], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrateSetCapabilities: StructMeta = StructMeta {
     name: "MigrateSetCapabilities",
@@ -12758,8 +12904,8 @@ static FIELDS_MigrateSetParameters: &[FieldMeta] = &[
     FieldMeta { name: "x_cpu_throttle_increment", wire_name: "x-cpu-throttle-increment", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_initial", wire_name: "cpu-throttle-initial", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_increment", wire_name: "cpu-throttle-increment", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_hostname", wire_name: "tls-hostname", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_hostname", wire_name: "tls-hostname", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_bandwidth", wire_name: "max-bandwidth", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "downtime_limit", wire_name: "downtime-limit", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_checkpoint_delay", wire_name: "x-checkpoint-delay", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
@@ -12774,23 +12920,24 @@ static FIELDS_MigrateSetParameters: &[FieldMeta] = &[
     FieldMeta { name: "announce_max", wire_name: "announce-max", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "announce_rounds", wire_name: "announce-rounds", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "announce_step", wire_name: "announce-step", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_channels", wire_name: "multifd-channels", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "throttle_trigger_threshold", wire_name: "throttle-trigger-threshold", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "multifd_compression", wire_name: "multifd-compression", ty: &TYPES[422], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "multifd_compression", wire_name: "multifd-compression", ty: &TYPES[429], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_zlib_level", wire_name: "multifd-zlib-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_zstd_level", wire_name: "multifd-zstd-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_tailslow", wire_name: "cpu-throttle-tailslow", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "block_bitmap_mapping", wire_name: "block-bitmap-mapping", ty: &TYPES[424], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "block_bitmap_mapping", wire_name: "block-bitmap-mapping", ty: &TYPES[431], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_vcpu_dirty_limit_period", wire_name: "x-vcpu-dirty-limit-period", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (8u32, 1u32, 0u32), until: None }] },
     FieldMeta { name: "vcpu_dirty_limit", wire_name: "vcpu-dirty-limit", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "avail_switchover_bandwidth", wire_name: "avail-switchover-bandwidth", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[425], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "zero_page_detection", wire_name: "zero-page-detection", ty: &TYPES[426], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[432], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "zero_page_detection", wire_name: "zero-page-detection", ty: &TYPES[433], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "direct_io", wire_name: "direct-io", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_qatzip_level", wire_name: "multifd-qatzip-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpr_exec_command", wire_name: "cpr-exec-command", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_rdma_chunk_size", wire_name: "x-rdma-chunk-size", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "tls_creds_legacy", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_hostname_legacy", wire_name: "tls-hostname", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "compress_level_legacy", wire_name: "compress-level", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -12855,7 +13002,7 @@ static STRUCT_MigrateStartPostcopy: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MigrationAddress: &[FieldMeta] = &[
-    FieldMeta { name: "transport", wire_name: "transport", ty: &TYPES[427], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "transport", wire_name: "transport", ty: &TYPES[434], optional: false, discriminator: &[Releases { since: (8u32, 2u32, 0u32), until: None }], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrationAddress: StructMeta = StructMeta {
     name: "MigrationAddress",
@@ -12872,10 +13019,10 @@ static STRUCT_MigrationAddress: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_MigrationAddressBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("SocketAddress"), payload_type: Some(&TYPES[162]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Exec", wire_name: "exec", payload_struct: Some("MigrationExecCommand"), payload_type: Some(&TYPES[428]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Rdma", wire_name: "rdma", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[181]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("FileMigrationArgs"), payload_type: Some(&TYPES[429]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("SocketAddress"), payload_type: Some(&TYPES[163]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Exec", wire_name: "exec", payload_struct: Some("MigrationExecCommand"), payload_type: Some(&TYPES[435]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Rdma", wire_name: "rdma", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[182]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "File", wire_name: "file", payload_struct: Some("FileMigrationArgs"), payload_type: Some(&TYPES[436]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_MigrationAddressBranch: EnumMeta = EnumMeta {
     name: "MigrationAddressBranch",
@@ -12943,7 +13090,7 @@ static ENUM_MigrationCapability: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_MigrationCapabilityStatus: &[FieldMeta] = &[
-    FieldMeta { name: "capability", wire_name: "capability", ty: &TYPES[430], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "capability", wire_name: "capability", ty: &TYPES[437], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "state", wire_name: "state", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrationCapabilityStatus: StructMeta = StructMeta {
@@ -12961,8 +13108,8 @@ static STRUCT_MigrationCapabilityStatus: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MigrationChannel: &[FieldMeta] = &[
-    FieldMeta { name: "channel_type", wire_name: "channel-type", ty: &TYPES[431], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[432], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "channel_type", wire_name: "channel-type", ty: &TYPES[438], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[439], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrationChannel: StructMeta = StructMeta {
     name: "MigrationChannel",
@@ -12993,7 +13140,7 @@ static ENUM_MigrationChannelType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_MigrationEvent: &[FieldMeta] = &[
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[418], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[425], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrationEvent: StructMeta = StructMeta {
     name: "MigrationEvent",
@@ -13027,10 +13174,10 @@ static STRUCT_MigrationExecCommand: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_MigrationInfo: &[FieldMeta] = &[
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[418], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ram", wire_name: "ram", ty: &TYPES[433], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "disk", wire_name: "disk", ty: &TYPES[434], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "xbzrle_cache", wire_name: "xbzrle-cache", ty: &TYPES[435], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[425], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ram", wire_name: "ram", ty: &TYPES[440], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "disk", wire_name: "disk", ty: &TYPES[441], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
+    FieldMeta { name: "xbzrle_cache", wire_name: "xbzrle-cache", ty: &TYPES[442], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "total_time", wire_name: "total-time", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "expected_downtime", wire_name: "expected-downtime", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "downtime", wire_name: "downtime", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -13039,21 +13186,21 @@ static FIELDS_MigrationInfo: &[FieldMeta] = &[
     FieldMeta { name: "cpu_throttle_percentage", wire_name: "cpu-throttle-percentage", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "error_desc", wire_name: "error-desc", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "postcopy_blocktime", wire_name: "postcopy-blocktime", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "postcopy_vcpu_blocktime", wire_name: "postcopy-vcpu-blocktime", ty: &TYPES[309], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "compression", wire_name: "compression", ty: &TYPES[436], optional: true, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "socket_address", wire_name: "socket-address", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vfio", wire_name: "vfio", ty: &TYPES[437], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "postcopy_vcpu_blocktime", wire_name: "postcopy-vcpu-blocktime", ty: &TYPES[310], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "compression", wire_name: "compression", ty: &TYPES[443], optional: true, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
+    FieldMeta { name: "socket_address", wire_name: "socket-address", ty: &TYPES[164], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vfio", wire_name: "vfio", ty: &TYPES[444], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "blocked", wire_name: "blocked", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((6u32, 1u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "blocked_reasons", wire_name: "blocked-reasons", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty_limit_throttle_time_per_round", wire_name: "dirty-limit-throttle-time-per-round", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dirty_limit_ring_full_time", wire_name: "dirty-limit-ring-full-time", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "postcopy_latency", wire_name: "postcopy-latency", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
-    FieldMeta { name: "postcopy_latency_dist", wire_name: "postcopy-latency-dist", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
-    FieldMeta { name: "postcopy_vcpu_latency", wire_name: "postcopy-vcpu-latency", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "postcopy_latency_dist", wire_name: "postcopy-latency-dist", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "postcopy_vcpu_latency", wire_name: "postcopy-vcpu-latency", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
     FieldMeta { name: "postcopy_non_vcpu_latency", wire_name: "postcopy-non-vcpu-latency", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
     FieldMeta { name: "remaining", wire_name: "remaining", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status_legacy", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 3u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ram_legacy", wire_name: "ram", ty: &TYPES[434], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ram_legacy", wire_name: "ram", ty: &TYPES[441], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MigrationInfo: StructMeta = StructMeta {
     name: "MigrationInfo",
@@ -13110,6 +13257,7 @@ static VARIANTS_MigrationParameter: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "MultifdQatzipLevel", wire_name: "multifd-qatzip-level", payload_struct: None, payload_type: None, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "CprExecCommand", wire_name: "cpr-exec-command", payload_struct: None, payload_type: None, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "XRdmaChunkSize", wire_name: "x-rdma-chunk-size", payload_struct: None, payload_type: None, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 1u32, 0u32), until: None }] },
+    EnumVariantMeta { name: "Local", wire_name: "local", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
 ];
 static ENUM_MigrationParameter: EnumMeta = EnumMeta {
     name: "MigrationParameter",
@@ -13129,8 +13277,8 @@ static FIELDS_MigrationParameters: &[FieldMeta] = &[
     FieldMeta { name: "x_cpu_throttle_increment", wire_name: "x-cpu-throttle-increment", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_initial", wire_name: "cpu-throttle-initial", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_increment", wire_name: "cpu-throttle-increment", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_hostname", wire_name: "tls-hostname", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_hostname", wire_name: "tls-hostname", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_bandwidth", wire_name: "max-bandwidth", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "downtime_limit", wire_name: "downtime-limit", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_checkpoint_delay", wire_name: "x-checkpoint-delay", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
@@ -13145,23 +13293,24 @@ static FIELDS_MigrationParameters: &[FieldMeta] = &[
     FieldMeta { name: "announce_max", wire_name: "announce-max", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "announce_rounds", wire_name: "announce-rounds", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "announce_step", wire_name: "announce-step", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[421], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[428], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_channels", wire_name: "multifd-channels", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "throttle_trigger_threshold", wire_name: "throttle-trigger-threshold", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "multifd_compression", wire_name: "multifd-compression", ty: &TYPES[422], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "multifd_compression", wire_name: "multifd-compression", ty: &TYPES[429], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_zlib_level", wire_name: "multifd-zlib-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_zstd_level", wire_name: "multifd-zstd-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpu_throttle_tailslow", wire_name: "cpu-throttle-tailslow", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "block_bitmap_mapping", wire_name: "block-bitmap-mapping", ty: &TYPES[424], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "block_bitmap_mapping", wire_name: "block-bitmap-mapping", ty: &TYPES[431], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_vcpu_dirty_limit_period", wire_name: "x-vcpu-dirty-limit-period", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (8u32, 1u32, 0u32), until: None }] },
     FieldMeta { name: "vcpu_dirty_limit", wire_name: "vcpu-dirty-limit", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "avail_switchover_bandwidth", wire_name: "avail-switchover-bandwidth", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[425], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "zero_page_detection", wire_name: "zero-page-detection", ty: &TYPES[426], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[432], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "zero_page_detection", wire_name: "zero-page-detection", ty: &TYPES[433], optional: true, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "direct_io", wire_name: "direct-io", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multifd_qatzip_level", wire_name: "multifd-qatzip-level", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpr_exec_command", wire_name: "cpr-exec-command", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_rdma_chunk_size", wire_name: "x-rdma-chunk-size", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 1u32, 0u32), until: None }] },
+    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "compress_level_legacy", wire_name: "compress-level", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "compress_threads_legacy", wire_name: "compress-threads", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "decompress_threads_legacy", wire_name: "decompress-threads", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: Some((2u32, 8u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -13393,7 +13542,7 @@ static ENUM_MonitorMode: EnumMeta = EnumMeta {
 };
 static FIELDS_MonitorOptions: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[438], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[445], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pretty", wire_name: "pretty", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "chardev", wire_name: "chardev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -13445,7 +13594,7 @@ static ENUM_MonitorQmpCloseAction: EnumMeta = EnumMeta {
 static FIELDS_MonitorQmpProperties: &[FieldMeta] = &[
     FieldMeta { name: "chardev", wire_name: "chardev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pretty", wire_name: "pretty", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "close_action", wire_name: "close-action", ty: &TYPES[439], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "close_action", wire_name: "close-action", ty: &TYPES[446], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_MonitorQmpProperties: StructMeta = StructMeta {
     name: "MonitorQmpProperties",
@@ -13559,7 +13708,7 @@ static STRUCT_NbdServerAddOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NbdServerOptions: &[FieldMeta] = &[
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_connections", wire_name: "max-connections", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -13604,7 +13753,7 @@ static FIELDS_NbdServerOptionsLegacy: &[FieldMeta] = &[
     FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_connections", wire_name: "max-connections", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[268], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NbdServerOptionsLegacy: StructMeta = StructMeta {
     name: "NbdServerOptionsLegacy",
@@ -13622,8 +13771,8 @@ static STRUCT_NbdServerOptionsLegacy: StructMeta = StructMeta {
 };
 static FIELDS_NbdServerRemove: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[203], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode_legacy", wire_name: "mode", ty: &TYPES[440], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[204], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode_legacy", wire_name: "mode", ty: &TYPES[447], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((5u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NbdServerRemove: StructMeta = StructMeta {
     name: "NbdServerRemove",
@@ -13654,12 +13803,12 @@ static ENUM_NbdServerRemoveMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_NbdServerStart: &[FieldMeta] = &[
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[268], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[269], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_creds", wire_name: "tls-creds", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tls_authz", wire_name: "tls-authz", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_connections", wire_name: "max-connections", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "handshake_max_seconds", wire_name: "handshake-max-seconds", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "addr_legacy", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr_legacy", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NbdServerStart: StructMeta = StructMeta {
     name: "NbdServerStart",
@@ -13724,7 +13873,7 @@ static ENUM_NetClientDriver: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_NetClientOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[441], optional: false, discriminator: &[Releases { since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)) }], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[448], optional: false, discriminator: &[Releases { since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)) }], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetClientOptions: StructMeta = StructMeta {
     name: "NetClientOptions",
@@ -13741,18 +13890,18 @@ static STRUCT_NetClientOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_NetClientOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "None", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[442]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[443]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[444]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[445]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[446]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[447]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[448]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[449]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Hubport", wire_name: "hubport", payload_struct: Some("NetdevHubPortOptions"), payload_type: Some(&TYPES[450]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[451]), since: (2u32, 0u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[452]), since: (2u32, 1u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[453]), since: (2u32, 1u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "None", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[449]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[450]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[451]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[452]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[453]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[454]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[455]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[456]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Hubport", wire_name: "hubport", payload_struct: Some("NetdevHubPortOptions"), payload_type: Some(&TYPES[457]), since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[458]), since: (2u32, 0u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[459]), since: (2u32, 1u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[460]), since: (2u32, 1u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_NetClientOptionsBranch: EnumMeta = EnumMeta {
     name: "NetClientOptionsBranch",
@@ -13790,8 +13939,8 @@ static ENUM_NetClientOptionsKind: EnumMeta = EnumMeta {
 };
 static FIELDS_Netdev: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "opts", wire_name: "opts", ty: &TYPES[454], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[455], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: None }], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "opts", wire_name: "opts", ty: &TYPES[461], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[462], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: None }], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Netdev: StructMeta = StructMeta {
     name: "Netdev",
@@ -13808,9 +13957,9 @@ static STRUCT_Netdev: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NetdevAdd: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[455], optional: false, discriminator: &[Releases { since: (5u32, 0u32, 0u32), until: None }], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[462], optional: false, discriminator: &[Releases { since: (5u32, 0u32, 0u32), until: None }], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[456], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[463], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "type_legacy", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((5u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevAdd: StructMeta = StructMeta {
@@ -13829,7 +13978,7 @@ static STRUCT_NetdevAdd: StructMeta = StructMeta {
 };
 static FIELDS_NetdevAfxdpOptions: &[FieldMeta] = &[
     FieldMeta { name: "ifname", wire_name: "ifname", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[457], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[464], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "force_copy", wire_name: "force-copy", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "queues", wire_name: "queues", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "start_queue", wire_name: "start-queue", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -13854,27 +14003,27 @@ static STRUCT_NetdevAfxdpOptions: StructMeta = StructMeta {
 };
 static VARIANTS_NetdevBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "None", wire_name: "none", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[443]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[444]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[445]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[452]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[446]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[447]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[448]), since: (2u32, 7u32, 0u32), until: Some((2u32, 12u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[449]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Hubport", wire_name: "hubport", payload_struct: Some("NetdevHubPortOptions"), payload_type: Some(&TYPES[450]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[451]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[453]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VhostVdpa", wire_name: "vhost-vdpa", payload_struct: Some("NetdevVhostVdpaOptions"), payload_type: Some(&TYPES[458]), since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VmnetHost", wire_name: "vmnet-host", payload_struct: Some("NetdevVmnetHostOptions"), payload_type: Some(&TYPES[459]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VmnetShared", wire_name: "vmnet-shared", payload_struct: Some("NetdevVmnetSharedOptions"), payload_type: Some(&TYPES[460]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VmnetBridged", wire_name: "vmnet-bridged", payload_struct: Some("NetdevVmnetBridgedOptions"), payload_type: Some(&TYPES[461]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Stream", wire_name: "stream", payload_struct: Some("NetdevStreamOptions"), payload_type: Some(&TYPES[462]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dgram", wire_name: "dgram", payload_struct: Some("NetdevDgramOptions"), payload_type: Some(&TYPES[463]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AfXdp", wire_name: "af-xdp", payload_struct: Some("NetdevAfxdpOptions"), payload_type: Some(&TYPES[464]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Passt", wire_name: "passt", payload_struct: Some("NetdevPasstOptions"), payload_type: Some(&TYPES[465]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[442]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PasstLegacy", wire_name: "passt", payload_struct: Some("NetDevPasstOptions"), payload_type: Some(&TYPES[466]), since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[450]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[451]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[452]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[459]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[453]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[454]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[455]), since: (2u32, 7u32, 0u32), until: Some((2u32, 12u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[456]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Hubport", wire_name: "hubport", payload_struct: Some("NetdevHubPortOptions"), payload_type: Some(&TYPES[457]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[458]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[460]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VhostVdpa", wire_name: "vhost-vdpa", payload_struct: Some("NetdevVhostVdpaOptions"), payload_type: Some(&TYPES[465]), since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VmnetHost", wire_name: "vmnet-host", payload_struct: Some("NetdevVmnetHostOptions"), payload_type: Some(&TYPES[466]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VmnetShared", wire_name: "vmnet-shared", payload_struct: Some("NetdevVmnetSharedOptions"), payload_type: Some(&TYPES[467]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VmnetBridged", wire_name: "vmnet-bridged", payload_struct: Some("NetdevVmnetBridgedOptions"), payload_type: Some(&TYPES[468]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Stream", wire_name: "stream", payload_struct: Some("NetdevStreamOptions"), payload_type: Some(&TYPES[469]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dgram", wire_name: "dgram", payload_struct: Some("NetdevDgramOptions"), payload_type: Some(&TYPES[470]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AfXdp", wire_name: "af-xdp", payload_struct: Some("NetdevAfxdpOptions"), payload_type: Some(&TYPES[471]), since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Passt", wire_name: "passt", payload_struct: Some("NetdevPasstOptions"), payload_type: Some(&TYPES[472]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[449]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PasstLegacy", wire_name: "passt", payload_struct: Some("NetDevPasstOptions"), payload_type: Some(&TYPES[473]), since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_NetdevBranch: EnumMeta = EnumMeta {
     name: "NetdevBranch",
@@ -13922,8 +14071,8 @@ static STRUCT_NetdevDel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NetdevDgramOptions: &[FieldMeta] = &[
-    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[162], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "remote", wire_name: "remote", ty: &TYPES[162], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "local", wire_name: "local", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "remote", wire_name: "remote", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevDgramOptions: StructMeta = StructMeta {
     name: "NetdevDgramOptions",
@@ -14053,7 +14202,7 @@ static FIELDS_NetDevPasstOptions: &[FieldMeta] = &[
     FieldMeta { name: "outbound_if4", wire_name: "outbound-if4", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "outbound_if6", wire_name: "outbound-if6", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "dns", wire_name: "dns", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "search", wire_name: "search", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "search", wire_name: "search", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "fqdn", wire_name: "fqdn", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "dhcp_dns", wire_name: "dhcp-dns", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "dhcp_search", wire_name: "dhcp-search", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -14071,9 +14220,9 @@ static FIELDS_NetDevPasstOptions: &[FieldMeta] = &[
     FieldMeta { name: "freebind", wire_name: "freebind", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv4", wire_name: "ipv4", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv6", wire_name: "ipv6", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tcp_ports", wire_name: "tcp-ports", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "udp_ports", wire_name: "udp-ports", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "param", wire_name: "param", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tcp_ports", wire_name: "tcp-ports", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "udp_ports", wire_name: "udp-ports", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "param", wire_name: "param", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetDevPasstOptions: StructMeta = StructMeta {
     name: "NetDevPasstOptions",
@@ -14103,7 +14252,7 @@ static FIELDS_NetdevPasstOptions: &[FieldMeta] = &[
     FieldMeta { name: "outbound_if4", wire_name: "outbound-if4", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "outbound_if6", wire_name: "outbound-if6", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dns", wire_name: "dns", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "search", wire_name: "search", ty: &TYPES[470], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "search", wire_name: "search", ty: &TYPES[477], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "fqdn", wire_name: "fqdn", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dhcp_dns", wire_name: "dhcp-dns", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dhcp_search", wire_name: "dhcp-search", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -14121,9 +14270,9 @@ static FIELDS_NetdevPasstOptions: &[FieldMeta] = &[
     FieldMeta { name: "freebind", wire_name: "freebind", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv4", wire_name: "ipv4", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv6", wire_name: "ipv6", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "tcp_ports", wire_name: "tcp-ports", ty: &TYPES[472], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "udp_ports", wire_name: "udp-ports", ty: &TYPES[472], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "param", wire_name: "param", ty: &TYPES[474], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tcp_ports", wire_name: "tcp-ports", ty: &TYPES[479], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "udp_ports", wire_name: "udp-ports", ty: &TYPES[479], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "param", wire_name: "param", ty: &TYPES[481], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevPasstOptions: StructMeta = StructMeta {
     name: "NetdevPasstOptions",
@@ -14163,7 +14312,7 @@ static STRUCT_NetdevSocketOptions: StructMeta = StructMeta {
 };
 static FIELDS_NetdevStreamConnectedEvent: &[FieldMeta] = &[
     FieldMeta { name: "netdev_id", wire_name: "netdev-id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevStreamConnectedEvent: StructMeta = StructMeta {
     name: "NetdevStreamConnectedEvent",
@@ -14197,7 +14346,7 @@ static STRUCT_NetdevStreamDisconnectedEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NetdevStreamOptions: &[FieldMeta] = &[
-    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "addr", wire_name: "addr", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "server", wire_name: "server", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reconnect", wire_name: "reconnect", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: Some((10u32, 2u32, 0u32)), deprecated: &[Releases { since: (9u32, 2u32, 0u32), until: Some((10u32, 2u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "reconnect_ms", wire_name: "reconnect-ms", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -14233,6 +14382,7 @@ static FIELDS_NetdevTapOptions: &[FieldMeta] = &[
     FieldMeta { name: "queues", wire_name: "queues", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "poll_us", wire_name: "poll-us", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "br", wire_name: "br", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "x_permit_local_migration", wire_name: "x-permit-local-migration", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
 ];
 static STRUCT_NetdevTapOptions: StructMeta = StructMeta {
     name: "NetdevTapOptions",
@@ -14311,9 +14461,9 @@ static FIELDS_NetdevUserOptions: &[FieldMeta] = &[
     FieldMeta { name: "dns", wire_name: "dns", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "smb", wire_name: "smb", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "smbserver", wire_name: "smbserver", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "hostfwd", wire_name: "hostfwd", ty: &TYPES[476], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "guestfwd", wire_name: "guestfwd", ty: &TYPES[478], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "dnssearch", wire_name: "dnssearch", ty: &TYPES[480], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "hostfwd", wire_name: "hostfwd", ty: &TYPES[483], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "guestfwd", wire_name: "guestfwd", ty: &TYPES[485], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "dnssearch", wire_name: "dnssearch", ty: &TYPES[487], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv4", wire_name: "ipv4", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv6", wire_name: "ipv6", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ipv6_prefix", wire_name: "ipv6-prefix", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -14322,9 +14472,9 @@ static FIELDS_NetdevUserOptions: &[FieldMeta] = &[
     FieldMeta { name: "ipv6_dns", wire_name: "ipv6-dns", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "domainname", wire_name: "domainname", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tftp_server_name", wire_name: "tftp-server-name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "dnssearch_legacy", wire_name: "dnssearch", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "hostfwd_legacy", wire_name: "hostfwd", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "guestfwd_legacy", wire_name: "guestfwd", ty: &TYPES[468], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "dnssearch_legacy", wire_name: "dnssearch", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "hostfwd_legacy", wire_name: "hostfwd", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "guestfwd_legacy", wire_name: "guestfwd", ty: &TYPES[475], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevUserOptions: StructMeta = StructMeta {
     name: "NetdevUserOptions",
@@ -14342,9 +14492,9 @@ static STRUCT_NetdevUserOptions: StructMeta = StructMeta {
 };
 static FIELDS_NetdevVdeOptions: &[FieldMeta] = &[
     FieldMeta { name: "sock", wire_name: "sock", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "port", wire_name: "port", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "port", wire_name: "port", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "group", wire_name: "group", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetdevVdeOptions: StructMeta = StructMeta {
     name: "NetdevVdeOptions",
@@ -14509,6 +14659,25 @@ static ENUM_NetFilterDirection: EnumMeta = EnumMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_NetFilterInfo: &[FieldMeta] = &[
+    FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_NetFilterInfo: StructMeta = StructMeta {
+    name: "NetFilterInfo",
+    wire_name: "NetFilterInfo",
+    fields: FIELDS_NetFilterInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static VARIANTS_NetfilterInsert: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Before", wire_name: "before", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Behind", wire_name: "behind", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -14525,10 +14694,10 @@ static ENUM_NetfilterInsert: EnumMeta = EnumMeta {
 };
 static FIELDS_NetfilterProperties: &[FieldMeta] = &[
     FieldMeta { name: "netdev", wire_name: "netdev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[347], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[350], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "status", wire_name: "status", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "position", wire_name: "position", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[348], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "insert", wire_name: "insert", ty: &TYPES[351], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetfilterProperties: StructMeta = StructMeta {
     name: "NetfilterProperties",
@@ -14544,12 +14713,48 @@ static STRUCT_NetfilterProperties: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_NetHubInfo: &[FieldMeta] = &[
+    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ports", wire_name: "ports", ty: &TYPES[489], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_NetHubInfo: StructMeta = StructMeta {
+    name: "NetHubInfo",
+    wire_name: "NetHubInfo",
+    fields: FIELDS_NetHubInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_NetHubPortInfo: &[FieldMeta] = &[
+    FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "peer", wire_name: "peer", ty: &TYPES[490], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_NetHubPortInfo: StructMeta = StructMeta {
+    name: "NetHubPortInfo",
+    wire_name: "NetHubPortInfo",
+    fields: FIELDS_NetHubPortInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_NetLegacy: &[FieldMeta] = &[
     FieldMeta { name: "vlan", wire_name: "vlan", ty: &TYPES[121], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "opts", wire_name: "opts", ty: &TYPES[481], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "opts_legacy", wire_name: "opts", ty: &TYPES[454], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "opts", wire_name: "opts", ty: &TYPES[491], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "opts_legacy", wire_name: "opts", ty: &TYPES[461], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((2u32, 7u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetLegacy: StructMeta = StructMeta {
     name: "NetLegacy",
@@ -14587,8 +14792,8 @@ static STRUCT_NetLegacyNicOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NetLegacyOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[482], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[483], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: Some((5u32, 1u32, 0u32)) }], boxed: false, since: (2u32, 9u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[492], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 7u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[493], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: Some((5u32, 1u32, 0u32)) }], boxed: false, since: (2u32, 9u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NetLegacyOptions: StructMeta = StructMeta {
     name: "NetLegacyOptions",
@@ -14606,17 +14811,17 @@ static STRUCT_NetLegacyOptions: StructMeta = StructMeta {
 };
 static VARIANTS_NetLegacyOptionsBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "None", wire_name: "none", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[443]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[444]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[445]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[452]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[446]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[447]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[448]), since: (2u32, 7u32, 0u32), until: Some((2u32, 12u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[449]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[451]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[453]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[442]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nic", wire_name: "nic", payload_struct: Some("NetLegacyNicOptions"), payload_type: Some(&TYPES[450]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "User", wire_name: "user", payload_struct: Some("NetdevUserOptions"), payload_type: Some(&TYPES[451]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Tap", wire_name: "tap", payload_struct: Some("NetdevTapOptions"), payload_type: Some(&TYPES[452]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "L2tpv3", wire_name: "l2tpv3", payload_struct: Some("NetdevL2tPv3Options"), payload_type: Some(&TYPES[459]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Socket", wire_name: "socket", payload_struct: Some("NetdevSocketOptions"), payload_type: Some(&TYPES[453]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vde", wire_name: "vde", payload_struct: Some("NetdevVdeOptions"), payload_type: Some(&TYPES[454]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dump", wire_name: "dump", payload_struct: Some("NetdevDumpOptions"), payload_type: Some(&TYPES[455]), since: (2u32, 7u32, 0u32), until: Some((2u32, 12u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Bridge", wire_name: "bridge", payload_struct: Some("NetdevBridgeOptions"), payload_type: Some(&TYPES[456]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Netmap", wire_name: "netmap", payload_struct: Some("NetdevNetmapOptions"), payload_type: Some(&TYPES[458]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VhostUser", wire_name: "vhost-user", payload_struct: Some("NetdevVhostUserOptions"), payload_type: Some(&TYPES[460]), since: (2u32, 7u32, 0u32), until: Some((5u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("NetdevNoneOptions"), payload_type: Some(&TYPES[449]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_NetLegacyOptionsBranch: EnumMeta = EnumMeta {
     name: "NetLegacyOptionsBranch",
@@ -14691,6 +14896,46 @@ static ENUM_NetworkAddressFamily: EnumMeta = EnumMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_NetworkClientInfo: &[FieldMeta] = &[
+    FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue_index", wire_name: "queue-index", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[462], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "info_str", wire_name: "info-str", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "peer", wire_name: "peer", ty: &TYPES[490], optional: true, discriminator: &[], boxed: true, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "filters", wire_name: "filters", ty: &TYPES[495], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_NetworkClientInfo: StructMeta = StructMeta {
+    name: "NetworkClientInfo",
+    wire_name: "NetworkClientInfo",
+    fields: FIELDS_NetworkClientInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_NetworkInfo: &[FieldMeta] = &[
+    FieldMeta { name: "hubs", wire_name: "hubs", ty: &TYPES[497], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "clients", wire_name: "clients", ty: &TYPES[498], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_NetworkInfo: StructMeta = StructMeta {
+    name: "NetworkInfo",
+    wire_name: "NetworkInfo",
+    fields: FIELDS_NetworkInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static VARIANTS_NewImageMode: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Existing", wire_name: "existing", payload_struct: None, payload_type: None, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "AbsolutePaths", wire_name: "absolute-paths", payload_struct: None, payload_type: None, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -14706,7 +14951,7 @@ static ENUM_NewImageMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_NfsServer: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[484], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[499], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NfsServer: StructMeta = StructMeta {
@@ -14795,8 +15040,8 @@ static STRUCT_NumaCpuOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NumaDistOptions: &[FieldMeta] = &[
-    FieldMeta { name: "src", wire_name: "src", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "dst", wire_name: "dst", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "src", wire_name: "src", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "dst", wire_name: "dst", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "val", wire_name: "val", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NumaDistOptions: StructMeta = StructMeta {
@@ -14817,9 +15062,9 @@ static FIELDS_NumaHmatCacheOptions: &[FieldMeta] = &[
     FieldMeta { name: "node_id", wire_name: "node-id", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "size", wire_name: "size", ty: &TYPES[43], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "level", wire_name: "level", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "associativity", wire_name: "associativity", ty: &TYPES[485], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[486], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "line", wire_name: "line", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "associativity", wire_name: "associativity", ty: &TYPES[500], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[501], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "line", wire_name: "line", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NumaHmatCacheOptions: StructMeta = StructMeta {
     name: "NumaHmatCacheOptions",
@@ -14836,10 +15081,10 @@ static STRUCT_NumaHmatCacheOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NumaHmatLbOptions: &[FieldMeta] = &[
-    FieldMeta { name: "initiator", wire_name: "initiator", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "hierarchy", wire_name: "hierarchy", ty: &TYPES[487], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "data_type", wire_name: "data-type", ty: &TYPES[488], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "initiator", wire_name: "initiator", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "hierarchy", wire_name: "hierarchy", ty: &TYPES[502], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data_type", wire_name: "data-type", ty: &TYPES[503], optional: false, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "latency", wire_name: "latency", ty: &TYPES[124], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bandwidth", wire_name: "bandwidth", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -14858,11 +15103,11 @@ static STRUCT_NumaHmatLbOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NumaNodeOptions: &[FieldMeta] = &[
-    FieldMeta { name: "nodeid", wire_name: "nodeid", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "cpus", wire_name: "cpus", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "nodeid", wire_name: "nodeid", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cpus", wire_name: "cpus", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "mem", wire_name: "mem", ty: &TYPES[43], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "memdev", wire_name: "memdev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "initiator", wire_name: "initiator", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "initiator", wire_name: "initiator", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NumaNodeOptions: StructMeta = StructMeta {
     name: "NumaNodeOptions",
@@ -14879,8 +15124,8 @@ static STRUCT_NumaNodeOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_NumaOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[489], optional: false, discriminator: &[Releases { since: (2u32, 1u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 1u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[490], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: None }], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[504], optional: false, discriminator: &[Releases { since: (2u32, 1u32, 0u32), until: Some((2u32, 9u32, 0u32)) }], boxed: false, since: (2u32, 1u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[505], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: None }], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_NumaOptions: StructMeta = StructMeta {
     name: "NumaOptions",
@@ -14897,11 +15142,11 @@ static STRUCT_NumaOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_NumaOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Node", wire_name: "node", payload_struct: Some("NumaNodeOptions"), payload_type: Some(&TYPES[491]), since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Dist", wire_name: "dist", payload_struct: Some("NumaDistOptions"), payload_type: Some(&TYPES[492]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Cpu", wire_name: "cpu", payload_struct: Some("NumaCpuOptions"), payload_type: Some(&TYPES[493]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HmatLb", wire_name: "hmat-lb", payload_struct: Some("NumaHmatLbOptions"), payload_type: Some(&TYPES[494]), since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "HmatCache", wire_name: "hmat-cache", payload_struct: Some("NumaHmatCacheOptions"), payload_type: Some(&TYPES[495]), since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Node", wire_name: "node", payload_struct: Some("NumaNodeOptions"), payload_type: Some(&TYPES[506]), since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Dist", wire_name: "dist", payload_struct: Some("NumaDistOptions"), payload_type: Some(&TYPES[507]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Cpu", wire_name: "cpu", payload_struct: Some("NumaCpuOptions"), payload_type: Some(&TYPES[508]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HmatLb", wire_name: "hmat-lb", payload_struct: Some("NumaHmatLbOptions"), payload_type: Some(&TYPES[509]), since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "HmatCache", wire_name: "hmat-cache", payload_struct: Some("NumaHmatCacheOptions"), payload_type: Some(&TYPES[510]), since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_NumaOptionsBranch: EnumMeta = EnumMeta {
     name: "NumaOptionsBranch",
@@ -14965,9 +15210,9 @@ static ENUM_OasMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ObjectAdd: &[FieldMeta] = &[
-    FieldMeta { name: "qom_type", wire_name: "qom-type", ty: &TYPES[496], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qom_type", wire_name: "qom-type", ty: &TYPES[511], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[271], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "props", wire_name: "props", ty: &TYPES[272], optional: true, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_type_legacy", wire_name: "qom-type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ObjectAdd: StructMeta = StructMeta {
@@ -15002,7 +15247,7 @@ static STRUCT_ObjectDel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ObjectOptions: &[FieldMeta] = &[
-    FieldMeta { name: "qom_type", wire_name: "qom-type", ty: &TYPES[496], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qom_type", wire_name: "qom-type", ty: &TYPES[511], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ObjectOptions: StructMeta = StructMeta {
@@ -15020,59 +15265,60 @@ static STRUCT_ObjectOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_ObjectOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "AuthzList", wire_name: "authz-list", payload_struct: Some("AuthZListProperties"), payload_type: Some(&TYPES[497]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AuthzListfile", wire_name: "authz-listfile", payload_struct: Some("AuthZListFileProperties"), payload_type: Some(&TYPES[498]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AuthzPam", wire_name: "authz-pam", payload_struct: Some("AuthZpamProperties"), payload_type: Some(&TYPES[499]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AuthzSimple", wire_name: "authz-simple", payload_struct: Some("AuthZSimpleProperties"), payload_type: Some(&TYPES[500]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CanHostSocketcan", wire_name: "can-host-socketcan", payload_struct: Some("CanHostSocketcanProperties"), payload_type: Some(&TYPES[501]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ColoCompare", wire_name: "colo-compare", payload_struct: Some("ColoCompareProperties"), payload_type: Some(&TYPES[502]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CryptodevBackend", wire_name: "cryptodev-backend", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[503]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CryptodevBackendBuiltin", wire_name: "cryptodev-backend-builtin", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[503]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CryptodevVhostUser", wire_name: "cryptodev-vhost-user", payload_struct: Some("CryptodevVhostUserProperties"), payload_type: Some(&TYPES[504]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "DbusVmstate", wire_name: "dbus-vmstate", payload_struct: Some("DBusVmStateProperties"), payload_type: Some(&TYPES[505]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterBuffer", wire_name: "filter-buffer", payload_struct: Some("FilterBufferProperties"), payload_type: Some(&TYPES[506]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterDump", wire_name: "filter-dump", payload_struct: Some("FilterDumpProperties"), payload_type: Some(&TYPES[507]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterMirror", wire_name: "filter-mirror", payload_struct: Some("FilterMirrorProperties"), payload_type: Some(&TYPES[508]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterRedirector", wire_name: "filter-redirector", payload_struct: Some("FilterRedirectorProperties"), payload_type: Some(&TYPES[509]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterReplay", wire_name: "filter-replay", payload_struct: Some("NetfilterProperties"), payload_type: Some(&TYPES[510]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FilterRewriter", wire_name: "filter-rewriter", payload_struct: Some("FilterRewriterProperties"), payload_type: Some(&TYPES[511]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "InputBarrier", wire_name: "input-barrier", payload_struct: Some("InputBarrierProperties"), payload_type: Some(&TYPES[512]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "InputLinux", wire_name: "input-linux", payload_struct: Some("InputLinuxProperties"), payload_type: Some(&TYPES[513]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Iothread", wire_name: "iothread", payload_struct: Some("IothreadProperties"), payload_type: Some(&TYPES[514]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryBackendFile", wire_name: "memory-backend-file", payload_struct: Some("MemoryBackendFileProperties"), payload_type: Some(&TYPES[515]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryBackendMemfd", wire_name: "memory-backend-memfd", payload_struct: Some("MemoryBackendMemfdProperties"), payload_type: Some(&TYPES[516]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryBackendRam", wire_name: "memory-backend-ram", payload_struct: Some("MemoryBackendProperties"), payload_type: Some(&TYPES[517]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PrManagerHelper", wire_name: "pr-manager-helper", payload_struct: Some("PrManagerHelperProperties"), payload_type: Some(&TYPES[518]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RngBuiltin", wire_name: "rng-builtin", payload_struct: Some("RngProperties"), payload_type: Some(&TYPES[519]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RngEgd", wire_name: "rng-egd", payload_struct: Some("RngEgdProperties"), payload_type: Some(&TYPES[520]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "RngRandom", wire_name: "rng-random", payload_struct: Some("RngRandomProperties"), payload_type: Some(&TYPES[521]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Secret", wire_name: "secret", payload_struct: Some("SecretProperties"), payload_type: Some(&TYPES[522]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SecretKeyring", wire_name: "secret_keyring", payload_struct: Some("SecretKeyringProperties"), payload_type: Some(&TYPES[523]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SevGuest", wire_name: "sev-guest", payload_struct: Some("SevGuestProperties"), payload_type: Some(&TYPES[524]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ThrottleGroup", wire_name: "throttle-group", payload_struct: Some("ThrottleGroupProperties"), payload_type: Some(&TYPES[525]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TlsCredsAnon", wire_name: "tls-creds-anon", payload_struct: Some("TlsCredsAnonProperties"), payload_type: Some(&TYPES[526]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TlsCredsPsk", wire_name: "tls-creds-psk", payload_struct: Some("TlsCredsPskProperties"), payload_type: Some(&TYPES[527]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TlsCredsX509", wire_name: "tls-creds-x509", payload_struct: Some("TlsCredsX509Properties"), payload_type: Some(&TYPES[528]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TlsCipherSuites", wire_name: "tls-cipher-suites", payload_struct: Some("TlsCredsProperties"), payload_type: Some(&TYPES[529]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "XRemoteObject", wire_name: "x-remote-object", payload_struct: Some("RemoteObjectProperties"), payload_type: Some(&TYPES[530]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AuthzList", wire_name: "authz-list", payload_struct: Some("AuthZListProperties"), payload_type: Some(&TYPES[512]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AuthzListfile", wire_name: "authz-listfile", payload_struct: Some("AuthZListFileProperties"), payload_type: Some(&TYPES[513]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AuthzPam", wire_name: "authz-pam", payload_struct: Some("AuthZpamProperties"), payload_type: Some(&TYPES[514]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AuthzSimple", wire_name: "authz-simple", payload_struct: Some("AuthZSimpleProperties"), payload_type: Some(&TYPES[515]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CanHostSocketcan", wire_name: "can-host-socketcan", payload_struct: Some("CanHostSocketcanProperties"), payload_type: Some(&TYPES[516]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ColoCompare", wire_name: "colo-compare", payload_struct: Some("ColoCompareProperties"), payload_type: Some(&TYPES[517]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CryptodevBackend", wire_name: "cryptodev-backend", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[518]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CryptodevBackendBuiltin", wire_name: "cryptodev-backend-builtin", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[518]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CryptodevVhostUser", wire_name: "cryptodev-vhost-user", payload_struct: Some("CryptodevVhostUserProperties"), payload_type: Some(&TYPES[519]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "DbusVmstate", wire_name: "dbus-vmstate", payload_struct: Some("DBusVmStateProperties"), payload_type: Some(&TYPES[520]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterBuffer", wire_name: "filter-buffer", payload_struct: Some("FilterBufferProperties"), payload_type: Some(&TYPES[521]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterDump", wire_name: "filter-dump", payload_struct: Some("FilterDumpProperties"), payload_type: Some(&TYPES[522]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterMirror", wire_name: "filter-mirror", payload_struct: Some("FilterMirrorProperties"), payload_type: Some(&TYPES[523]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterRedirector", wire_name: "filter-redirector", payload_struct: Some("FilterRedirectorProperties"), payload_type: Some(&TYPES[524]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterReplay", wire_name: "filter-replay", payload_struct: Some("NetfilterProperties"), payload_type: Some(&TYPES[525]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FilterRewriter", wire_name: "filter-rewriter", payload_struct: Some("FilterRewriterProperties"), payload_type: Some(&TYPES[526]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "InputBarrier", wire_name: "input-barrier", payload_struct: Some("InputBarrierProperties"), payload_type: Some(&TYPES[527]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "InputLinux", wire_name: "input-linux", payload_struct: Some("InputLinuxProperties"), payload_type: Some(&TYPES[528]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Iothread", wire_name: "iothread", payload_struct: Some("IothreadProperties"), payload_type: Some(&TYPES[529]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryBackendFile", wire_name: "memory-backend-file", payload_struct: Some("MemoryBackendFileProperties"), payload_type: Some(&TYPES[530]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryBackendMemfd", wire_name: "memory-backend-memfd", payload_struct: Some("MemoryBackendMemfdProperties"), payload_type: Some(&TYPES[531]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryBackendRam", wire_name: "memory-backend-ram", payload_struct: Some("MemoryBackendProperties"), payload_type: Some(&TYPES[532]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PrManagerHelper", wire_name: "pr-manager-helper", payload_struct: Some("PrManagerHelperProperties"), payload_type: Some(&TYPES[533]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RngBuiltin", wire_name: "rng-builtin", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RngEgd", wire_name: "rng-egd", payload_struct: Some("RngEgdProperties"), payload_type: Some(&TYPES[534]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RngRandom", wire_name: "rng-random", payload_struct: Some("RngRandomProperties"), payload_type: Some(&TYPES[535]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Secret", wire_name: "secret", payload_struct: Some("SecretProperties"), payload_type: Some(&TYPES[536]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SecretKeyring", wire_name: "secret_keyring", payload_struct: Some("SecretKeyringProperties"), payload_type: Some(&TYPES[537]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SevGuest", wire_name: "sev-guest", payload_struct: Some("SevGuestProperties"), payload_type: Some(&TYPES[538]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ThrottleGroup", wire_name: "throttle-group", payload_struct: Some("ThrottleGroupProperties"), payload_type: Some(&TYPES[539]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TlsCredsAnon", wire_name: "tls-creds-anon", payload_struct: Some("TlsCredsAnonProperties"), payload_type: Some(&TYPES[540]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TlsCredsPsk", wire_name: "tls-creds-psk", payload_struct: Some("TlsCredsPskProperties"), payload_type: Some(&TYPES[541]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TlsCredsX509", wire_name: "tls-creds-x509", payload_struct: Some("TlsCredsX509Properties"), payload_type: Some(&TYPES[542]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TlsCipherSuites", wire_name: "tls-cipher-suites", payload_struct: Some("TlsCredsProperties"), payload_type: Some(&TYPES[543]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "XRemoteObject", wire_name: "x-remote-object", payload_struct: Some("RemoteObjectProperties"), payload_type: Some(&TYPES[544]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "CanBus", wire_name: "can-bus", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "PefGuest", wire_name: "pef-guest", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "S390PvGuest", wire_name: "s390-pv-guest", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Qtest", wire_name: "qtest", payload_struct: Some("QtestProperties"), payload_type: Some(&TYPES[531]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryBackendEpc", wire_name: "memory-backend-epc", payload_struct: Some("MemoryBackendEpcProperties"), payload_type: Some(&TYPES[532]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MainLoop", wire_name: "main-loop", payload_struct: Some("MainLoopProperties"), payload_type: Some(&TYPES[533]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "XVfioUserServer", wire_name: "x-vfio-user-server", payload_struct: Some("VfioUserServerProperties"), payload_type: Some(&TYPES[534]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "CryptodevBackendLkcf", wire_name: "cryptodev-backend-lkcf", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[503]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ThreadContext", wire_name: "thread-context", payload_struct: Some("ThreadContextProperties"), payload_type: Some(&TYPES[535]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AcpiGenericInitiator", wire_name: "acpi-generic-initiator", payload_struct: Some("AcpiGenericInitiatorProperties"), payload_type: Some(&TYPES[536]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Iommufd", wire_name: "iommufd", payload_struct: Some("IommufdProperties"), payload_type: Some(&TYPES[537]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MemoryBackendShm", wire_name: "memory-backend-shm", payload_struct: Some("MemoryBackendShmProperties"), payload_type: Some(&TYPES[538]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SevSnpGuest", wire_name: "sev-snp-guest", payload_struct: Some("SevSnpGuestProperties"), payload_type: Some(&TYPES[539]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "AcpiGenericPort", wire_name: "acpi-generic-port", payload_struct: Some("AcpiGenericPortProperties"), payload_type: Some(&TYPES[540]), since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "IgvmCfg", wire_name: "igvm-cfg", payload_struct: Some("IgvmCfgProperties"), payload_type: Some(&TYPES[541]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "TdxGuest", wire_name: "tdx-guest", payload_struct: Some("TdxGuestProperties"), payload_type: Some(&TYPES[542]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MonitorHmp", wire_name: "monitor-hmp", payload_struct: Some("MonitorHmpProperties"), payload_type: Some(&TYPES[543]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "MonitorQmp", wire_name: "monitor-qmp", payload_struct: Some("MonitorQmpProperties"), payload_type: Some(&TYPES[544]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qtest", wire_name: "qtest", payload_struct: Some("QtestProperties"), payload_type: Some(&TYPES[545]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryBackendEpc", wire_name: "memory-backend-epc", payload_struct: Some("MemoryBackendEpcProperties"), payload_type: Some(&TYPES[546]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MainLoop", wire_name: "main-loop", payload_struct: Some("MainLoopProperties"), payload_type: Some(&TYPES[547]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "XVfioUserServer", wire_name: "x-vfio-user-server", payload_struct: Some("VfioUserServerProperties"), payload_type: Some(&TYPES[548]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "CryptodevBackendLkcf", wire_name: "cryptodev-backend-lkcf", payload_struct: Some("CryptodevBackendProperties"), payload_type: Some(&TYPES[518]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ThreadContext", wire_name: "thread-context", payload_struct: Some("ThreadContextProperties"), payload_type: Some(&TYPES[549]), since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AcpiGenericInitiator", wire_name: "acpi-generic-initiator", payload_struct: Some("AcpiGenericInitiatorProperties"), payload_type: Some(&TYPES[550]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Iommufd", wire_name: "iommufd", payload_struct: Some("IommufdProperties"), payload_type: Some(&TYPES[551]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MemoryBackendShm", wire_name: "memory-backend-shm", payload_struct: Some("MemoryBackendShmProperties"), payload_type: Some(&TYPES[552]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SevSnpGuest", wire_name: "sev-snp-guest", payload_struct: Some("SevSnpGuestProperties"), payload_type: Some(&TYPES[553]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AcpiGenericPort", wire_name: "acpi-generic-port", payload_struct: Some("AcpiGenericPortProperties"), payload_type: Some(&TYPES[554]), since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "IgvmCfg", wire_name: "igvm-cfg", payload_struct: Some("IgvmCfgProperties"), payload_type: Some(&TYPES[555]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "TdxGuest", wire_name: "tdx-guest", payload_struct: Some("TdxGuestProperties"), payload_type: Some(&TYPES[556]), since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MonitorHmp", wire_name: "monitor-hmp", payload_struct: Some("MonitorHmpProperties"), payload_type: Some(&TYPES[557]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "MonitorQmp", wire_name: "monitor-qmp", payload_struct: Some("MonitorQmpProperties"), payload_type: Some(&TYPES[558]), since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "RngBuiltinLegacy", wire_name: "rng-builtin", payload_struct: Some("RngProperties"), payload_type: Some(&TYPES[559]), since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_ObjectOptionsBranch: EnumMeta = EnumMeta {
     name: "ObjectOptionsBranch",
@@ -15085,7 +15331,7 @@ static ENUM_ObjectOptionsBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_ObjectPropertiesValues: &[FieldMeta] = &[
-    FieldMeta { name: "properties", wire_name: "properties", ty: &TYPES[546], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "properties", wire_name: "properties", ty: &TYPES[561], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ObjectPropertiesValues: StructMeta = StructMeta {
     name: "ObjectPropertiesValues",
@@ -15105,7 +15351,8 @@ static FIELDS_ObjectPropertyInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "description", wire_name: "description", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "default_value", wire_name: "default-value", ty: &TYPES[271], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "default_value", wire_name: "default-value", ty: &TYPES[272], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qapi_type", wire_name: "qapi-type", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
 ];
 static STRUCT_ObjectPropertyInfo: StructMeta = StructMeta {
     name: "ObjectPropertyInfo",
@@ -15124,7 +15371,8 @@ static STRUCT_ObjectPropertyInfo: StructMeta = StructMeta {
 static FIELDS_ObjectPropertyValue: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[271], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[272], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qapi_type", wire_name: "qapi-type", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
 ];
 static STRUCT_ObjectPropertyValue: StructMeta = StructMeta {
     name: "ObjectPropertyValue",
@@ -15209,6 +15457,7 @@ static FIELDS_ObjectTypeInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#abstract", wire_name: "abstract", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "parent", wire_name: "parent", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "secure", wire_name: "secure", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ObjectTypeInfo: StructMeta = StructMeta {
     name: "ObjectTypeInfo",
@@ -15304,6 +15553,25 @@ static ENUM_PanicAction: EnumMeta = EnumMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_ParallelsBitmapInfo: &[FieldMeta] = &[
+    FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "granularity", wire_name: "granularity", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "inconsistent", wire_name: "inconsistent", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_ParallelsBitmapInfo: StructMeta = StructMeta {
+    name: "ParallelsBitmapInfo",
+    wire_name: "ParallelsBitmapInfo",
+    fields: FIELDS_ParallelsBitmapInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_PasstParameter: &[FieldMeta] = &[
     FieldMeta { name: "str", wire_name: "str", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -15380,7 +15648,7 @@ static STRUCT_PcdimmDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_PcdimmDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[410], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[417], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PcdimmDeviceInfoWrapper: StructMeta = StructMeta {
     name: "PcdimmDeviceInfoWrapper",
@@ -15397,9 +15665,9 @@ static STRUCT_PcdimmDeviceInfoWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_PciBridgeInfo: &[FieldMeta] = &[
-    FieldMeta { name: "bus", wire_name: "bus", ty: &TYPES[547], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "devices", wire_name: "devices", ty: &TYPES[549], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "bus_legacy", wire_name: "bus", ty: &TYPES[550], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bus", wire_name: "bus", ty: &TYPES[562], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "devices", wire_name: "devices", ty: &TYPES[564], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "bus_legacy", wire_name: "bus", ty: &TYPES[565], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PciBridgeInfo: StructMeta = StructMeta {
     name: "PciBridgeInfo",
@@ -15419,9 +15687,9 @@ static FIELDS_PciBridgeInfoBus: &[FieldMeta] = &[
     FieldMeta { name: "number", wire_name: "number", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "secondary", wire_name: "secondary", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "subordinate", wire_name: "subordinate", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "io_range", wire_name: "io_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "memory_range", wire_name: "memory_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "prefetchable_range", wire_name: "prefetchable_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "io_range", wire_name: "io_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "memory_range", wire_name: "memory_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "prefetchable_range", wire_name: "prefetchable_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PciBridgeInfoBus: StructMeta = StructMeta {
     name: "PciBridgeInfoBus",
@@ -15441,9 +15709,9 @@ static FIELDS_PciBusInfo: &[FieldMeta] = &[
     FieldMeta { name: "number", wire_name: "number", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "secondary", wire_name: "secondary", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "subordinate", wire_name: "subordinate", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "io_range", wire_name: "io_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "memory_range", wire_name: "memory_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "prefetchable_range", wire_name: "prefetchable_range", ty: &TYPES[551], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "io_range", wire_name: "io_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "memory_range", wire_name: "memory_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "prefetchable_range", wire_name: "prefetchable_range", ty: &TYPES[566], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PciBusInfo: StructMeta = StructMeta {
     name: "PciBusInfo",
@@ -15501,15 +15769,15 @@ static FIELDS_PciDeviceInfo: &[FieldMeta] = &[
     FieldMeta { name: "bus", wire_name: "bus", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "slot", wire_name: "slot", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "function", wire_name: "function", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "class_info", wire_name: "class_info", ty: &TYPES[552], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[553], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "class_info", wire_name: "class_info", ty: &TYPES[567], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[568], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "irq", wire_name: "irq", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qdev_id", wire_name: "qdev_id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "pci_bridge", wire_name: "pci_bridge", ty: &TYPES[554], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "regions", wire_name: "regions", ty: &TYPES[556], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "pci_bridge", wire_name: "pci_bridge", ty: &TYPES[569], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "regions", wire_name: "regions", ty: &TYPES[571], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "irq_pin", wire_name: "irq_pin", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "class_info_legacy", wire_name: "class_info", ty: &TYPES[557], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "id_legacy", wire_name: "id", ty: &TYPES[558], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "class_info_legacy", wire_name: "class_info", ty: &TYPES[572], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "id_legacy", wire_name: "id", ty: &TYPES[573], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PciDeviceInfo: StructMeta = StructMeta {
     name: "PciDeviceInfo",
@@ -15600,7 +15868,7 @@ static ENUM_PcieLinkWidth: EnumMeta = EnumMeta {
 };
 static FIELDS_PciInfo: &[FieldMeta] = &[
     FieldMeta { name: "bus", wire_name: "bus", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "devices", wire_name: "devices", ty: &TYPES[549], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "devices", wire_name: "devices", ty: &TYPES[564], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_PciInfo: StructMeta = StructMeta {
     name: "PciInfo",
@@ -15652,6 +15920,20 @@ static STRUCT_PciMemoryRegion: StructMeta = StructMeta {
     simple_union: &[],
     free_form: &[],
     since: (1u32, 0u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static VARIANTS_PcSouthBridgeOption: &[EnumVariantMeta] = &[
+    EnumVariantMeta { name: "Piix3", wire_name: "piix3", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Piix4", wire_name: "piix4", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static ENUM_PcSouthBridgeOption: EnumMeta = EnumMeta {
+    name: "PcSouthBridgeOption",
+    wire_name: "PCSouthBridgeOption",
+    variants: VARIANTS_PcSouthBridgeOption,
+    kind: EnumKind::Unit,
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -15848,7 +16130,7 @@ static ENUM_QAuthZListPolicy: EnumMeta = EnumMeta {
 static FIELDS_QAuthZListRule: &[FieldMeta] = &[
     FieldMeta { name: "r#match", wire_name: "match", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[34], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[559], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[574], optional: true, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QAuthZListRule: StructMeta = StructMeta {
     name: "QAuthZListRule",
@@ -15884,7 +16166,7 @@ static STRUCT_QAuthZListRuleListHack: StructMeta = StructMeta {
 static FIELDS_Qcow2BitmapInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "granularity", wire_name: "granularity", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[561], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[576], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Qcow2BitmapInfo: StructMeta = StructMeta {
     name: "Qcow2BitmapInfo",
@@ -15929,7 +16211,7 @@ static ENUM_Qcow2CompressionType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_Qcow2OverlapCheckFlags: &[FieldMeta] = &[
-    FieldMeta { name: "template", wire_name: "template", ty: &TYPES[562], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "template", wire_name: "template", ty: &TYPES[577], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "main_header", wire_name: "main-header", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "active_l1", wire_name: "active-l1", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "active_l2", wire_name: "active-l2", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -15971,8 +16253,8 @@ static ENUM_Qcow2OverlapCheckMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static VARIANTS_Qcow2OverlapChecks: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Flags", wire_name: "flags", payload_struct: Some("Qcow2OverlapCheckFlags"), payload_type: Some(&TYPES[563]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Mode", wire_name: "mode", payload_struct: None, payload_type: Some(&TYPES[562]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Flags", wire_name: "flags", payload_struct: Some("Qcow2OverlapCheckFlags"), payload_type: Some(&TYPES[578]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mode", wire_name: "mode", payload_struct: None, payload_type: Some(&TYPES[577]), since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_Qcow2OverlapChecks: EnumMeta = EnumMeta {
     name: "Qcow2OverlapChecks",
@@ -15986,6 +16268,7 @@ static ENUM_Qcow2OverlapChecks: EnumMeta = EnumMeta {
 };
 static VARIANTS_QCryptoAkCipherAlgo: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Rsa", wire_name: "rsa", payload_struct: None, payload_type: None, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Ecdsa", wire_name: "ecdsa", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoAkCipherAlgo: EnumMeta = EnumMeta {
     name: "QCryptoAkCipherAlgo",
@@ -16025,8 +16308,8 @@ static ENUM_QCryptoAkCipherKeyType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoAkCipherOptions: &[FieldMeta] = &[
-    FieldMeta { name: "alg", wire_name: "alg", ty: &TYPES[564], optional: false, discriminator: &[Releases { since: (9u32, 2u32, 0u32), until: None }], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "alg_legacy", wire_name: "alg", ty: &TYPES[565], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], boxed: false, since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "alg", wire_name: "alg", ty: &TYPES[579], optional: false, discriminator: &[Releases { since: (9u32, 2u32, 0u32), until: None }], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "alg_legacy", wire_name: "alg", ty: &TYPES[580], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], boxed: false, since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoAkCipherOptions: StructMeta = StructMeta {
     name: "QCryptoAkCipherOptions",
@@ -16043,7 +16326,8 @@ static STRUCT_QCryptoAkCipherOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_QCryptoAkCipherOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Rsa", wire_name: "rsa", payload_struct: Some("QCryptoAkCipherOptionsRsa"), payload_type: Some(&TYPES[566]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Rsa", wire_name: "rsa", payload_struct: Some("QCryptoAkCipherOptionsRsa"), payload_type: Some(&TYPES[581]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Ecdsa", wire_name: "ecdsa", payload_struct: Some("QCryptoAkCipherOptionsEcdsa"), payload_type: Some(&TYPES[582]), since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoAkCipherOptionsBranch: EnumMeta = EnumMeta {
     name: "QCryptoAkCipherOptionsBranch",
@@ -16055,11 +16339,28 @@ static ENUM_QCryptoAkCipherOptionsBranch: EnumMeta = EnumMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_QCryptoAkCipherOptionsEcdsa: &[FieldMeta] = &[
+    FieldMeta { name: "curve_id", wire_name: "curve-id", ty: &TYPES[583], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_QCryptoAkCipherOptionsEcdsa: StructMeta = StructMeta {
+    name: "QCryptoAkCipherOptionsEcdsa",
+    wire_name: "QCryptoAkCipherOptionsECDSA",
+    fields: FIELDS_QCryptoAkCipherOptionsEcdsa,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_QCryptoAkCipherOptionsRsa: &[FieldMeta] = &[
     FieldMeta { name: "hash_alg", wire_name: "hash-alg", ty: &TYPES[85], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "padding_alg", wire_name: "padding-alg", ty: &TYPES[567], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "padding_alg", wire_name: "padding-alg", ty: &TYPES[584], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "hash_alg_legacy", wire_name: "hash-alg", ty: &TYPES[89], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "padding_alg_legacy", wire_name: "padding-alg", ty: &TYPES[568], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "padding_alg_legacy", wire_name: "padding-alg", ty: &TYPES[585], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoAkCipherOptionsRsa: StructMeta = StructMeta {
     name: "QCryptoAkCipherOptionsRsa",
@@ -16076,7 +16377,7 @@ static STRUCT_QCryptoAkCipherOptionsRsa: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockAmendOptions: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[Releases { since: (5u32, 1u32, 0u32), until: None }], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[Releases { since: (5u32, 1u32, 0u32), until: None }], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockAmendOptions: StructMeta = StructMeta {
     name: "QCryptoBlockAmendOptions",
@@ -16093,7 +16394,7 @@ static STRUCT_QCryptoBlockAmendOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_QCryptoBlockAmendOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockAmendOptionsLuks"), payload_type: Some(&TYPES[570]), since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockAmendOptionsLuks"), payload_type: Some(&TYPES[587]), since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: None, payload_type: None, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoBlockAmendOptionsBranch: EnumMeta = EnumMeta {
@@ -16129,7 +16430,7 @@ static STRUCT_QCryptoBlockAmendOptionsLuks: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockCreateOptions: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: None }], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: None }], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockCreateOptions: StructMeta = StructMeta {
     name: "QCryptoBlockCreateOptions",
@@ -16146,8 +16447,8 @@ static STRUCT_QCryptoBlockCreateOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_QCryptoBlockCreateOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[184]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockCreateOptionsLuks"), payload_type: Some(&TYPES[571]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[185]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockCreateOptionsLuks"), payload_type: Some(&TYPES[588]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoBlockCreateOptionsBranch: EnumMeta = EnumMeta {
     name: "QCryptoBlockCreateOptionsBranch",
@@ -16202,7 +16503,7 @@ static ENUM_QCryptoBlockFormat: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockInfo: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: None }], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[Releases { since: (2u32, 7u32, 0u32), until: None }], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockInfo: StructMeta = StructMeta {
     name: "QCryptoBlockInfo",
@@ -16219,7 +16520,7 @@ static STRUCT_QCryptoBlockInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockInfoBase: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockInfoBase: StructMeta = StructMeta {
     name: "QCryptoBlockInfoBase",
@@ -16237,8 +16538,8 @@ static STRUCT_QCryptoBlockInfoBase: StructMeta = StructMeta {
 };
 static VARIANTS_QCryptoBlockInfoBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[368]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "QcowLegacy", wire_name: "qcow", payload_struct: Some("QCryptoBlockInfoQCow"), payload_type: Some(&TYPES[374]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockInfoLuks"), payload_type: Some(&TYPES[372]), since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "QcowLegacy", wire_name: "qcow", payload_struct: Some("QCryptoBlockInfoQCow"), payload_type: Some(&TYPES[381]), since: (2u32, 7u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoBlockInfoBranch: EnumMeta = EnumMeta {
     name: "QCryptoBlockInfoBranch",
@@ -16259,7 +16560,7 @@ static FIELDS_QCryptoBlockInfoLuks: &[FieldMeta] = &[
     FieldMeta { name: "payload_offset", wire_name: "payload-offset", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "master_key_iters", wire_name: "master-key-iters", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "uuid", wire_name: "uuid", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "slots", wire_name: "slots", ty: &TYPES[573], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "slots", wire_name: "slots", ty: &TYPES[590], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "detached_header", wire_name: "detached-header", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cipher_alg_legacy", wire_name: "cipher-alg", ty: &TYPES[87], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "ivgen_alg_legacy", wire_name: "ivgen-alg", ty: &TYPES[88], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -16331,7 +16632,7 @@ static ENUM_QCryptoBlockLuksKeyslotState: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockOpenOptions: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: None }], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[Releases { since: (2u32, 6u32, 0u32), until: None }], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockOpenOptions: StructMeta = StructMeta {
     name: "QCryptoBlockOpenOptions",
@@ -16348,8 +16649,8 @@ static STRUCT_QCryptoBlockOpenOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_QCryptoBlockOpenOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[184]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockOptionsLuks"), payload_type: Some(&TYPES[185]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Qcow", wire_name: "qcow", payload_struct: Some("QCryptoBlockOptionsQCow"), payload_type: Some(&TYPES[185]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("QCryptoBlockOptionsLuks"), payload_type: Some(&TYPES[186]), since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoBlockOpenOptionsBranch: EnumMeta = EnumMeta {
     name: "QCryptoBlockOpenOptionsBranch",
@@ -16362,7 +16663,7 @@ static ENUM_QCryptoBlockOpenOptionsBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QCryptoBlockOptionsBase: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[569], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[586], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptoBlockOptionsBase: StructMeta = StructMeta {
     name: "QCryptoBlockOptionsBase",
@@ -16468,6 +16769,7 @@ static VARIANTS_QCryptoCipherMode: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Cbc", wire_name: "cbc", payload_struct: None, payload_type: None, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Xts", wire_name: "xts", payload_struct: None, payload_type: None, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Ctr", wire_name: "ctr", payload_struct: None, payload_type: None, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Gcm", wire_name: "gcm", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_QCryptoCipherMode: EnumMeta = EnumMeta {
     name: "QCryptoCipherMode",
@@ -16475,6 +16777,20 @@ static ENUM_QCryptoCipherMode: EnumMeta = EnumMeta {
     variants: VARIANTS_QCryptoCipherMode,
     kind: EnumKind::Unit,
     since: (2u32, 6u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static VARIANTS_QCryptoCurveId: &[EnumVariantMeta] = &[
+    EnumVariantMeta { name: "Prime256v1", wire_name: "prime256v1", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Secp384r1", wire_name: "secp384r1", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static ENUM_QCryptoCurveId: EnumMeta = EnumMeta {
+    name: "QCryptoCurveId",
+    wire_name: "QCryptoCurveID",
+    variants: VARIANTS_QCryptoCurveId,
+    kind: EnumKind::Unit,
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -16509,7 +16825,7 @@ static ENUM_QCryptodevBackendAlgType: EnumMeta = EnumMeta {
 };
 static FIELDS_QCryptodevBackendClient: &[FieldMeta] = &[
     FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[574], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[591], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptodevBackendClient: StructMeta = StructMeta {
     name: "QCryptodevBackendClient",
@@ -16559,8 +16875,8 @@ static ENUM_QCryptodevBackendType: EnumMeta = EnumMeta {
 };
 static FIELDS_QCryptodevInfo: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "service", wire_name: "service", ty: &TYPES[576], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[578], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "service", wire_name: "service", ty: &TYPES[593], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[595], optional: false, discriminator: &[], boxed: false, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QCryptodevInfo: StructMeta = StructMeta {
     name: "QCryptodevInfo",
@@ -16702,7 +17018,7 @@ static ENUM_QCryptoTlsCredsEndpoint: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QemuTargetInfo: &[FieldMeta] = &[
-    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[288], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[289], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QemuTargetInfo: StructMeta = StructMeta {
     name: "QemuTargetInfo",
@@ -16895,7 +17211,7 @@ static ENUM_QKeyCode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_QKeyCodeWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[399], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[406], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QKeyCodeWrapper: StructMeta = StructMeta {
     name: "QKeyCodeWrapper",
@@ -16912,7 +17228,7 @@ static STRUCT_QKeyCodeWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QmpCapabilities: &[FieldMeta] = &[
-    FieldMeta { name: "enable", wire_name: "enable", ty: &TYPES[580], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "enable", wire_name: "enable", ty: &TYPES[597], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QmpCapabilities: StructMeta = StructMeta {
     name: "QmpCapabilities",
@@ -17013,6 +17329,7 @@ static STRUCT_QomListProperties: StructMeta = StructMeta {
 static FIELDS_QomListTypes: &[FieldMeta] = &[
     FieldMeta { name: "implements", wire_name: "implements", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#abstract", wire_name: "abstract", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "secure", wire_name: "secure", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QomListTypes: StructMeta = StructMeta {
     name: "QomListTypes",
@@ -17031,7 +17348,7 @@ static STRUCT_QomListTypes: StructMeta = StructMeta {
 static FIELDS_QomSet: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "property", wire_name: "property", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[271], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[272], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QomSet: StructMeta = StructMeta {
     name: "QomSet",
@@ -17293,8 +17610,8 @@ static STRUCT_QueryCpuDefinitions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryCpuModelBaseline: &[FieldMeta] = &[
-    FieldMeta { name: "modela", wire_name: "modela", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "modelb", wire_name: "modelb", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "modela", wire_name: "modela", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "modelb", wire_name: "modelb", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryCpuModelBaseline: StructMeta = StructMeta {
     name: "QueryCpuModelBaseline",
@@ -17311,8 +17628,8 @@ static STRUCT_QueryCpuModelBaseline: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryCpuModelComparison: &[FieldMeta] = &[
-    FieldMeta { name: "modela", wire_name: "modela", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "modelb", wire_name: "modelb", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "modela", wire_name: "modela", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "modelb", wire_name: "modelb", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryCpuModelComparison: StructMeta = StructMeta {
     name: "QueryCpuModelComparison",
@@ -17329,8 +17646,8 @@ static STRUCT_QueryCpuModelComparison: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryCpuModelExpansion: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[610], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[293], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[627], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[294], optional: false, discriminator: &[], boxed: false, since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryCpuModelExpansion: StructMeta = StructMeta {
     name: "QueryCpuModelExpansion",
@@ -17411,7 +17728,7 @@ static STRUCT_QueryCurrentMachine: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryDirtyRate: &[FieldMeta] = &[
-    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[232], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "calc_time_unit", wire_name: "calc-time-unit", ty: &TYPES[233], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryDirtyRate: StructMeta = StructMeta {
     name: "QueryDirtyRate",
@@ -18095,8 +18412,8 @@ static STRUCT_QuerySpice: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryStats: &[FieldMeta] = &[
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[675], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "providers", wire_name: "providers", ty: &TYPES[677], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[692], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "providers", wire_name: "providers", ty: &TYPES[694], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryStats: StructMeta = StructMeta {
     name: "QueryStats",
@@ -18113,7 +18430,7 @@ static STRUCT_QueryStats: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_QueryStatsSchemas: &[FieldMeta] = &[
-    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[680], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[697], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QueryStatsSchemas: StructMeta = StructMeta {
     name: "QueryStatsSchemas",
@@ -18406,7 +18723,7 @@ static FIELDS_QuorumReportBadEvent: &[FieldMeta] = &[
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sector_num", wire_name: "sector-num", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sectors_count", wire_name: "sectors-count", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[702], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[719], optional: false, discriminator: &[], boxed: false, since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_QuorumReportBadEvent: StructMeta = StructMeta {
     name: "QuorumReportBadEvent",
@@ -18437,7 +18754,7 @@ static ENUM_RbdAuthMode: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_RbdEncryptionCreateOptions: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[375], optional: false, discriminator: &[Releases { since: (6u32, 1u32, 0u32), until: None }], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[382], optional: false, discriminator: &[Releases { since: (6u32, 1u32, 0u32), until: None }], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RbdEncryptionCreateOptions: StructMeta = StructMeta {
     name: "RbdEncryptionCreateOptions",
@@ -18454,8 +18771,8 @@ static STRUCT_RbdEncryptionCreateOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_RbdEncryptionCreateOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("RbdEncryptionCreateOptionsLuks"), payload_type: Some(&TYPES[703]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks2", wire_name: "luks2", payload_struct: Some("RbdEncryptionCreateOptionsLuks2"), payload_type: Some(&TYPES[704]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("RbdEncryptionCreateOptionsLuks"), payload_type: Some(&TYPES[720]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks2", wire_name: "luks2", payload_struct: Some("RbdEncryptionCreateOptionsLuks2"), payload_type: Some(&TYPES[721]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "LuksAny", wire_name: "luks-any", payload_struct: None, payload_type: None, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_RbdEncryptionCreateOptionsBranch: EnumMeta = EnumMeta {
@@ -18526,8 +18843,8 @@ static STRUCT_RbdEncryptionCreateOptionsLuksBase: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_RbdEncryptionOptions: &[FieldMeta] = &[
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[375], optional: false, discriminator: &[Releases { since: (6u32, 1u32, 0u32), until: None }], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "parent", wire_name: "parent", ty: &TYPES[179], optional: true, discriminator: &[], boxed: true, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[382], optional: false, discriminator: &[Releases { since: (6u32, 1u32, 0u32), until: None }], boxed: false, since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "parent", wire_name: "parent", ty: &TYPES[180], optional: true, discriminator: &[], boxed: true, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RbdEncryptionOptions: StructMeta = StructMeta {
     name: "RbdEncryptionOptions",
@@ -18544,9 +18861,9 @@ static STRUCT_RbdEncryptionOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_RbdEncryptionOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("RbdEncryptionOptionsLuks"), payload_type: Some(&TYPES[705]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Luks2", wire_name: "luks2", payload_struct: Some("RbdEncryptionOptionsLuks2"), payload_type: Some(&TYPES[706]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "LuksAny", wire_name: "luks-any", payload_struct: Some("RbdEncryptionOptionsLuksAny"), payload_type: Some(&TYPES[707]), since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks", wire_name: "luks", payload_struct: Some("RbdEncryptionOptionsLuks"), payload_type: Some(&TYPES[722]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Luks2", wire_name: "luks2", payload_struct: Some("RbdEncryptionOptionsLuks2"), payload_type: Some(&TYPES[723]), since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "LuksAny", wire_name: "luks-any", payload_struct: Some("RbdEncryptionOptionsLuksAny"), payload_type: Some(&TYPES[724]), since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_RbdEncryptionOptionsBranch: EnumMeta = EnumMeta {
     name: "RbdEncryptionOptionsBranch",
@@ -18745,7 +19062,7 @@ static STRUCT_ReplayDeleteBreak: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ReplayInfo: &[FieldMeta] = &[
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[708], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[725], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "filename", wire_name: "filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "icount", wire_name: "icount", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -18828,7 +19145,7 @@ static STRUCT_ReplicationStatus: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_RequestEbpf: &[FieldMeta] = &[
-    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[709], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "id", wire_name: "id", ty: &TYPES[726], optional: false, discriminator: &[], boxed: false, since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RequestEbpf: StructMeta = StructMeta {
     name: "RequestEbpf",
@@ -18846,7 +19163,7 @@ static STRUCT_RequestEbpf: StructMeta = StructMeta {
 };
 static FIELDS_ResetEvent: &[FieldMeta] = &[
     FieldMeta { name: "guest", wire_name: "guest", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[711], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[728], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ResetEvent: StructMeta = StructMeta {
     name: "ResetEvent",
@@ -18881,7 +19198,7 @@ static STRUCT_ResumeEvent: StructMeta = StructMeta {
 static FIELDS_RingbufRead: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "size", wire_name: "size", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[712], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[729], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RingbufRead: StructMeta = StructMeta {
     name: "RingbufRead",
@@ -18900,7 +19217,7 @@ static STRUCT_RingbufRead: StructMeta = StructMeta {
 static FIELDS_RingbufWrite: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "data", wire_name: "data", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[712], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[729], optional: true, discriminator: &[], boxed: false, since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RingbufWrite: StructMeta = StructMeta {
     name: "RingbufWrite",
@@ -18917,7 +19234,7 @@ static STRUCT_RingbufWrite: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_RngEgdProperties: &[FieldMeta] = &[
-    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: None }], unstable: &[] },
+    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "chardev", wire_name: "chardev", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RngEgdProperties: StructMeta = StructMeta {
@@ -18935,7 +19252,7 @@ static STRUCT_RngEgdProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_RngProperties: &[FieldMeta] = &[
-    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: None }], unstable: &[] },
+    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)) }], unstable: &[] },
 ];
 static STRUCT_RngProperties: StructMeta = StructMeta {
     name: "RngProperties",
@@ -18947,12 +19264,12 @@ static STRUCT_RngProperties: StructMeta = StructMeta {
     simple_union: &[],
     free_form: &[],
     since: (6u32, 0u32, 0u32),
-    until: None,
+    until: Some((11u32, 2u32, 0u32)),
     deprecated: &[],
     unstable: &[],
 };
 static FIELDS_RngRandomProperties: &[FieldMeta] = &[
-    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: None }], unstable: &[] },
+    FieldMeta { name: "opened", wire_name: "opened", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((11u32, 2u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "filename", wire_name: "filename", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RngRandomProperties: StructMeta = StructMeta {
@@ -18972,9 +19289,9 @@ static STRUCT_RngRandomProperties: StructMeta = StructMeta {
 static FIELDS_RockerOfDpaFlow: &[FieldMeta] = &[
     FieldMeta { name: "cookie", wire_name: "cookie", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "hits", wire_name: "hits", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "key", wire_name: "key", ty: &TYPES[713], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mask", wire_name: "mask", ty: &TYPES[714], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[715], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "key", wire_name: "key", ty: &TYPES[730], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mask", wire_name: "mask", ty: &TYPES[731], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[732], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RockerOfDpaFlow: StructMeta = StructMeta {
     name: "RockerOfDpaFlow",
@@ -18994,8 +19311,8 @@ static FIELDS_RockerOfDpaFlowAction: &[FieldMeta] = &[
     FieldMeta { name: "goto_tbl", wire_name: "goto-tbl", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "group_id", wire_name: "group-id", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tunnel_lport", wire_name: "tunnel-lport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "new_vlan_id", wire_name: "new-vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "new_vlan_id", wire_name: "new-vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "out_pport", wire_name: "out-pport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RockerOfDpaFlowAction: StructMeta = StructMeta {
@@ -19017,8 +19334,8 @@ static FIELDS_RockerOfDpaFlowKey: &[FieldMeta] = &[
     FieldMeta { name: "tbl_id", wire_name: "tbl-id", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "in_pport", wire_name: "in-pport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tunnel_id", wire_name: "tunnel-id", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "eth_type", wire_name: "eth-type", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "eth_type", wire_name: "eth-type", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "eth_src", wire_name: "eth-src", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "eth_dst", wire_name: "eth-dst", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ip_proto", wire_name: "ip-proto", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19042,7 +19359,7 @@ static STRUCT_RockerOfDpaFlowKey: StructMeta = StructMeta {
 static FIELDS_RockerOfDpaFlowMask: &[FieldMeta] = &[
     FieldMeta { name: "in_pport", wire_name: "in-pport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tunnel_id", wire_name: "tunnel-id", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "eth_src", wire_name: "eth-src", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "eth_dst", wire_name: "eth-dst", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ip_proto", wire_name: "ip-proto", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19065,14 +19382,14 @@ static STRUCT_RockerOfDpaFlowMask: StructMeta = StructMeta {
 static FIELDS_RockerOfDpaGroup: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vlan_id", wire_name: "vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pport", wire_name: "pport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "index", wire_name: "index", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "out_pport", wire_name: "out-pport", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "group_id", wire_name: "group-id", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "set_vlan_id", wire_name: "set-vlan-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "set_vlan_id", wire_name: "set-vlan-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "pop_vlan", wire_name: "pop-vlan", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "group_ids", wire_name: "group-ids", ty: &TYPES[309], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "group_ids", wire_name: "group-ids", ty: &TYPES[310], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "set_eth_src", wire_name: "set-eth-src", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "set_eth_dst", wire_name: "set-eth-dst", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "ttl_check", wire_name: "ttl-check", ty: &TYPES[8], optional: true, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19096,8 +19413,8 @@ static FIELDS_RockerPort: &[FieldMeta] = &[
     FieldMeta { name: "enabled", wire_name: "enabled", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "link_up", wire_name: "link-up", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "speed", wire_name: "speed", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "duplex", wire_name: "duplex", ty: &TYPES[716], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "autoneg", wire_name: "autoneg", ty: &TYPES[717], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "duplex", wire_name: "duplex", ty: &TYPES[733], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "autoneg", wire_name: "autoneg", ty: &TYPES[734], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RockerPort: StructMeta = StructMeta {
     name: "RockerPort",
@@ -19226,8 +19543,8 @@ static ENUM_RunState: EnumMeta = EnumMeta {
 static FIELDS_RxFilterInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "promiscuous", wire_name: "promiscuous", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "multicast", wire_name: "multicast", ty: &TYPES[718], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "unicast", wire_name: "unicast", ty: &TYPES[718], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "multicast", wire_name: "multicast", ty: &TYPES[735], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unicast", wire_name: "unicast", ty: &TYPES[735], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "broadcast_allowed", wire_name: "broadcast-allowed", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multicast_overflow", wire_name: "multicast-overflow", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "unicast_overflow", wire_name: "unicast-overflow", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19235,7 +19552,7 @@ static FIELDS_RxFilterInfo: &[FieldMeta] = &[
     FieldMeta { name: "vlan_table", wire_name: "vlan-table", ty: &TYPES[116], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "unicast_table", wire_name: "unicast-table", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "multicast_table", wire_name: "multicast-table", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vlan", wire_name: "vlan", ty: &TYPES[718], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vlan", wire_name: "vlan", ty: &TYPES[735], optional: false, discriminator: &[], boxed: false, since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_RxFilterInfo: StructMeta = StructMeta {
     name: "RxFilterInfo",
@@ -19332,7 +19649,7 @@ static ENUM_S390CrashReason: EnumMeta = EnumMeta {
 };
 static FIELDS_SchemaInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "meta_type", wire_name: "meta-type", ty: &TYPES[719], optional: false, discriminator: &[Releases { since: (2u32, 5u32, 0u32), until: None }], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "meta_type", wire_name: "meta-type", ty: &TYPES[736], optional: false, discriminator: &[Releases { since: (2u32, 5u32, 0u32), until: None }], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "features", wire_name: "features", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfo: StructMeta = StructMeta {
@@ -19350,7 +19667,7 @@ static STRUCT_SchemaInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SchemaInfoAlternate: &[FieldMeta] = &[
-    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[721], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[738], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoAlternate: StructMeta = StructMeta {
     name: "SchemaInfoAlternate",
@@ -19402,7 +19719,7 @@ static STRUCT_SchemaInfoArray: StructMeta = StructMeta {
 };
 static FIELDS_SchemaInfoBase: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "meta_type", wire_name: "meta-type", ty: &TYPES[719], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "meta_type", wire_name: "meta-type", ty: &TYPES[736], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoBase: StructMeta = StructMeta {
     name: "SchemaInfoBase",
@@ -19419,13 +19736,13 @@ static STRUCT_SchemaInfoBase: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SchemaInfoBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Builtin", wire_name: "builtin", payload_struct: Some("SchemaInfoBuiltin"), payload_type: Some(&TYPES[722]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Enum", wire_name: "enum", payload_struct: Some("SchemaInfoEnum"), payload_type: Some(&TYPES[723]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Array", wire_name: "array", payload_struct: Some("SchemaInfoArray"), payload_type: Some(&TYPES[724]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Object", wire_name: "object", payload_struct: Some("SchemaInfoObject"), payload_type: Some(&TYPES[725]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Alternate", wire_name: "alternate", payload_struct: Some("SchemaInfoAlternate"), payload_type: Some(&TYPES[726]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Command", wire_name: "command", payload_struct: Some("SchemaInfoCommand"), payload_type: Some(&TYPES[727]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Event", wire_name: "event", payload_struct: Some("SchemaInfoEvent"), payload_type: Some(&TYPES[728]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Builtin", wire_name: "builtin", payload_struct: Some("SchemaInfoBuiltin"), payload_type: Some(&TYPES[739]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Enum", wire_name: "enum", payload_struct: Some("SchemaInfoEnum"), payload_type: Some(&TYPES[740]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Array", wire_name: "array", payload_struct: Some("SchemaInfoArray"), payload_type: Some(&TYPES[741]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Object", wire_name: "object", payload_struct: Some("SchemaInfoObject"), payload_type: Some(&TYPES[742]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Alternate", wire_name: "alternate", payload_struct: Some("SchemaInfoAlternate"), payload_type: Some(&TYPES[743]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Command", wire_name: "command", payload_struct: Some("SchemaInfoCommand"), payload_type: Some(&TYPES[744]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Event", wire_name: "event", payload_struct: Some("SchemaInfoEvent"), payload_type: Some(&TYPES[745]), since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_SchemaInfoBranch: EnumMeta = EnumMeta {
     name: "SchemaInfoBranch",
@@ -19438,7 +19755,7 @@ static ENUM_SchemaInfoBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_SchemaInfoBuiltin: &[FieldMeta] = &[
-    FieldMeta { name: "json_type", wire_name: "json-type", ty: &TYPES[729], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "json_type", wire_name: "json-type", ty: &TYPES[746], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoBuiltin: StructMeta = StructMeta {
     name: "SchemaInfoBuiltin",
@@ -19477,7 +19794,7 @@ static STRUCT_SchemaInfoCommand: StructMeta = StructMeta {
 };
 static FIELDS_SchemaInfoEnum: &[FieldMeta] = &[
     FieldMeta { name: "values", wire_name: "values", ty: &TYPES[11], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[Releases { since: (6u32, 2u32, 0u32), until: None }], unstable: &[] },
-    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[731], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[748], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoEnum: StructMeta = StructMeta {
     name: "SchemaInfoEnum",
@@ -19529,9 +19846,9 @@ static STRUCT_SchemaInfoEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SchemaInfoObject: &[FieldMeta] = &[
-    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[733], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "members", wire_name: "members", ty: &TYPES[750], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "tag", wire_name: "tag", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "variants", wire_name: "variants", ty: &TYPES[735], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "variants", wire_name: "variants", ty: &TYPES[752], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "features", wire_name: "features", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (4u32, 1u32, 0u32), until: Some((5u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoObject: StructMeta = StructMeta {
@@ -19551,7 +19868,7 @@ static STRUCT_SchemaInfoObject: StructMeta = StructMeta {
 static FIELDS_SchemaInfoObjectMember: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "default", wire_name: "default", ty: &TYPES[271], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "default", wire_name: "default", ty: &TYPES[272], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "features", wire_name: "features", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (5u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SchemaInfoObjectMember: StructMeta = StructMeta {
@@ -19625,7 +19942,7 @@ static FIELDS_Screendump: &[FieldMeta] = &[
     FieldMeta { name: "filename", wire_name: "filename", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "head", wire_name: "head", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[736], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[753], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Screendump: StructMeta = StructMeta {
     name: "Screendump",
@@ -19643,7 +19960,7 @@ static STRUCT_Screendump: StructMeta = StructMeta {
 };
 static FIELDS_SecretCommonProperties: &[FieldMeta] = &[
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[737], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[754], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "keyid", wire_name: "keyid", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "iv", wire_name: "iv", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -19663,7 +19980,7 @@ static STRUCT_SecretCommonProperties: StructMeta = StructMeta {
 };
 static FIELDS_SecretKeyringProperties: &[FieldMeta] = &[
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[737], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[754], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "keyid", wire_name: "keyid", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "iv", wire_name: "iv", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "serial", wire_name: "serial", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19684,7 +20001,7 @@ static STRUCT_SecretKeyringProperties: StructMeta = StructMeta {
 };
 static FIELDS_SecretProperties: &[FieldMeta] = &[
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[737], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "format", wire_name: "format", ty: &TYPES[754], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "keyid", wire_name: "keyid", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "iv", wire_name: "iv", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "data", wire_name: "data", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -19705,7 +20022,7 @@ static STRUCT_SecretProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SendKey: &[FieldMeta] = &[
-    FieldMeta { name: "keys", wire_name: "keys", ty: &TYPES[738], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "keys", wire_name: "keys", ty: &TYPES[755], optional: false, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "hold_time", wire_name: "hold-time", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SendKey: StructMeta = StructMeta {
@@ -19723,10 +20040,10 @@ static STRUCT_SendKey: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SetAction: &[FieldMeta] = &[
-    FieldMeta { name: "reboot", wire_name: "reboot", ty: &TYPES[739], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "shutdown", wire_name: "shutdown", ty: &TYPES[740], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "panic", wire_name: "panic", ty: &TYPES[741], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "watchdog", wire_name: "watchdog", ty: &TYPES[742], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reboot", wire_name: "reboot", ty: &TYPES[756], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "shutdown", wire_name: "shutdown", ty: &TYPES[757], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "panic", wire_name: "panic", ty: &TYPES[758], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "watchdog", wire_name: "watchdog", ty: &TYPES[759], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SetAction: StructMeta = StructMeta {
     name: "SetAction",
@@ -19743,13 +20060,13 @@ static STRUCT_SetAction: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SetCpuTopology: &[FieldMeta] = &[
-    FieldMeta { name: "core_id", wire_name: "core-id", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "socket_id", wire_name: "socket-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "book_id", wire_name: "book-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "drawer_id", wire_name: "drawer-id", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "entitlement", wire_name: "entitlement", ty: &TYPES[290], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "core_id", wire_name: "core-id", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "socket_id", wire_name: "socket-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "book_id", wire_name: "book-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "drawer_id", wire_name: "drawer-id", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "entitlement", wire_name: "entitlement", ty: &TYPES[291], optional: true, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dedicated", wire_name: "dedicated", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "entitlement_legacy", wire_name: "entitlement", ty: &TYPES[292], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "entitlement_legacy", wire_name: "entitlement", ty: &TYPES[293], optional: true, discriminator: &[], boxed: false, since: (8u32, 2u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SetCpuTopology: StructMeta = StructMeta {
     name: "SetCpuTopology",
@@ -19784,7 +20101,7 @@ static STRUCT_SetLink: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SetNumaNode: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[490], optional: false, discriminator: &[Releases { since: (3u32, 0u32, 0u32), until: None }], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[505], optional: false, discriminator: &[Releases { since: (3u32, 0u32, 0u32), until: None }], boxed: false, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SetNumaNode: StructMeta = StructMeta {
     name: "SetNumaNode",
@@ -19801,9 +20118,9 @@ static STRUCT_SetNumaNode: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SetPassword: &[FieldMeta] = &[
-    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[342], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[345], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "password", wire_name: "password", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "connected", wire_name: "connected", ty: &TYPES[743], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "connected", wire_name: "connected", ty: &TYPES[760], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "protocol_legacy", wire_name: "protocol", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((7u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "connected_legacy", wire_name: "connected", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((7u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
@@ -19837,9 +20154,9 @@ static ENUM_SetPasswordAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_SetPasswordOptions: &[FieldMeta] = &[
-    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[342], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol", wire_name: "protocol", ty: &TYPES[345], optional: false, discriminator: &[Releases { since: (7u32, 0u32, 0u32), until: None }], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "password", wire_name: "password", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "connected", wire_name: "connected", ty: &TYPES[743], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "connected", wire_name: "connected", ty: &TYPES[760], optional: true, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SetPasswordOptions: StructMeta = StructMeta {
     name: "SetPasswordOptions",
@@ -19856,7 +20173,7 @@ static STRUCT_SetPasswordOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SetPasswordOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("SetPasswordOptionsVnc"), payload_type: Some(&TYPES[744]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vnc", wire_name: "vnc", payload_struct: Some("SetPasswordOptionsVnc"), payload_type: Some(&TYPES[761]), since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Spice", wire_name: "spice", payload_struct: None, payload_type: None, since: (7u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_SetPasswordOptionsBranch: EnumMeta = EnumMeta {
@@ -19947,6 +20264,7 @@ static FIELDS_SevCommonProperties: &[FieldMeta] = &[
     FieldMeta { name: "cbitpos", wire_name: "cbitpos", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reduced_phys_bits", wire_name: "reduced-phys-bits", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "kernel_hashes", wire_name: "kernel-hashes", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "debug_swap", wire_name: "debug-swap", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SevCommonProperties: StructMeta = StructMeta {
     name: "SevCommonProperties",
@@ -19989,7 +20307,8 @@ static FIELDS_SevGuestProperties: &[FieldMeta] = &[
     FieldMeta { name: "cbitpos", wire_name: "cbitpos", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "reduced_phys_bits", wire_name: "reduced-phys-bits", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "kernel_hashes", wire_name: "kernel-hashes", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "legacy_vm_type", wire_name: "legacy-vm-type", ty: &TYPES[160], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "legacy_vm_type", wire_name: "legacy-vm-type", ty: &TYPES[161], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "debug_swap", wire_name: "debug-swap", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SevGuestProperties: StructMeta = StructMeta {
     name: "SevGuestProperties",
@@ -20025,9 +20344,9 @@ static FIELDS_SevInfo: &[FieldMeta] = &[
     FieldMeta { name: "api_minor", wire_name: "api-minor", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "build_id", wire_name: "build-id", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "policy", wire_name: "policy", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[745], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[762], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "handle", wire_name: "handle", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "sev_type", wire_name: "sev-type", ty: &TYPES[746], optional: false, discriminator: &[Releases { since: (9u32, 1u32, 0u32), until: None }], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "sev_type", wire_name: "sev-type", ty: &TYPES[763], optional: false, discriminator: &[Releases { since: (9u32, 1u32, 0u32), until: None }], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SevInfo: StructMeta = StructMeta {
     name: "SevInfo",
@@ -20044,8 +20363,8 @@ static STRUCT_SevInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SevInfoBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Sev", wire_name: "sev", payload_struct: Some("SevGuestInfo"), payload_type: Some(&TYPES[747]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "SevSnp", wire_name: "sev-snp", payload_struct: Some("SevSnpGuestInfo"), payload_type: Some(&TYPES[748]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Sev", wire_name: "sev", payload_struct: Some("SevGuestInfo"), payload_type: Some(&TYPES[764]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SevSnp", wire_name: "sev-snp", payload_struct: Some("SevSnpGuestInfo"), payload_type: Some(&TYPES[765]), since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_SevInfoBranch: EnumMeta = EnumMeta {
     name: "SevInfoBranch",
@@ -20122,6 +20441,9 @@ static FIELDS_SevSnpGuestProperties: &[FieldMeta] = &[
     FieldMeta { name: "author_key_enabled", wire_name: "author-key-enabled", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "host_data", wire_name: "host-data", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vcek_disabled", wire_name: "vcek-disabled", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "debug_swap", wire_name: "debug-swap", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "secure_tsc", wire_name: "secure-tsc", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tsc_frequency", wire_name: "tsc-frequency", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SevSnpGuestProperties: StructMeta = StructMeta {
     name: "SevSnpGuestProperties",
@@ -20195,7 +20517,7 @@ static STRUCT_SgxEpcDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SgxEpcDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[749], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[766], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SgxEpcDeviceInfoWrapper: StructMeta = StructMeta {
     name: "SgxEpcDeviceInfoWrapper",
@@ -20212,7 +20534,7 @@ static STRUCT_SgxEpcDeviceInfoWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SgxEpcProperties: &[FieldMeta] = &[
-    FieldMeta { name: "sgx_epc", wire_name: "sgx-epc", ty: &TYPES[751], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "sgx_epc", wire_name: "sgx-epc", ty: &TYPES[768], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SgxEpcProperties: StructMeta = StructMeta {
     name: "SgxEpcProperties",
@@ -20270,8 +20592,8 @@ static FIELDS_SgxInfo: &[FieldMeta] = &[
     FieldMeta { name: "sgx2", wire_name: "sgx2", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "flc", wire_name: "flc", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "section_size", wire_name: "section-size", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: Some((8u32, 0u32, 0u32)), deprecated: &[Releases { since: (7u32, 0u32, 0u32), until: Some((8u32, 0u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "sections", wire_name: "sections", ty: &TYPES[753], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "sections_legacy", wire_name: "sections", ty: &TYPES[755], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "sections", wire_name: "sections", ty: &TYPES[770], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "sections_legacy", wire_name: "sections", ty: &TYPES[772], optional: false, discriminator: &[], boxed: false, since: (7u32, 0u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SgxInfo: StructMeta = StructMeta {
     name: "SgxInfo",
@@ -20288,7 +20610,7 @@ static STRUCT_SgxInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SheepdogRedundancy: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[756], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)) }], boxed: false, since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[773], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)) }], boxed: false, since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SheepdogRedundancy: StructMeta = StructMeta {
     name: "SheepdogRedundancy",
@@ -20305,8 +20627,8 @@ static STRUCT_SheepdogRedundancy: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SheepdogRedundancyBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Full", wire_name: "full", payload_struct: Some("SheepdogRedundancyFull"), payload_type: Some(&TYPES[757]), since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "ErasureCoded", wire_name: "erasure-coded", payload_struct: Some("SheepdogRedundancyErasureCoded"), payload_type: Some(&TYPES[758]), since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Full", wire_name: "full", payload_struct: Some("SheepdogRedundancyFull"), payload_type: Some(&TYPES[774]), since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "ErasureCoded", wire_name: "erasure-coded", payload_struct: Some("SheepdogRedundancyErasureCoded"), payload_type: Some(&TYPES[775]), since: (2u32, 12u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_SheepdogRedundancyBranch: EnumMeta = EnumMeta {
     name: "SheepdogRedundancyBranch",
@@ -20406,7 +20728,7 @@ static ENUM_ShutdownCause: EnumMeta = EnumMeta {
 };
 static FIELDS_ShutdownEvent: &[FieldMeta] = &[
     FieldMeta { name: "guest", wire_name: "guest", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[711], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "reason", wire_name: "reason", ty: &TYPES[728], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ShutdownEvent: StructMeta = StructMeta {
     name: "ShutdownEvent",
@@ -20438,8 +20760,8 @@ static ENUM_SmbiosEntryPointType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_SmpCacheProperties: &[FieldMeta] = &[
-    FieldMeta { name: "cache", wire_name: "cache", ty: &TYPES[759], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "topology", wire_name: "topology", ty: &TYPES[760], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cache", wire_name: "cache", ty: &TYPES[776], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "topology", wire_name: "topology", ty: &TYPES[777], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SmpCacheProperties: StructMeta = StructMeta {
     name: "SmpCacheProperties",
@@ -20456,7 +20778,7 @@ static STRUCT_SmpCacheProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SmpCachePropertiesWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "caches", wire_name: "caches", ty: &TYPES[762], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "caches", wire_name: "caches", ty: &TYPES[779], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SmpCachePropertiesWrapper: StructMeta = StructMeta {
     name: "SmpCachePropertiesWrapper",
@@ -20582,8 +20904,8 @@ static STRUCT_SnapshotSave: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SocketAddress: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[763], optional: false, discriminator: &[Releases { since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)) }], boxed: false, since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[764], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[780], optional: false, discriminator: &[Releases { since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)) }], boxed: false, since: (1u32, 3u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[781], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: None }], boxed: false, since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SocketAddress: StructMeta = StructMeta {
     name: "SocketAddress",
@@ -20600,11 +20922,11 @@ static STRUCT_SocketAddress: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SocketAddressBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[181]), since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[350]), since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("FdSocketAddress"), payload_type: Some(&TYPES[346]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[765]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FdLegacy", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[467]), since: (1u32, 3u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[182]), since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[353]), since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("FdSocketAddress"), payload_type: Some(&TYPES[349]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[782]), since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FdLegacy", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[474]), since: (1u32, 3u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_SocketAddressBranch: EnumMeta = EnumMeta {
     name: "SocketAddressBranch",
@@ -20617,7 +20939,7 @@ static ENUM_SocketAddressBranch: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_SocketAddressFlat: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[766], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)) }], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[783], optional: false, discriminator: &[Releases { since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)) }], boxed: false, since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SocketAddressFlat: StructMeta = StructMeta {
     name: "SocketAddressFlat",
@@ -20634,10 +20956,10 @@ static STRUCT_SocketAddressFlat: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SocketAddressFlatBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[181]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[350]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[765]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[467]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[182]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[353]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[782]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[474]), since: (2u32, 9u32, 0u32), until: Some((2u32, 10u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_SocketAddressFlatBranch: EnumMeta = EnumMeta {
     name: "SocketAddressFlatBranch",
@@ -20682,8 +21004,8 @@ static ENUM_SocketAddressKind: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_SocketAddressLegacy: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[767], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[764], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[784], optional: false, discriminator: &[Releases { since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[781], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SocketAddressLegacy: StructMeta = StructMeta {
     name: "SocketAddressLegacy",
@@ -20700,15 +21022,15 @@ static STRUCT_SocketAddressLegacy: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_SocketAddressLegacyBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddressWrapper"), payload_type: Some(&TYPES[768]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddressWrapper"), payload_type: Some(&TYPES[769]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddressWrapper"), payload_type: Some(&TYPES[770]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("FdSocketAddressWrapper"), payload_type: Some(&TYPES[771]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "InetLegacy", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[181]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "UnixLegacy", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[350]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "VsockLegacy", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[765]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FdLegacy", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[467]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "FdLegacy2", wire_name: "fd", payload_struct: Some("StringWrapper"), payload_type: Some(&TYPES[772]), since: (6u32, 2u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Inet", wire_name: "inet", payload_struct: Some("InetSocketAddressWrapper"), payload_type: Some(&TYPES[785]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Unix", wire_name: "unix", payload_struct: Some("UnixSocketAddressWrapper"), payload_type: Some(&TYPES[786]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vsock", wire_name: "vsock", payload_struct: Some("VsockSocketAddressWrapper"), payload_type: Some(&TYPES[787]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Fd", wire_name: "fd", payload_struct: Some("FdSocketAddressWrapper"), payload_type: Some(&TYPES[788]), since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "InetLegacy", wire_name: "inet", payload_struct: Some("InetSocketAddress"), payload_type: Some(&TYPES[182]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "UnixLegacy", wire_name: "unix", payload_struct: Some("UnixSocketAddress"), payload_type: Some(&TYPES[353]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "VsockLegacy", wire_name: "vsock", payload_struct: Some("VsockSocketAddress"), payload_type: Some(&TYPES[782]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FdLegacy", wire_name: "fd", payload_struct: Some("QapiString"), payload_type: Some(&TYPES[474]), since: (2u32, 10u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "FdLegacy2", wire_name: "fd", payload_struct: Some("StringWrapper"), payload_type: Some(&TYPES[789]), since: (6u32, 2u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_SocketAddressLegacyBranch: EnumMeta = EnumMeta {
     name: "SocketAddressLegacyBranch",
@@ -20752,10 +21074,27 @@ static ENUM_SocketAddressType: EnumMeta = EnumMeta {
     deprecated: &[],
     unstable: &[],
 };
+static VARIANTS_SpdmTransportType: &[EnumVariantMeta] = &[
+    EnumVariantMeta { name: "Unspecified", wire_name: "unspecified", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Mctp", wire_name: "mctp", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Doe", wire_name: "doe", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Scsi", wire_name: "scsi", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Nvme", wire_name: "nvme", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static ENUM_SpdmTransportType: EnumMeta = EnumMeta {
+    name: "SpdmTransportType",
+    wire_name: "SpdmTransportType",
+    variants: VARIANTS_SpdmTransportType,
+    kind: EnumKind::Unit,
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_SpiceBasicInfo: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "port", wire_name: "port", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceBasicInfo: StructMeta = StructMeta {
     name: "SpiceBasicInfo",
@@ -20773,7 +21112,7 @@ static STRUCT_SpiceBasicInfo: StructMeta = StructMeta {
 };
 static FIELDS_SpiceChannel: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "port", wire_name: "port", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "connection_id", wire_name: "connection-id", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "channel_type", wire_name: "channel-type", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -20796,8 +21135,8 @@ static STRUCT_SpiceChannel: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SpiceConnectedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[774], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[774], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[791], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[791], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceConnectedEvent: StructMeta = StructMeta {
     name: "SpiceConnectedEvent",
@@ -20814,8 +21153,8 @@ static STRUCT_SpiceConnectedEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SpiceDisconnectedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[774], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[774], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[791], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[791], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceDisconnectedEvent: StructMeta = StructMeta {
     name: "SpiceDisconnectedEvent",
@@ -20838,8 +21177,8 @@ static FIELDS_SpiceInfo: &[FieldMeta] = &[
     FieldMeta { name: "tls_port", wire_name: "tls-port", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "compiled_version", wire_name: "compiled-version", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[776], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "mouse_mode", wire_name: "mouse-mode", ty: &TYPES[777], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "channels", wire_name: "channels", ty: &TYPES[793], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mouse_mode", wire_name: "mouse-mode", ty: &TYPES[794], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "migrated", wire_name: "migrated", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 1u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceInfo: StructMeta = StructMeta {
@@ -20857,8 +21196,8 @@ static STRUCT_SpiceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SpiceInitializedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[778], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[775], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[795], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[792], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceInitializedEvent: StructMeta = StructMeta {
     name: "SpiceInitializedEvent",
@@ -20908,7 +21247,7 @@ static ENUM_SpiceQueryMouseMode: EnumMeta = EnumMeta {
 static FIELDS_SpiceServerInfo: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "port", wire_name: "port", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpiceServerInfo: StructMeta = StructMeta {
@@ -20947,7 +21286,7 @@ static STRUCT_SpMemDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SpMemDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[779], optional: false, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[796], optional: false, discriminator: &[], boxed: false, since: (11u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SpMemDeviceInfoWrapper: StructMeta = StructMeta {
     name: "SpMemDeviceInfoWrapper",
@@ -20964,7 +21303,7 @@ static STRUCT_SpMemDeviceInfoWrapper: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SshHostKeyCheck: &[FieldMeta] = &[
-    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[780], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: None }], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "mode", wire_name: "mode", ty: &TYPES[797], optional: false, discriminator: &[Releases { since: (2u32, 12u32, 0u32), until: None }], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SshHostKeyCheck: StructMeta = StructMeta {
     name: "SshHostKeyCheck",
@@ -20982,10 +21321,10 @@ static STRUCT_SshHostKeyCheck: StructMeta = StructMeta {
 };
 static VARIANTS_SshHostKeyCheckBranch: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "None", wire_name: "none", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Hash", wire_name: "hash", payload_struct: Some("SshHostKeyHash"), payload_type: Some(&TYPES[781]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Hash", wire_name: "hash", payload_struct: Some("SshHostKeyHash"), payload_type: Some(&TYPES[798]), since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "KnownHosts", wire_name: "known_hosts", payload_struct: None, payload_type: None, since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("SshHostKeyDummy"), payload_type: Some(&TYPES[782]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "KnownHostsLegacy", wire_name: "known_hosts", payload_struct: Some("SshHostKeyDummy"), payload_type: Some(&TYPES[782]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "NoneLegacy", wire_name: "none", payload_struct: Some("SshHostKeyDummy"), payload_type: Some(&TYPES[799]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "KnownHostsLegacy", wire_name: "known_hosts", payload_struct: Some("SshHostKeyDummy"), payload_type: Some(&TYPES[799]), since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_SshHostKeyCheckBranch: EnumMeta = EnumMeta {
     name: "SshHostKeyCheckBranch",
@@ -21044,7 +21383,7 @@ static STRUCT_SshHostKeyDummy: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_SshHostKeyHash: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[783], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[800], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "hash", wire_name: "hash", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_SshHostKeyHash: StructMeta = StructMeta {
@@ -21097,7 +21436,7 @@ static ENUM_SsidSizeMode: EnumMeta = EnumMeta {
 };
 static FIELDS_Stats: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[784], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "value", wire_name: "value", ty: &TYPES[801], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Stats: StructMeta = StructMeta {
     name: "Stats",
@@ -21114,8 +21453,8 @@ static STRUCT_Stats: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_StatsFilter: &[FieldMeta] = &[
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[675], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "providers", wire_name: "providers", ty: &TYPES[677], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[692], optional: false, discriminator: &[Releases { since: (7u32, 1u32, 0u32), until: None }], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "providers", wire_name: "providers", ty: &TYPES[694], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatsFilter: StructMeta = StructMeta {
     name: "StatsFilter",
@@ -21132,7 +21471,7 @@ static STRUCT_StatsFilter: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_StatsFilterBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Vcpu", wire_name: "vcpu", payload_struct: Some("StatsVcpuFilter"), payload_type: Some(&TYPES[785]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Vcpu", wire_name: "vcpu", payload_struct: Some("StatsVcpuFilter"), payload_type: Some(&TYPES[802]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Vm", wire_name: "vm", payload_struct: None, payload_type: None, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Cryptodev", wire_name: "cryptodev", payload_struct: None, payload_type: None, since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -21161,7 +21500,7 @@ static ENUM_StatsProvider: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_StatsRequest: &[FieldMeta] = &[
-    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[680], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[697], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "names", wire_name: "names", ty: &TYPES[11], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatsRequest: StructMeta = StructMeta {
@@ -21179,9 +21518,9 @@ static STRUCT_StatsRequest: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_StatsResult: &[FieldMeta] = &[
-    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[680], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[697], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_path", wire_name: "qom-path", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[787], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[804], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatsResult: StructMeta = StructMeta {
     name: "StatsResult",
@@ -21198,9 +21537,9 @@ static STRUCT_StatsResult: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_StatsSchema: &[FieldMeta] = &[
-    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[680], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[675], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[789], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "provider", wire_name: "provider", ty: &TYPES[697], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "target", wire_name: "target", ty: &TYPES[692], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[806], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatsSchema: StructMeta = StructMeta {
     name: "StatsSchema",
@@ -21218,10 +21557,10 @@ static STRUCT_StatsSchema: StructMeta = StructMeta {
 };
 static FIELDS_StatsSchemaValue: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "unit", wire_name: "unit", ty: &TYPES[791], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "base", wire_name: "base", ty: &TYPES[792], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "exponent", wire_name: "exponent", ty: &TYPES[304], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[807], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "unit", wire_name: "unit", ty: &TYPES[808], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "base", wire_name: "base", ty: &TYPES[809], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "exponent", wire_name: "exponent", ty: &TYPES[305], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bucket_size", wire_name: "bucket-size", ty: &TYPES[5], optional: true, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatsSchemaValue: StructMeta = StructMeta {
@@ -21289,7 +21628,7 @@ static ENUM_StatsUnit: EnumMeta = EnumMeta {
 static VARIANTS_StatsValue: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "Scalar", wire_name: "scalar", payload_struct: None, payload_type: Some(&TYPES[124]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Boolean", wire_name: "boolean", payload_struct: None, payload_type: Some(&TYPES[9]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "List", wire_name: "list", payload_struct: None, payload_type: Some(&TYPES[225]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "List", wire_name: "list", payload_struct: None, payload_type: Some(&TYPES[226]), since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_StatsValue: EnumMeta = EnumMeta {
     name: "StatsValue",
@@ -21321,7 +21660,7 @@ static STRUCT_StatsVcpuFilter: StructMeta = StructMeta {
 static FIELDS_StatusInfo: &[FieldMeta] = &[
     FieldMeta { name: "running", wire_name: "running", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "singlestep", wire_name: "singlestep", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[Releases { since: (8u32, 1u32, 0u32), until: Some((9u32, 0u32, 0u32)) }], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[793], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[810], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StatusInfo: StructMeta = StructMeta {
     name: "StatusInfo",
@@ -21370,7 +21709,7 @@ static STRUCT_StopEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_StringWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[467], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[474], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: Some((9u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_StringWrapper: StructMeta = StructMeta {
     name: "StringWrapper",
@@ -21388,7 +21727,7 @@ static STRUCT_StringWrapper: StructMeta = StructMeta {
 };
 static VARIANTS_StrOrNull: &[EnumVariantMeta] = &[
     EnumVariantMeta { name: "S", wire_name: "s", payload_struct: None, payload_type: Some(&TYPES[4]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "N", wire_name: "n", payload_struct: None, payload_type: Some(&TYPES[187]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "N", wire_name: "n", payload_struct: None, payload_type: Some(&TYPES[188]), since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_StrOrNull: EnumMeta = EnumMeta {
     name: "StrOrNull",
@@ -21396,6 +21735,28 @@ static ENUM_StrOrNull: EnumMeta = EnumMeta {
     variants: VARIANTS_StrOrNull,
     kind: EnumKind::Alternate,
     since: (2u32, 10u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_StructTm: &[FieldMeta] = &[
+    FieldMeta { name: "tm_year", wire_name: "tm_year", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tm_mon", wire_name: "tm_mon", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tm_mday", wire_name: "tm_mday", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tm_hour", wire_name: "tm_hour", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tm_min", wire_name: "tm_min", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "tm_sec", wire_name: "tm_sec", ty: &TYPES[121], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_StructTm: StructMeta = StructMeta {
+    name: "StructTm",
+    wire_name: "StructTm",
+    fields: FIELDS_StructTm,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -21529,8 +21890,8 @@ static STRUCT_SystemWakeup: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_TargetInfo: &[FieldMeta] = &[
-    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[288], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "arch_legacy", wire_name: "arch", ty: &TYPES[794], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((1u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "arch", wire_name: "arch", ty: &TYPES[289], optional: false, discriminator: &[], boxed: false, since: (3u32, 0u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "arch_legacy", wire_name: "arch", ty: &TYPES[811], optional: false, discriminator: &[], boxed: false, since: (1u32, 2u32, 0u32), until: Some((1u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
     FieldMeta { name: "arch_legacy2", wire_name: "arch", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TargetInfo: StructMeta = StructMeta {
@@ -21591,7 +21952,7 @@ static FIELDS_TdxGuestProperties: &[FieldMeta] = &[
     FieldMeta { name: "mrconfigid", wire_name: "mrconfigid", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "mrowner", wire_name: "mrowner", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "mrownerconfig", wire_name: "mrownerconfig", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "quote_generation_socket", wire_name: "quote-generation-socket", ty: &TYPES[162], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "quote_generation_socket", wire_name: "quote-generation-socket", ty: &TYPES[163], optional: true, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TdxGuestProperties: StructMeta = StructMeta {
     name: "TdxGuestProperties",
@@ -21608,8 +21969,8 @@ static STRUCT_TdxGuestProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ThreadContextProperties: &[FieldMeta] = &[
-    FieldMeta { name: "cpu_affinity", wire_name: "cpu-affinity", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "node_affinity", wire_name: "node-affinity", ty: &TYPES[395], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cpu_affinity", wire_name: "cpu-affinity", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "node_affinity", wire_name: "node-affinity", ty: &TYPES[402], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_ThreadContextProperties: StructMeta = StructMeta {
     name: "ThreadContextProperties",
@@ -21626,7 +21987,7 @@ static STRUCT_ThreadContextProperties: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_ThrottleGroupProperties: &[FieldMeta] = &[
-    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[795], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "limits", wire_name: "limits", ty: &TYPES[812], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x_iops_total", wire_name: "x-iops-total", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "x_iops_total_max", wire_name: "x-iops-total-max", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     FieldMeta { name: "x_iops_total_max_length", wire_name: "x-iops-total-max-length", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
@@ -21713,7 +22074,7 @@ static ENUM_TimeUnit: EnumMeta = EnumMeta {
 static FIELDS_TlsCredsAnonProperties: &[FieldMeta] = &[
     FieldMeta { name: "verify_peer", wire_name: "verify-peer", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dir", wire_name: "dir", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[796], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[813], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "priority", wire_name: "priority", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
 ];
@@ -21734,7 +22095,7 @@ static STRUCT_TlsCredsAnonProperties: StructMeta = StructMeta {
 static FIELDS_TlsCredsProperties: &[FieldMeta] = &[
     FieldMeta { name: "verify_peer", wire_name: "verify-peer", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dir", wire_name: "dir", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[796], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[813], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "priority", wire_name: "priority", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TlsCredsProperties: StructMeta = StructMeta {
@@ -21754,7 +22115,7 @@ static STRUCT_TlsCredsProperties: StructMeta = StructMeta {
 static FIELDS_TlsCredsPskProperties: &[FieldMeta] = &[
     FieldMeta { name: "verify_peer", wire_name: "verify-peer", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dir", wire_name: "dir", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[796], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[813], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "priority", wire_name: "priority", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "username", wire_name: "username", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -21776,7 +22137,7 @@ static STRUCT_TlsCredsPskProperties: StructMeta = StructMeta {
 static FIELDS_TlsCredsX509Properties: &[FieldMeta] = &[
     FieldMeta { name: "verify_peer", wire_name: "verify-peer", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "dir", wire_name: "dir", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[796], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "endpoint", wire_name: "endpoint", ty: &TYPES[813], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "priority", wire_name: "priority", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "loaded", wire_name: "loaded", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[Releases { since: (6u32, 0u32, 0u32), until: Some((9u32, 2u32, 0u32)) }], unstable: &[] },
     FieldMeta { name: "sanity_check", wire_name: "sanity-check", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -21814,7 +22175,7 @@ static STRUCT_TpmEmulatorOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_TpmEmulatorOptionsWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[797], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[814], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TpmEmulatorOptionsWrapper: StructMeta = StructMeta {
     name: "TpmEmulatorOptionsWrapper",
@@ -21832,8 +22193,8 @@ static STRUCT_TpmEmulatorOptionsWrapper: StructMeta = StructMeta {
 };
 static FIELDS_TpmInfo: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[687], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[798], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "model", wire_name: "model", ty: &TYPES[704], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[815], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TpmInfo: StructMeta = StructMeta {
     name: "TpmInfo",
@@ -21883,7 +22244,7 @@ static STRUCT_TpmPassthroughOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_TpmPassthroughOptionsWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[799], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[816], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TpmPassthroughOptionsWrapper: StructMeta = StructMeta {
     name: "TpmPassthroughOptionsWrapper",
@@ -21914,8 +22275,8 @@ static ENUM_TpmType: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_TpmTypeOptions: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[800], optional: false, discriminator: &[Releases { since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[689], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[817], optional: false, discriminator: &[Releases { since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[706], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TpmTypeOptions: StructMeta = StructMeta {
     name: "TpmTypeOptions",
@@ -21932,10 +22293,10 @@ static STRUCT_TpmTypeOptions: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_TpmTypeOptionsBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Passthrough", wire_name: "passthrough", payload_struct: Some("TpmPassthroughOptionsWrapper"), payload_type: Some(&TYPES[801]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Emulator", wire_name: "emulator", payload_struct: Some("TpmEmulatorOptionsWrapper"), payload_type: Some(&TYPES[802]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "PassthroughLegacy", wire_name: "passthrough", payload_struct: Some("TpmPassthroughOptions"), payload_type: Some(&TYPES[799]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "EmulatorLegacy", wire_name: "emulator", payload_struct: Some("TpmEmulatorOptions"), payload_type: Some(&TYPES[797]), since: (2u32, 11u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Passthrough", wire_name: "passthrough", payload_struct: Some("TpmPassthroughOptionsWrapper"), payload_type: Some(&TYPES[818]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Emulator", wire_name: "emulator", payload_struct: Some("TpmEmulatorOptionsWrapper"), payload_type: Some(&TYPES[819]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "PassthroughLegacy", wire_name: "passthrough", payload_struct: Some("TpmPassthroughOptions"), payload_type: Some(&TYPES[816]), since: (1u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "EmulatorLegacy", wire_name: "emulator", payload_struct: Some("TpmEmulatorOptions"), payload_type: Some(&TYPES[814]), since: (2u32, 11u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_TpmTypeOptionsBranch: EnumMeta = EnumMeta {
     name: "TpmTypeOptionsBranch",
@@ -21981,7 +22342,7 @@ static STRUCT_TraceEventGetState: StructMeta = StructMeta {
 };
 static FIELDS_TraceEventInfo: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[805], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "state", wire_name: "state", ty: &TYPES[822], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vcpu", wire_name: "vcpu", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 1u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
 ];
 static STRUCT_TraceEventInfo: StructMeta = StructMeta {
@@ -22001,7 +22362,7 @@ static STRUCT_TraceEventInfo: StructMeta = StructMeta {
 static FIELDS_TraceEventSetState: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "enable", wire_name: "enable", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ignore_unavailable", wire_name: "ignore-unavailable", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ignore_unavailable", wire_name: "ignore-unavailable", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: None, deprecated: &[Releases { since: (11u32, 2u32, 0u32), until: None }], unstable: &[] },
     FieldMeta { name: "vcpu", wire_name: "vcpu", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 7u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[Releases { since: (8u32, 1u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], unstable: &[] },
 ];
 static STRUCT_TraceEventSetState: StructMeta = StructMeta {
@@ -22019,7 +22380,7 @@ static STRUCT_TraceEventSetState: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_TraceEventState: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "Unavailable", wire_name: "unavailable", payload_struct: None, payload_type: None, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Unavailable", wire_name: "unavailable", payload_struct: None, payload_type: None, since: (2u32, 2u32, 0u32), until: Some((11u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Disabled", wire_name: "disabled", payload_struct: None, payload_type: None, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Enabled", wire_name: "enabled", payload_struct: None, payload_type: None, since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -22034,9 +22395,9 @@ static ENUM_TraceEventState: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_Transaction: &[FieldMeta] = &[
-    FieldMeta { name: "actions", wire_name: "actions", ty: &TYPES[807], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "properties", wire_name: "properties", ty: &TYPES[808], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "actions_legacy", wire_name: "actions", ty: &TYPES[810], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((1u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "actions", wire_name: "actions", ty: &TYPES[824], optional: false, discriminator: &[], boxed: false, since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "properties", wire_name: "properties", ty: &TYPES[825], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "actions_legacy", wire_name: "actions", ty: &TYPES[827], optional: false, discriminator: &[], boxed: false, since: (1u32, 1u32, 0u32), until: Some((1u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Transaction: StructMeta = StructMeta {
     name: "Transaction",
@@ -22053,8 +22414,8 @@ static STRUCT_Transaction: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_TransactionAction: &[FieldMeta] = &[
-    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[811], optional: false, discriminator: &[Releases { since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[811], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r_type", wire_name: "type", ty: &TYPES[828], optional: false, discriminator: &[Releases { since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)) }], boxed: false, since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[828], optional: false, discriminator: &[Releases { since: (6u32, 2u32, 0u32), until: None }], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TransactionAction: StructMeta = StructMeta {
     name: "TransactionAction",
@@ -22071,34 +22432,34 @@ static STRUCT_TransactionAction: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_TransactionActionBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "BlockdevSnapshotSync", wire_name: "blockdev-snapshot-sync", payload_struct: Some("BlockdevSnapshotSyncWrapper"), payload_type: Some(&TYPES[812]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "DriveBackup", wire_name: "drive-backup", payload_struct: Some("DriveBackupWrapper"), payload_type: Some(&TYPES[813]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Abort", wire_name: "abort", payload_struct: Some("AbortWrapper"), payload_type: Some(&TYPES[814]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockdevSnapshotInternalSync", wire_name: "blockdev-snapshot-internal-sync", payload_struct: Some("BlockdevSnapshotInternalWrapper"), payload_type: Some(&TYPES[815]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockdevBackup", wire_name: "blockdev-backup", payload_struct: Some("BlockdevBackupWrapper"), payload_type: Some(&TYPES[816]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockdevSnapshot", wire_name: "blockdev-snapshot", payload_struct: Some("BlockdevSnapshotWrapper"), payload_type: Some(&TYPES[817]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapAdd", wire_name: "block-dirty-bitmap-add", payload_struct: Some("BlockDirtyBitmapAddWrapper"), payload_type: Some(&TYPES[818]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapClear", wire_name: "block-dirty-bitmap-clear", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[819]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "XBlockDirtyBitmapEnable", wire_name: "x-block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "XBlockDirtyBitmapDisable", wire_name: "x-block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "XBlockDirtyBitmapMerge", wire_name: "x-block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMerge"), payload_type: Some(&TYPES[198]), since: (3u32, 1u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapEnable", wire_name: "block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[819]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapDisable", wire_name: "block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[819]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapMerge", wire_name: "block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMergeWrapper"), payload_type: Some(&TYPES[820]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapRemove", wire_name: "block-dirty-bitmap-remove", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[819]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevSnapshotSync", wire_name: "blockdev-snapshot-sync", payload_struct: Some("BlockdevSnapshotSyncWrapper"), payload_type: Some(&TYPES[829]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "DriveBackup", wire_name: "drive-backup", payload_struct: Some("DriveBackupWrapper"), payload_type: Some(&TYPES[830]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Abort", wire_name: "abort", payload_struct: Some("AbortWrapper"), payload_type: Some(&TYPES[831]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevSnapshotInternalSync", wire_name: "blockdev-snapshot-internal-sync", payload_struct: Some("BlockdevSnapshotInternalWrapper"), payload_type: Some(&TYPES[832]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevBackup", wire_name: "blockdev-backup", payload_struct: Some("BlockdevBackupWrapper"), payload_type: Some(&TYPES[833]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevSnapshot", wire_name: "blockdev-snapshot", payload_struct: Some("BlockdevSnapshotWrapper"), payload_type: Some(&TYPES[834]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapAdd", wire_name: "block-dirty-bitmap-add", payload_struct: Some("BlockDirtyBitmapAddWrapper"), payload_type: Some(&TYPES[835]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapClear", wire_name: "block-dirty-bitmap-clear", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[836]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "XBlockDirtyBitmapEnable", wire_name: "x-block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "XBlockDirtyBitmapDisable", wire_name: "x-block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "XBlockDirtyBitmapMerge", wire_name: "x-block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMerge"), payload_type: Some(&TYPES[199]), since: (3u32, 1u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapEnable", wire_name: "block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[836]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapDisable", wire_name: "block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[836]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapMerge", wire_name: "block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMergeWrapper"), payload_type: Some(&TYPES[837]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapRemove", wire_name: "block-dirty-bitmap-remove", payload_struct: Some("BlockDirtyBitmapWrapper"), payload_type: Some(&TYPES[836]), since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "BlockdevSnapshotSyncLegacy", wire_name: "blockdev-snapshot-sync", payload_struct: Some("BlockdevSnapshot"), payload_type: Some(&TYPES[51]), since: (1u32, 6u32, 0u32), until: Some((2u32, 5u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "AbortLegacy", wire_name: "abort", payload_struct: Some("Abort"), payload_type: Some(&TYPES[0]), since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapAddLegacy", wire_name: "block-dirty-bitmap-add", payload_struct: Some("BlockDirtyBitmapAdd"), payload_type: Some(&TYPES[193]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapRemoveLegacy", wire_name: "block-dirty-bitmap-remove", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (4u32, 2u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapClearLegacy", wire_name: "block-dirty-bitmap-clear", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapEnableLegacy", wire_name: "block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapDisableLegacy", wire_name: "block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[159]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockDirtyBitmapMergeLegacy", wire_name: "block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMerge"), payload_type: Some(&TYPES[198]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapAddLegacy", wire_name: "block-dirty-bitmap-add", payload_struct: Some("BlockDirtyBitmapAdd"), payload_type: Some(&TYPES[194]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapRemoveLegacy", wire_name: "block-dirty-bitmap-remove", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (4u32, 2u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapClearLegacy", wire_name: "block-dirty-bitmap-clear", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapEnableLegacy", wire_name: "block-dirty-bitmap-enable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapDisableLegacy", wire_name: "block-dirty-bitmap-disable", payload_struct: Some("BlockDirtyBitmap"), payload_type: Some(&TYPES[160]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockDirtyBitmapMergeLegacy", wire_name: "block-dirty-bitmap-merge", payload_struct: Some("BlockDirtyBitmapMerge"), payload_type: Some(&TYPES[199]), since: (4u32, 0u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "BlockdevBackupLegacy", wire_name: "blockdev-backup", payload_struct: Some("BlockdevBackup"), payload_type: Some(&TYPES[61]), since: (2u32, 3u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "BlockdevSnapshotLegacy", wire_name: "blockdev-snapshot", payload_struct: Some("BlockdevSnapshot"), payload_type: Some(&TYPES[51]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockdevSnapshotInternalSyncLegacy", wire_name: "blockdev-snapshot-internal-sync", payload_struct: Some("BlockdevSnapshotInternal"), payload_type: Some(&TYPES[191]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "BlockdevSnapshotSyncLegacy2", wire_name: "blockdev-snapshot-sync", payload_struct: Some("BlockdevSnapshotSync"), payload_type: Some(&TYPES[192]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "DriveBackupLegacy", wire_name: "drive-backup", payload_struct: Some("DriveBackup"), payload_type: Some(&TYPES[329]), since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevSnapshotInternalSyncLegacy", wire_name: "blockdev-snapshot-internal-sync", payload_struct: Some("BlockdevSnapshotInternal"), payload_type: Some(&TYPES[192]), since: (1u32, 7u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockdevSnapshotSyncLegacy2", wire_name: "blockdev-snapshot-sync", payload_struct: Some("BlockdevSnapshotSync"), payload_type: Some(&TYPES[193]), since: (2u32, 5u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "DriveBackupLegacy", wire_name: "drive-backup", payload_struct: Some("DriveBackup"), payload_type: Some(&TYPES[330]), since: (1u32, 6u32, 0u32), until: Some((6u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static ENUM_TransactionActionBranch: EnumMeta = EnumMeta {
     name: "TransactionActionBranch",
@@ -22138,7 +22499,7 @@ static ENUM_TransactionActionKind: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_TransactionProperties: &[FieldMeta] = &[
-    FieldMeta { name: "completion_mode", wire_name: "completion-mode", ty: &TYPES[821], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "completion_mode", wire_name: "completion-mode", ty: &TYPES[838], optional: true, discriminator: &[], boxed: false, since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_TransactionProperties: StructMeta = StructMeta {
     name: "TransactionProperties",
@@ -22178,7 +22539,7 @@ static STRUCT_UefiVariable: StructMeta = StructMeta {
 };
 static FIELDS_UefiVarStore: &[FieldMeta] = &[
     FieldMeta { name: "version", wire_name: "version", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "variables", wire_name: "variables", ty: &TYPES[823], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "variables", wire_name: "variables", ty: &TYPES[840], optional: false, discriminator: &[], boxed: false, since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_UefiVarStore: StructMeta = StructMeta {
     name: "UefiVarStore",
@@ -22190,6 +22551,23 @@ static STRUCT_UefiVarStore: StructMeta = StructMeta {
     simple_union: &[],
     free_form: &[],
     since: (10u32, 0u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static VARIANTS_UfsFaultInjectMode: &[EnumVariantMeta] = &[
+    EnumVariantMeta { name: "AbortSuccess", wire_name: "abort-success", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "AbortFailed", wire_name: "abort-failed", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "InTransition", wire_name: "in-transition", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Timeout", wire_name: "timeout", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "SsuTimeout", wire_name: "ssu-timeout", payload_struct: None, payload_type: None, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static ENUM_UfsFaultInjectMode: EnumMeta = EnumMeta {
+    name: "UfsFaultInjectMode",
+    wire_name: "UfsFaultInjectMode",
+    variants: VARIANTS_UfsFaultInjectMode,
+    kind: EnumKind::Unit,
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -22214,7 +22592,7 @@ static STRUCT_UnixSocketAddress: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_UnixSocketAddressWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[350], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[353], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_UnixSocketAddressWrapper: StructMeta = StructMeta {
     name: "UnixSocketAddressWrapper",
@@ -22247,6 +22625,25 @@ static STRUCT_UnplugPrimaryEvent: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_UsernetInfo: &[FieldMeta] = &[
+    FieldMeta { name: "hub_id", wire_name: "hub-id", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "hub_name", wire_name: "hub-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "info", wire_name: "info", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_UsernetInfo: StructMeta = StructMeta {
+    name: "UsernetInfo",
+    wire_name: "UsernetInfo",
+    fields: FIELDS_UsernetInfo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
 static FIELDS_UuidInfo: &[FieldMeta] = &[
     FieldMeta { name: "uuid", wire_name: "UUID", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -22265,9 +22662,9 @@ static STRUCT_UuidInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VersionInfo: &[FieldMeta] = &[
-    FieldMeta { name: "qemu", wire_name: "qemu", ty: &TYPES[824], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qemu", wire_name: "qemu", ty: &TYPES[841], optional: false, discriminator: &[], boxed: false, since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "package", wire_name: "package", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "qemu_legacy", wire_name: "qemu", ty: &TYPES[825], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qemu_legacy", wire_name: "qemu", ty: &TYPES[842], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 4u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VersionInfo: StructMeta = StructMeta {
     name: "VersionInfo",
@@ -22324,8 +22721,8 @@ static STRUCT_VersionTriple: StructMeta = StructMeta {
 static FIELDS_VfioMigrationEvent: &[FieldMeta] = &[
     FieldMeta { name: "device_id", wire_name: "device-id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "qom_path", wire_name: "qom-path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "device_state", wire_name: "device-state", ty: &TYPES[826], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "device_state_legacy", wire_name: "device-state", ty: &TYPES[827], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "device_state", wire_name: "device-state", ty: &TYPES[843], optional: false, discriminator: &[], boxed: false, since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "device_state_legacy", wire_name: "device-state", ty: &TYPES[844], optional: false, discriminator: &[], boxed: false, since: (9u32, 1u32, 0u32), until: Some((9u32, 2u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VfioMigrationEvent: StructMeta = StructMeta {
     name: "VfioMigrationEvent",
@@ -22378,7 +22775,7 @@ static STRUCT_VfioStats: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VfioUserServerProperties: &[FieldMeta] = &[
-    FieldMeta { name: "socket", wire_name: "socket", ty: &TYPES[162], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "socket", wire_name: "socket", ty: &TYPES[163], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VfioUserServerProperties: StructMeta = StructMeta {
@@ -22438,15 +22835,15 @@ static FIELDS_VhostStatus: &[FieldMeta] = &[
     FieldMeta { name: "n_tmp_sections", wire_name: "n-tmp-sections", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "nvqs", wire_name: "nvqs", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vq_index", wire_name: "vq-index", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "features", wire_name: "features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "acked_features", wire_name: "acked-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backend_features", wire_name: "backend-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "protocol_features", wire_name: "protocol-features", ty: &TYPES[829], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 4u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "features", wire_name: "features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "acked_features", wire_name: "acked-features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backend_features", wire_name: "backend-features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol_features", wire_name: "protocol-features", ty: &TYPES[846], optional: true, discriminator: &[], boxed: false, since: (11u32, 1u32, 4u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "max_queues", wire_name: "max-queues", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "backend_cap", wire_name: "backend-cap", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "log_enabled", wire_name: "log-enabled", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "log_size", wire_name: "log-size", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "protocol_features_legacy", wire_name: "protocol-features", ty: &TYPES[829], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 4u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "protocol_features_legacy", wire_name: "protocol-features", ty: &TYPES[846], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: Some((11u32, 1u32, 4u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VhostStatus: StructMeta = StructMeta {
     name: "VhostStatus",
@@ -22458,6 +22855,56 @@ static STRUCT_VhostStatus: StructMeta = StructMeta {
     simple_union: &[],
     free_form: &[],
     since: (7u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_VirtioBalloonGuestStats: &[FieldMeta] = &[
+    FieldMeta { name: "last_update", wire_name: "last-update", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stats", wire_name: "stats", ty: &TYPES[847], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_VirtioBalloonGuestStats: StructMeta = StructMeta {
+    name: "VirtioBalloonGuestStats",
+    wire_name: "VirtioBalloonGuestStats",
+    fields: FIELDS_VirtioBalloonGuestStats,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[],
+};
+static FIELDS_VirtioBalloonStats: &[FieldMeta] = &[
+    FieldMeta { name: "stat_swap_in", wire_name: "stat-swap-in", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_swap_out", wire_name: "stat-swap-out", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_major_faults", wire_name: "stat-major-faults", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_minor_faults", wire_name: "stat-minor-faults", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_free_memory", wire_name: "stat-free-memory", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_total_memory", wire_name: "stat-total-memory", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_available_memory", wire_name: "stat-available-memory", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_disk_caches", wire_name: "stat-disk-caches", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_htlb_pgalloc", wire_name: "stat-htlb-pgalloc", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_htlb_pgfail", wire_name: "stat-htlb-pgfail", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_oom_kills", wire_name: "stat-oom-kills", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_alloc_stalls", wire_name: "stat-alloc-stalls", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_async_scans", wire_name: "stat-async-scans", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_direct_scans", wire_name: "stat-direct-scans", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_async_reclaims", wire_name: "stat-async-reclaims", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "stat_direct_reclaims", wire_name: "stat-direct-reclaims", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_VirtioBalloonStats: StructMeta = StructMeta {
+    name: "VirtioBalloonStats",
+    wire_name: "VirtioBalloonStats",
+    fields: FIELDS_VirtioBalloonStats,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
     until: None,
     deprecated: &[],
     unstable: &[],
@@ -22502,8 +22949,8 @@ static STRUCT_VirtioDeviceStatus: StructMeta = StructMeta {
 };
 static FIELDS_VirtIogpuOutput: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "xres", wire_name: "xres", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "yres", wire_name: "yres", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "xres", wire_name: "xres", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "yres", wire_name: "yres", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (11u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtIogpuOutput: StructMeta = StructMeta {
     name: "VirtIogpuOutput",
@@ -22562,7 +23009,7 @@ static STRUCT_VirtioMemDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VirtioMemDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[412], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[419], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioMemDeviceInfoWrapper: StructMeta = StructMeta {
     name: "VirtioMemDeviceInfoWrapper",
@@ -22599,7 +23046,7 @@ static STRUCT_VirtioPmemDeviceInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VirtioPmemDeviceInfoWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[411], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[418], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioPmemDeviceInfoWrapper: StructMeta = StructMeta {
     name: "VirtioPmemDeviceInfoWrapper",
@@ -22618,9 +23065,9 @@ static STRUCT_VirtioPmemDeviceInfoWrapper: StructMeta = StructMeta {
 static FIELDS_VirtioQueueElement: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "index", wire_name: "index", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "descs", wire_name: "descs", ty: &TYPES[831], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "avail", wire_name: "avail", ty: &TYPES[832], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "used", wire_name: "used", ty: &TYPES[833], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "descs", wire_name: "descs", ty: &TYPES[849], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "avail", wire_name: "avail", ty: &TYPES[850], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "used", wire_name: "used", ty: &TYPES[851], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioQueueElement: StructMeta = StructMeta {
     name: "VirtioQueueElement",
@@ -22637,9 +23084,9 @@ static STRUCT_VirtioQueueElement: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VirtioRingAvail: &[FieldMeta] = &[
-    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "idx", wire_name: "idx", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "ring", wire_name: "ring", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "idx", wire_name: "idx", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "ring", wire_name: "ring", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioRingAvail: StructMeta = StructMeta {
     name: "VirtioRingAvail",
@@ -22675,8 +23122,8 @@ static STRUCT_VirtioRingDesc: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VirtioRingUsed: &[FieldMeta] = &[
-    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "idx", wire_name: "idx", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "flags", wire_name: "flags", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "idx", wire_name: "idx", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioRingUsed: StructMeta = StructMeta {
     name: "VirtioRingUsed",
@@ -22694,16 +23141,16 @@ static STRUCT_VirtioRingUsed: StructMeta = StructMeta {
 };
 static FIELDS_VirtioStatus: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "device_id", wire_name: "device-id", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "device_id", wire_name: "device-id", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vhost_started", wire_name: "vhost-started", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "device_endian", wire_name: "device-endian", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "guest_features", wire_name: "guest-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "host_features", wire_name: "host-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "backend_features", wire_name: "backend-features", ty: &TYPES[828], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "guest_features", wire_name: "guest-features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "host_features", wire_name: "host-features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "backend_features", wire_name: "backend-features", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "num_vqs", wire_name: "num-vqs", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[834], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "status", wire_name: "status", ty: &TYPES[852], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "isr", wire_name: "isr", ty: &TYPES[8], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue_sel", wire_name: "queue-sel", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue_sel", wire_name: "queue-sel", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vm_running", wire_name: "vm-running", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "broken", wire_name: "broken", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "disabled", wire_name: "disabled", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -22713,7 +23160,7 @@ static FIELDS_VirtioStatus: &[FieldMeta] = &[
     FieldMeta { name: "disable_legacy_check", wire_name: "disable-legacy-check", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "bus_name", wire_name: "bus-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "use_guest_notifier_mask", wire_name: "use-guest-notifier-mask", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vhost_dev", wire_name: "vhost-dev", ty: &TYPES[835], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vhost_dev", wire_name: "vhost-dev", ty: &TYPES[853], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtioStatus: StructMeta = StructMeta {
     name: "VirtioStatus",
@@ -22731,7 +23178,7 @@ static STRUCT_VirtioStatus: StructMeta = StructMeta {
 };
 static FIELDS_VirtQueueStatus: &[FieldMeta] = &[
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue_index", wire_name: "queue-index", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue_index", wire_name: "queue-index", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "inuse", wire_name: "inuse", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vring_num", wire_name: "vring-num", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vring_num_default", wire_name: "vring-num-default", ty: &TYPES[5], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -22739,10 +23186,10 @@ static FIELDS_VirtQueueStatus: &[FieldMeta] = &[
     FieldMeta { name: "vring_desc", wire_name: "vring-desc", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vring_avail", wire_name: "vring-avail", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "vring_used", wire_name: "vring-used", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "last_avail_idx", wire_name: "last-avail-idx", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "shadow_avail_idx", wire_name: "shadow-avail-idx", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "used_idx", wire_name: "used-idx", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "signalled_used", wire_name: "signalled-used", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "last_avail_idx", wire_name: "last-avail-idx", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "shadow_avail_idx", wire_name: "shadow-avail-idx", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "used_idx", wire_name: "used-idx", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "signalled_used", wire_name: "signalled-used", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "signalled_used_valid", wire_name: "signalled-used-valid", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VirtQueueStatus: StructMeta = StructMeta {
@@ -22827,7 +23274,7 @@ static STRUCT_VmdkExtentInfo: StructMeta = StructMeta {
 static FIELDS_VncBasicInfo: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "service", wire_name: "service", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "websocket", wire_name: "websocket", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncBasicInfo: StructMeta = StructMeta {
@@ -22846,7 +23293,7 @@ static STRUCT_VncBasicInfo: StructMeta = StructMeta {
 };
 static FIELDS_VncClientInfo: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "service", wire_name: "service", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "x509_dname", wire_name: "x509_dname", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "sasl_username", wire_name: "sasl_username", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -22868,8 +23315,8 @@ static STRUCT_VncClientInfo: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VncConnectedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[836], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[837], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[854], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[855], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncConnectedEvent: StructMeta = StructMeta {
     name: "VncConnectedEvent",
@@ -22886,8 +23333,8 @@ static STRUCT_VncConnectedEvent: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VncDisconnectedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[836], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[838], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[854], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[856], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncDisconnectedEvent: StructMeta = StructMeta {
     name: "VncDisconnectedEvent",
@@ -22906,10 +23353,10 @@ static STRUCT_VncDisconnectedEvent: StructMeta = StructMeta {
 static FIELDS_VncInfo: &[FieldMeta] = &[
     FieldMeta { name: "enabled", wire_name: "enabled", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "service", wire_name: "service", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "clients", wire_name: "clients", ty: &TYPES[839], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "clients", wire_name: "clients", ty: &TYPES[857], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "family_legacy", wire_name: "family", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (1u32, 0u32, 0u32), until: Some((2u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncInfo: StructMeta = StructMeta {
@@ -22928,12 +23375,12 @@ static STRUCT_VncInfo: StructMeta = StructMeta {
 };
 static FIELDS_VncInfo2: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[841], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "clients", wire_name: "clients", ty: &TYPES[839], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[842], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vencrypt", wire_name: "vencrypt", ty: &TYPES[843], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[859], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "clients", wire_name: "clients", ty: &TYPES[857], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[860], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vencrypt", wire_name: "vencrypt", ty: &TYPES[861], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "display", wire_name: "display", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[844], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server_legacy", wire_name: "server", ty: &TYPES[862], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: Some((2u32, 9u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncInfo2: StructMeta = StructMeta {
     name: "VncInfo2",
@@ -22950,8 +23397,8 @@ static STRUCT_VncInfo2: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VncInitializedEvent: &[FieldMeta] = &[
-    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[836], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[838], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "server", wire_name: "server", ty: &TYPES[854], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "client", wire_name: "client", ty: &TYPES[856], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncInitializedEvent: StructMeta = StructMeta {
     name: "VncInitializedEvent",
@@ -22991,7 +23438,7 @@ static ENUM_VncPrimaryAuth: EnumMeta = EnumMeta {
 static FIELDS_VncServerInfo: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "service", wire_name: "service", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "websocket", wire_name: "websocket", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
@@ -23012,10 +23459,10 @@ static STRUCT_VncServerInfo: StructMeta = StructMeta {
 static FIELDS_VncServerInfo2: &[FieldMeta] = &[
     FieldMeta { name: "host", wire_name: "host", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "service", wire_name: "service", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[773], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "family", wire_name: "family", ty: &TYPES[790], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "websocket", wire_name: "websocket", ty: &TYPES[9], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[842], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "vencrypt", wire_name: "vencrypt", ty: &TYPES[843], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "auth", wire_name: "auth", ty: &TYPES[860], optional: false, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "vencrypt", wire_name: "vencrypt", ty: &TYPES[861], optional: true, discriminator: &[], boxed: false, since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VncServerInfo2: StructMeta = StructMeta {
     name: "VncServerInfo2",
@@ -23089,7 +23536,7 @@ static STRUCT_VsockSocketAddress: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_VsockSocketAddressWrapper: &[FieldMeta] = &[
-    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[765], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "data", wire_name: "data", ty: &TYPES[782], optional: false, discriminator: &[], boxed: false, since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_VsockSocketAddressWrapper: StructMeta = StructMeta {
     name: "VsockSocketAddressWrapper",
@@ -23141,8 +23588,8 @@ static ENUM_WatchdogAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_WatchdogEvent: &[FieldMeta] = &[
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[742], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "action_legacy", wire_name: "action", ty: &TYPES[845], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((2u32, 11u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[759], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action_legacy", wire_name: "action", ty: &TYPES[863], optional: false, discriminator: &[], boxed: false, since: (2u32, 1u32, 0u32), until: Some((2u32, 11u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_WatchdogEvent: StructMeta = StructMeta {
     name: "WatchdogEvent",
@@ -23178,7 +23625,7 @@ static ENUM_WatchdogExpirationAction: EnumMeta = EnumMeta {
     unstable: &[],
 };
 static FIELDS_WatchdogSetAction: &[FieldMeta] = &[
-    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[742], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "action", wire_name: "action", ty: &TYPES[759], optional: false, discriminator: &[], boxed: false, since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_WatchdogSetAction: StructMeta = StructMeta {
     name: "WatchdogSetAction",
@@ -23197,7 +23644,7 @@ static STRUCT_WatchdogSetAction: StructMeta = StructMeta {
 static FIELDS_X86cpuFeatureWordInfo: &[FieldMeta] = &[
     FieldMeta { name: "cpuid_input_eax", wire_name: "cpuid-input-eax", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "cpuid_input_ecx", wire_name: "cpuid-input-ecx", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "cpuid_register", wire_name: "cpuid-register", ty: &TYPES[846], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "cpuid_register", wire_name: "cpuid-register", ty: &TYPES[864], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "features", wire_name: "features", ty: &TYPES[7], optional: false, discriminator: &[], boxed: false, since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_X86cpuFeatureWordInfo: StructMeta = StructMeta {
@@ -23253,7 +23700,7 @@ static STRUCT_XAccelStats: StructMeta = StructMeta {
 static FIELDS_XBlockdevAmend: &[FieldMeta] = &[
     FieldMeta { name: "job_id", wire_name: "job-id", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[848], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "options", wire_name: "options", ty: &TYPES[866], optional: false, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "force", wire_name: "force", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (5u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XBlockdevAmend: StructMeta = StructMeta {
@@ -23390,7 +23837,7 @@ static STRUCT_XBlockdevReopen: StructMeta = StructMeta {
 };
 static FIELDS_XBlockdevSetIothread: &[FieldMeta] = &[
     FieldMeta { name: "node_name", wire_name: "node-name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[421], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "iothread", wire_name: "iothread", ty: &TYPES[428], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "force", wire_name: "force", ty: &TYPES[9], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XBlockdevSetIothread: StructMeta = StructMeta {
@@ -23464,10 +23911,10 @@ static STRUCT_XBlockDirtyBitmapMerge: StructMeta = StructMeta {
 };
 static FIELDS_XBlockLatencyHistogramSet: &[FieldMeta] = &[
     FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_read", wire_name: "boundaries-read", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_write", wire_name: "boundaries-write", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "boundaries_flush", wire_name: "boundaries-flush", ty: &TYPES[225], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries", wire_name: "boundaries", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_read", wire_name: "boundaries-read", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_write", wire_name: "boundaries-write", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "boundaries_flush", wire_name: "boundaries-flush", ty: &TYPES[226], optional: true, discriminator: &[], boxed: false, since: (2u32, 12u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XBlockLatencyHistogramSet: StructMeta = StructMeta {
     name: "XBlockLatencyHistogramSet",
@@ -23524,8 +23971,8 @@ static STRUCT_XColoLostHeartbeat: StructMeta = StructMeta {
     unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }],
 };
 static FIELDS_XDbgBlockGraph: &[FieldMeta] = &[
-    FieldMeta { name: "nodes", wire_name: "nodes", ty: &TYPES[850], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "edges", wire_name: "edges", ty: &TYPES[852], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "nodes", wire_name: "nodes", ty: &TYPES[868], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "edges", wire_name: "edges", ty: &TYPES[870], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XDbgBlockGraph: StructMeta = StructMeta {
     name: "XDbgBlockGraph",
@@ -23564,7 +24011,7 @@ static STRUCT_XDbgBlockGraphEdge: StructMeta = StructMeta {
 };
 static FIELDS_XDbgBlockGraphNode: &[FieldMeta] = &[
     FieldMeta { name: "id", wire_name: "id", ty: &TYPES[124], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[853], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[871], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     FieldMeta { name: "name", wire_name: "name", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XDbgBlockGraphNode: StructMeta = StructMeta {
@@ -23768,7 +24215,7 @@ static STRUCT_XExitPreconfig: StructMeta = StructMeta {
 };
 static FIELDS_XInputSendEvent: &[FieldMeta] = &[
     FieldMeta { name: "console", wire_name: "console", ty: &TYPES[7], optional: true, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
-    FieldMeta { name: "events", wire_name: "events", ty: &TYPES[394], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
+    FieldMeta { name: "events", wire_name: "events", ty: &TYPES[401], optional: false, discriminator: &[], boxed: false, since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XInputSendEvent: StructMeta = StructMeta {
     name: "XInputSendEvent",
@@ -23820,6 +24267,25 @@ static STRUCT_XOobTest: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[],
 };
+static FIELDS_XQemuIo: &[FieldMeta] = &[
+    FieldMeta { name: "device", wire_name: "device", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "qdev", wire_name: "qdev", ty: &TYPES[4], optional: true, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "command", wire_name: "command", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+];
+static STRUCT_XQemuIo: StructMeta = StructMeta {
+    name: "XQemuIo",
+    wire_name: "x-qemu-io",
+    fields: FIELDS_XQemuIo,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }],
+};
 static FIELDS_XQueryInterruptControllers: &[FieldMeta] = &[
 ];
 static STRUCT_XQueryInterruptControllers: StructMeta = StructMeta {
@@ -23867,6 +24333,22 @@ static STRUCT_XQueryJit: StructMeta = StructMeta {
     until: None,
     deprecated: &[],
     unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }],
+};
+static FIELDS_XQueryNetwork: &[FieldMeta] = &[
+];
+static STRUCT_XQueryNetwork: StructMeta = StructMeta {
+    name: "XQueryNetwork",
+    wire_name: "x-query-network",
+    fields: FIELDS_XQueryNetwork,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }],
 };
 static FIELDS_XQueryNuma: &[FieldMeta] = &[
 ];
@@ -23980,6 +24462,22 @@ static STRUCT_XQueryUsb: StructMeta = StructMeta {
     deprecated: &[],
     unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }],
 };
+static FIELDS_XQueryUsernet: &[FieldMeta] = &[
+];
+static STRUCT_XQueryUsernet: StructMeta = StructMeta {
+    name: "XQueryUsernet",
+    wire_name: "x-query-usernet",
+    fields: FIELDS_XQueryUsernet,
+    is_union: false,
+    discriminator_field: None,
+    branch_enum: None,
+    simple_union: &[],
+    free_form: &[],
+    since: (11u32, 2u32, 0u32),
+    until: None,
+    deprecated: &[],
+    unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }],
+};
 static FIELDS_XQueryVirtio: &[FieldMeta] = &[
 ];
 static STRUCT_XQueryVirtio: StructMeta = StructMeta {
@@ -23998,8 +24496,8 @@ static STRUCT_XQueryVirtio: StructMeta = StructMeta {
 };
 static FIELDS_XQueryVirtioQueueElement: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "index", wire_name: "index", ty: &TYPES[209], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "index", wire_name: "index", ty: &TYPES[210], optional: true, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XQueryVirtioQueueElement: StructMeta = StructMeta {
     name: "XQueryVirtioQueueElement",
@@ -24017,7 +24515,7 @@ static STRUCT_XQueryVirtioQueueElement: StructMeta = StructMeta {
 };
 static FIELDS_XQueryVirtioQueueStatus: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XQueryVirtioQueueStatus: StructMeta = StructMeta {
     name: "XQueryVirtioQueueStatus",
@@ -24052,7 +24550,7 @@ static STRUCT_XQueryVirtioStatus: StructMeta = StructMeta {
 };
 static FIELDS_XQueryVirtioVhostQueueStatus: &[FieldMeta] = &[
     FieldMeta { name: "path", wire_name: "path", ty: &TYPES[4], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[209], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "queue", wire_name: "queue", ty: &TYPES[210], optional: false, discriminator: &[], boxed: false, since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_XQueryVirtioVhostQueueStatus: StructMeta = StructMeta {
     name: "XQueryVirtioVhostQueueStatus",
@@ -24069,7 +24567,7 @@ static STRUCT_XQueryVirtioVhostQueueStatus: StructMeta = StructMeta {
     unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }],
 };
 static FIELDS_Yank: &[FieldMeta] = &[
-    FieldMeta { name: "instances", wire_name: "instances", ty: &TYPES[701], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "instances", wire_name: "instances", ty: &TYPES[718], optional: false, discriminator: &[], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_Yank: StructMeta = StructMeta {
     name: "Yank",
@@ -24086,7 +24584,7 @@ static STRUCT_Yank: StructMeta = StructMeta {
     unstable: &[],
 };
 static FIELDS_YankInstance: &[FieldMeta] = &[
-    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[864], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    FieldMeta { name: "r#type", wire_name: "type", ty: &TYPES[885], optional: false, discriminator: &[Releases { since: (6u32, 0u32, 0u32), until: None }], boxed: false, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static STRUCT_YankInstance: StructMeta = StructMeta {
     name: "YankInstance",
@@ -24120,8 +24618,8 @@ static STRUCT_YankInstanceBlockNode: StructMeta = StructMeta {
     unstable: &[],
 };
 static VARIANTS_YankInstanceBranch: &[EnumVariantMeta] = &[
-    EnumVariantMeta { name: "BlockNode", wire_name: "block-node", payload_struct: Some("YankInstanceBlockNode"), payload_type: Some(&TYPES[865]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    EnumVariantMeta { name: "Chardev", wire_name: "chardev", payload_struct: Some("YankInstanceChardev"), payload_type: Some(&TYPES[866]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "BlockNode", wire_name: "block-node", payload_struct: Some("YankInstanceBlockNode"), payload_type: Some(&TYPES[886]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    EnumVariantMeta { name: "Chardev", wire_name: "chardev", payload_struct: Some("YankInstanceChardev"), payload_type: Some(&TYPES[887]), since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     EnumVariantMeta { name: "Migration", wire_name: "migration", payload_struct: None, payload_type: None, since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
 ];
 static ENUM_YankInstanceBranch: EnumMeta = EnumMeta {
@@ -24224,7 +24722,7 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "BlockdevReopen", wire_name: "blockdev-reopen", args: &STRUCT_BlockdevReopen, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (6u32, 1u32, 0u32), until: None }], since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "BlockdevSetActive", wire_name: "blockdev-set-active", args: &STRUCT_BlockdevSetActive, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (10u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (10u32, 0u32, 0u32), until: None }], since: (10u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "BlockdevSnapshotCommand", wire_name: "blockdev-snapshot", args: &STRUCT_BlockdevSnapshotCommand, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 5u32, 0u32), until: None }], since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "BlockdevSnapshotDeleteInternalSync", wire_name: "blockdev-snapshot-delete-internal-sync", args: &STRUCT_BlockdevSnapshotDeleteInternalSync, returns: Some(&TYPES[190]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 7u32, 0u32), until: None }], since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "BlockdevSnapshotDeleteInternalSync", wire_name: "blockdev-snapshot-delete-internal-sync", args: &STRUCT_BlockdevSnapshotDeleteInternalSync, returns: Some(&TYPES[191]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 7u32, 0u32), until: None }], since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "BlockdevSnapshotInternalSync", wire_name: "blockdev-snapshot-internal-sync", args: &STRUCT_BlockdevSnapshotInternalSync, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 7u32, 0u32), until: None }], since: (1u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "BlockdevSnapshotSync", wire_name: "blockdev-snapshot-sync", args: &STRUCT_BlockdevSnapshotSync, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "CalcDirtyRate", wire_name: "calc-dirty-rate", args: &STRUCT_CalcDirtyRate, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -24232,10 +24730,11 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "Change", wire_name: "change", args: &STRUCT_Change, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 1u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
     CommandMeta { name: "ChangeBackingFile", wire_name: "change-backing-file", args: &STRUCT_ChangeBackingFile, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ChangeVncPassword", wire_name: "change-vnc-password", args: &STRUCT_ChangeVncPassword, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "ChardevAdd", wire_name: "chardev-add", args: &STRUCT_ChardevAdd, returns: Some(&TYPES[234]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 4u32, 0u32), until: None }], since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "ChardevChange", wire_name: "chardev-change", args: &STRUCT_ChardevChange, returns: Some(&TYPES[234]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 10u32, 0u32), until: None }], since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "ChardevAdd", wire_name: "chardev-add", args: &STRUCT_ChardevAdd, returns: Some(&TYPES[235]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 4u32, 0u32), until: None }], since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "ChardevChange", wire_name: "chardev-change", args: &STRUCT_ChardevChange, returns: Some(&TYPES[235]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 10u32, 0u32), until: None }], since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ChardevRemove", wire_name: "chardev-remove", args: &STRUCT_ChardevRemove, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 4u32, 0u32), until: None }], since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ChardevSendBreak", wire_name: "chardev-send-break", args: &STRUCT_ChardevSendBreak, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 10u32, 0u32), until: None }], since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "ChardevWindowSizeChanged", wire_name: "chardev-window-size-changed", args: &STRUCT_ChardevWindowSizeChanged, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (11u32, 2u32, 0u32), until: None }], since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ClientMigrateInfo", wire_name: "client_migrate_info", args: &STRUCT_ClientMigrateInfo, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "Closefd", wire_name: "closefd", args: &STRUCT_Closefd, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "Cont", wire_name: "cont", args: &STRUCT_Cont, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -24249,7 +24748,7 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "CxlInjectPoison", wire_name: "cxl-inject-poison", args: &STRUCT_CxlInjectPoison, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 1u32, 0u32), until: None }], since: (8u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "CxlInjectUncorrectableErrors", wire_name: "cxl-inject-uncorrectable-errors", args: &STRUCT_CxlInjectUncorrectableErrors, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "CxlReleaseDynamicCapacity", wire_name: "cxl-release-dynamic-capacity", args: &STRUCT_CxlReleaseDynamicCapacity, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 1u32, 0u32), until: None }], since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }] },
-    CommandMeta { name: "DeviceListProperties", wire_name: "device-list-properties", args: &STRUCT_DeviceListProperties, returns: Some(&TYPES[311]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "DeviceListProperties", wire_name: "device-list-properties", args: &STRUCT_DeviceListProperties, returns: Some(&TYPES[312]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "DeviceSyncConfig", wire_name: "device-sync-config", args: &STRUCT_DeviceSyncConfig, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 2u32, 0u32), until: None }], since: (9u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 2u32, 0u32), until: None }] },
     CommandMeta { name: "DeviceAdd", wire_name: "device_add", args: &STRUCT_DeviceAdd, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "DeviceDel", wire_name: "device_del", args: &STRUCT_DeviceDel, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -24297,96 +24796,96 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "ObjectDel", wire_name: "object-del", args: &STRUCT_ObjectDel, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (6u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "Pmemsave", wire_name: "pmemsave", args: &STRUCT_Pmemsave, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "QmpCapabilities", wire_name: "qmp_capabilities", args: &STRUCT_QmpCapabilities, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QomGet", wire_name: "qom-get", args: &STRUCT_QomGet, returns: Some(&TYPES[271]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QomList", wire_name: "qom-list", args: &STRUCT_QomList, returns: Some(&TYPES[311]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QomListGet", wire_name: "qom-list-get", args: &STRUCT_QomListGet, returns: Some(&TYPES[582]), allow_oob: &[], allow_preconfig: &[Releases { since: (10u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (10u32, 1u32, 0u32), until: None }], since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QomListProperties", wire_name: "qom-list-properties", args: &STRUCT_QomListProperties, returns: Some(&TYPES[311]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QomListTypes", wire_name: "qom-list-types", args: &STRUCT_QomListTypes, returns: Some(&TYPES[584]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QomGet", wire_name: "qom-get", args: &STRUCT_QomGet, returns: Some(&TYPES[272]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QomList", wire_name: "qom-list", args: &STRUCT_QomList, returns: Some(&TYPES[312]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QomListGet", wire_name: "qom-list-get", args: &STRUCT_QomListGet, returns: Some(&TYPES[599]), allow_oob: &[], allow_preconfig: &[Releases { since: (10u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (10u32, 1u32, 0u32), until: None }], since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QomListProperties", wire_name: "qom-list-properties", args: &STRUCT_QomListProperties, returns: Some(&TYPES[312]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QomListTypes", wire_name: "qom-list-types", args: &STRUCT_QomListTypes, returns: Some(&TYPES[601]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "QomSet", wire_name: "qom-set", args: &STRUCT_QomSet, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryAccelerators", wire_name: "query-accelerators", args: &STRUCT_QueryAccelerators, returns: Some(&TYPES[585]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 2u32, 0u32), until: None }], since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryAcpiOspmStatus", wire_name: "query-acpi-ospm-status", args: &STRUCT_QueryAcpiOspmStatus, returns: Some(&TYPES[586]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryAudiodevs", wire_name: "query-audiodevs", args: &STRUCT_QueryAudiodevs, returns: Some(&TYPES[588]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryBalloon", wire_name: "query-balloon", args: &STRUCT_QueryBalloon, returns: Some(&TYPES[589]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryBlock", wire_name: "query-block", args: &STRUCT_QueryBlock, returns: Some(&TYPES[591]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryBlockExports", wire_name: "query-block-exports", args: &STRUCT_QueryBlockExports, returns: Some(&TYPES[593]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryBlockJobs", wire_name: "query-block-jobs", args: &STRUCT_QueryBlockJobs, returns: Some(&TYPES[595]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryBlockstats", wire_name: "query-blockstats", args: &STRUCT_QueryBlockstats, returns: Some(&TYPES[596]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryChardev", wire_name: "query-chardev", args: &STRUCT_QueryChardev, returns: Some(&TYPES[598]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryChardevBackends", wire_name: "query-chardev-backends", args: &STRUCT_QueryChardevBackends, returns: Some(&TYPES[600]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryColoStatus", wire_name: "query-colo-status", args: &STRUCT_QueryColoStatus, returns: Some(&TYPES[601]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 1u32, 0u32), until: None }], since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCommandLineOptions", wire_name: "query-command-line-options", args: &STRUCT_QueryCommandLineOptions, returns: Some(&TYPES[603]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCommands", wire_name: "query-commands", args: &STRUCT_QueryCommands, returns: Some(&TYPES[605]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCpuDefinitions", wire_name: "query-cpu-definitions", args: &STRUCT_QueryCpuDefinitions, returns: Some(&TYPES[607]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCpuModelBaseline", wire_name: "query-cpu-model-baseline", args: &STRUCT_QueryCpuModelBaseline, returns: Some(&TYPES[608]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCpuModelComparison", wire_name: "query-cpu-model-comparison", args: &STRUCT_QueryCpuModelComparison, returns: Some(&TYPES[609]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCpuModelExpansion", wire_name: "query-cpu-model-expansion", args: &STRUCT_QueryCpuModelExpansion, returns: Some(&TYPES[611]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCpus", wire_name: "query-cpus", args: &STRUCT_QueryCpus, returns: Some(&TYPES[613]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
-    CommandMeta { name: "QueryCpusFast", wire_name: "query-cpus-fast", args: &STRUCT_QueryCpusFast, returns: Some(&TYPES[615]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCryptodev", wire_name: "query-cryptodev", args: &STRUCT_QueryCryptodev, returns: Some(&TYPES[617]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryCurrentMachine", wire_name: "query-current-machine", args: &STRUCT_QueryCurrentMachine, returns: Some(&TYPES[618]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (4u32, 0u32, 0u32), until: None }], since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryDirtyRate", wire_name: "query-dirty-rate", args: &STRUCT_QueryDirtyRate, returns: Some(&TYPES[619]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryDisplayOptions", wire_name: "query-display-options", args: &STRUCT_QueryDisplayOptions, returns: Some(&TYPES[620]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 1u32, 0u32), until: None }], since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryDump", wire_name: "query-dump", args: &STRUCT_QueryDump, returns: Some(&TYPES[337]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 6u32, 0u32), until: None }], since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryDumpGuestMemoryCapability", wire_name: "query-dump-guest-memory-capability", args: &STRUCT_QueryDumpGuestMemoryCapability, returns: Some(&TYPES[621]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryEvents", wire_name: "query-events", args: &STRUCT_QueryEvents, returns: Some(&TYPES[623]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
-    CommandMeta { name: "QueryFdsets", wire_name: "query-fdsets", args: &STRUCT_QueryFdsets, returns: Some(&TYPES[625]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryFirmwareLog", wire_name: "query-firmware-log", args: &STRUCT_QueryFirmwareLog, returns: Some(&TYPES[626]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 2u32, 0u32), until: None }], since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryGicCapabilities", wire_name: "query-gic-capabilities", args: &STRUCT_QueryGicCapabilities, returns: Some(&TYPES[628]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 6u32, 0u32), until: None }], since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryHotpluggableCpus", wire_name: "query-hotpluggable-cpus", args: &STRUCT_QueryHotpluggableCpus, returns: Some(&TYPES[630]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 7u32, 0u32), until: None }], since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryHvBalloonStatusReport", wire_name: "query-hv-balloon-status-report", args: &STRUCT_QueryHvBalloonStatusReport, returns: Some(&TYPES[631]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 2u32, 0u32), until: None }], since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryIothreads", wire_name: "query-iothreads", args: &STRUCT_QueryIothreads, returns: Some(&TYPES[633]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryJobs", wire_name: "query-jobs", args: &STRUCT_QueryJobs, returns: Some(&TYPES[635]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: None }], since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryKvm", wire_name: "query-kvm", args: &STRUCT_QueryKvm, returns: Some(&TYPES[636]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[Releases { since: (11u32, 1u32, 0u32), until: None }], unstable: &[] },
-    CommandMeta { name: "QueryMachines", wire_name: "query-machines", args: &STRUCT_QueryMachines, returns: Some(&TYPES[638]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMemdev", wire_name: "query-memdev", args: &STRUCT_QueryMemdev, returns: Some(&TYPES[640]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMemoryDevices", wire_name: "query-memory-devices", args: &STRUCT_QueryMemoryDevices, returns: Some(&TYPES[642]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMemorySizeSummary", wire_name: "query-memory-size-summary", args: &STRUCT_QueryMemorySizeSummary, returns: Some(&TYPES[643]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 11u32, 0u32), until: None }], since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMice", wire_name: "query-mice", args: &STRUCT_QueryMice, returns: Some(&TYPES[645]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMigrate", wire_name: "query-migrate", args: &STRUCT_QueryMigrate, returns: Some(&TYPES[646]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryAccelerators", wire_name: "query-accelerators", args: &STRUCT_QueryAccelerators, returns: Some(&TYPES[602]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 2u32, 0u32), until: None }], since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryAcpiOspmStatus", wire_name: "query-acpi-ospm-status", args: &STRUCT_QueryAcpiOspmStatus, returns: Some(&TYPES[603]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryAudiodevs", wire_name: "query-audiodevs", args: &STRUCT_QueryAudiodevs, returns: Some(&TYPES[605]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryBalloon", wire_name: "query-balloon", args: &STRUCT_QueryBalloon, returns: Some(&TYPES[606]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryBlock", wire_name: "query-block", args: &STRUCT_QueryBlock, returns: Some(&TYPES[608]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryBlockExports", wire_name: "query-block-exports", args: &STRUCT_QueryBlockExports, returns: Some(&TYPES[610]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryBlockJobs", wire_name: "query-block-jobs", args: &STRUCT_QueryBlockJobs, returns: Some(&TYPES[612]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryBlockstats", wire_name: "query-blockstats", args: &STRUCT_QueryBlockstats, returns: Some(&TYPES[613]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryChardev", wire_name: "query-chardev", args: &STRUCT_QueryChardev, returns: Some(&TYPES[615]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryChardevBackends", wire_name: "query-chardev-backends", args: &STRUCT_QueryChardevBackends, returns: Some(&TYPES[617]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryColoStatus", wire_name: "query-colo-status", args: &STRUCT_QueryColoStatus, returns: Some(&TYPES[618]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 1u32, 0u32), until: None }], since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCommandLineOptions", wire_name: "query-command-line-options", args: &STRUCT_QueryCommandLineOptions, returns: Some(&TYPES[620]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCommands", wire_name: "query-commands", args: &STRUCT_QueryCommands, returns: Some(&TYPES[622]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCpuDefinitions", wire_name: "query-cpu-definitions", args: &STRUCT_QueryCpuDefinitions, returns: Some(&TYPES[624]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCpuModelBaseline", wire_name: "query-cpu-model-baseline", args: &STRUCT_QueryCpuModelBaseline, returns: Some(&TYPES[625]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCpuModelComparison", wire_name: "query-cpu-model-comparison", args: &STRUCT_QueryCpuModelComparison, returns: Some(&TYPES[626]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCpuModelExpansion", wire_name: "query-cpu-model-expansion", args: &STRUCT_QueryCpuModelExpansion, returns: Some(&TYPES[628]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCpus", wire_name: "query-cpus", args: &STRUCT_QueryCpus, returns: Some(&TYPES[630]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
+    CommandMeta { name: "QueryCpusFast", wire_name: "query-cpus-fast", args: &STRUCT_QueryCpusFast, returns: Some(&TYPES[632]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCryptodev", wire_name: "query-cryptodev", args: &STRUCT_QueryCryptodev, returns: Some(&TYPES[634]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryCurrentMachine", wire_name: "query-current-machine", args: &STRUCT_QueryCurrentMachine, returns: Some(&TYPES[635]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (4u32, 0u32, 0u32), until: None }], since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryDirtyRate", wire_name: "query-dirty-rate", args: &STRUCT_QueryDirtyRate, returns: Some(&TYPES[636]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryDisplayOptions", wire_name: "query-display-options", args: &STRUCT_QueryDisplayOptions, returns: Some(&TYPES[637]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 1u32, 0u32), until: None }], since: (3u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryDump", wire_name: "query-dump", args: &STRUCT_QueryDump, returns: Some(&TYPES[340]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 6u32, 0u32), until: None }], since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryDumpGuestMemoryCapability", wire_name: "query-dump-guest-memory-capability", args: &STRUCT_QueryDumpGuestMemoryCapability, returns: Some(&TYPES[638]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryEvents", wire_name: "query-events", args: &STRUCT_QueryEvents, returns: Some(&TYPES[640]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
+    CommandMeta { name: "QueryFdsets", wire_name: "query-fdsets", args: &STRUCT_QueryFdsets, returns: Some(&TYPES[642]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryFirmwareLog", wire_name: "query-firmware-log", args: &STRUCT_QueryFirmwareLog, returns: Some(&TYPES[643]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 2u32, 0u32), until: None }], since: (10u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryGicCapabilities", wire_name: "query-gic-capabilities", args: &STRUCT_QueryGicCapabilities, returns: Some(&TYPES[645]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 6u32, 0u32), until: None }], since: (2u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryHotpluggableCpus", wire_name: "query-hotpluggable-cpus", args: &STRUCT_QueryHotpluggableCpus, returns: Some(&TYPES[647]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 7u32, 0u32), until: None }], since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryHvBalloonStatusReport", wire_name: "query-hv-balloon-status-report", args: &STRUCT_QueryHvBalloonStatusReport, returns: Some(&TYPES[648]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 2u32, 0u32), until: None }], since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryIothreads", wire_name: "query-iothreads", args: &STRUCT_QueryIothreads, returns: Some(&TYPES[650]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryJobs", wire_name: "query-jobs", args: &STRUCT_QueryJobs, returns: Some(&TYPES[652]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: None }], since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryKvm", wire_name: "query-kvm", args: &STRUCT_QueryKvm, returns: Some(&TYPES[653]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[Releases { since: (11u32, 1u32, 0u32), until: None }], unstable: &[] },
+    CommandMeta { name: "QueryMachines", wire_name: "query-machines", args: &STRUCT_QueryMachines, returns: Some(&TYPES[655]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMemdev", wire_name: "query-memdev", args: &STRUCT_QueryMemdev, returns: Some(&TYPES[657]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMemoryDevices", wire_name: "query-memory-devices", args: &STRUCT_QueryMemoryDevices, returns: Some(&TYPES[659]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMemorySizeSummary", wire_name: "query-memory-size-summary", args: &STRUCT_QueryMemorySizeSummary, returns: Some(&TYPES[660]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 11u32, 0u32), until: None }], since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMice", wire_name: "query-mice", args: &STRUCT_QueryMice, returns: Some(&TYPES[662]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMigrate", wire_name: "query-migrate", args: &STRUCT_QueryMigrate, returns: Some(&TYPES[663]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "QueryMigrateCacheSize", wire_name: "query-migrate-cache-size", args: &STRUCT_QueryMigrateCacheSize, returns: Some(&TYPES[7]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], since: (1u32, 2u32, 0u32), until: Some((6u32, 0u32, 0u32)), deprecated: &[Releases { since: (5u32, 0u32, 0u32), until: Some((6u32, 0u32, 0u32)) }], unstable: &[] },
-    CommandMeta { name: "QueryMigrateCapabilities", wire_name: "query-migrate-capabilities", args: &STRUCT_QueryMigrateCapabilities, returns: Some(&TYPES[420]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMigrateParameters", wire_name: "query-migrate-parameters", args: &STRUCT_QueryMigrateParameters, returns: Some(&TYPES[647]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryMigrationthreads", wire_name: "query-migrationthreads", args: &STRUCT_QueryMigrationthreads, returns: Some(&TYPES[649]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: Some((11u32, 0u32, 0u32)) }], since: (8u32, 0u32, 0u32), until: Some((11u32, 0u32, 0u32)), deprecated: &[Releases { since: (9u32, 2u32, 0u32), until: Some((11u32, 0u32, 0u32)) }], unstable: &[] },
-    CommandMeta { name: "QueryName", wire_name: "query-name", args: &STRUCT_QueryName, returns: Some(&TYPES[650]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryNamedBlockNodes", wire_name: "query-named-block-nodes", args: &STRUCT_QueryNamedBlockNodes, returns: Some(&TYPES[651]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryPci", wire_name: "query-pci", args: &STRUCT_QueryPci, returns: Some(&TYPES[653]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryPrManagers", wire_name: "query-pr-managers", args: &STRUCT_QueryPrManagers, returns: Some(&TYPES[655]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: None }], since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryQmpSchema", wire_name: "query-qmp-schema", args: &STRUCT_QueryQmpSchema, returns: Some(&TYPES[657]), allow_oob: &[], allow_preconfig: &[Releases { since: (6u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 5u32, 0u32), until: None }], since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryReplay", wire_name: "query-replay", args: &STRUCT_QueryReplay, returns: Some(&TYPES[658]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryRocker", wire_name: "query-rocker", args: &STRUCT_QueryRocker, returns: Some(&TYPES[659]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryRockerOfDpaFlows", wire_name: "query-rocker-of-dpa-flows", args: &STRUCT_QueryRockerOfDpaFlows, returns: Some(&TYPES[661]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryRockerOfDpaGroups", wire_name: "query-rocker-of-dpa-groups", args: &STRUCT_QueryRockerOfDpaGroups, returns: Some(&TYPES[663]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryRockerPorts", wire_name: "query-rocker-ports", args: &STRUCT_QueryRockerPorts, returns: Some(&TYPES[665]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryRxFilter", wire_name: "query-rx-filter", args: &STRUCT_QueryRxFilter, returns: Some(&TYPES[667]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 6u32, 0u32), until: None }], since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryS390xCpuPolarization", wire_name: "query-s390x-cpu-polarization", args: &STRUCT_QueryS390xCpuPolarization, returns: Some(&TYPES[668]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 2u32, 0u32), until: None }], since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (8u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "QuerySev", wire_name: "query-sev", args: &STRUCT_QuerySev, returns: Some(&TYPES[669]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySevAttestationReport", wire_name: "query-sev-attestation-report", args: &STRUCT_QuerySevAttestationReport, returns: Some(&TYPES[670]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 1u32, 0u32), until: None }], since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySevCapabilities", wire_name: "query-sev-capabilities", args: &STRUCT_QuerySevCapabilities, returns: Some(&TYPES[671]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySevLaunchMeasure", wire_name: "query-sev-launch-measure", args: &STRUCT_QuerySevLaunchMeasure, returns: Some(&TYPES[672]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySgx", wire_name: "query-sgx", args: &STRUCT_QuerySgx, returns: Some(&TYPES[673]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySgxCapabilities", wire_name: "query-sgx-capabilities", args: &STRUCT_QuerySgxCapabilities, returns: Some(&TYPES[673]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QuerySpice", wire_name: "query-spice", args: &STRUCT_QuerySpice, returns: Some(&TYPES[674]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryStats", wire_name: "query-stats", args: &STRUCT_QueryStats, returns: Some(&TYPES[679]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryStatsSchemas", wire_name: "query-stats-schemas", args: &STRUCT_QueryStatsSchemas, returns: Some(&TYPES[682]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryStatus", wire_name: "query-status", args: &STRUCT_QueryStatus, returns: Some(&TYPES[683]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryTarget", wire_name: "query-target", args: &STRUCT_QueryTarget, returns: Some(&TYPES[684]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryTpm", wire_name: "query-tpm", args: &STRUCT_QueryTpm, returns: Some(&TYPES[686]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryTpmModels", wire_name: "query-tpm-models", args: &STRUCT_QueryTpmModels, returns: Some(&TYPES[688]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryTpmTypes", wire_name: "query-tpm-types", args: &STRUCT_QueryTpmTypes, returns: Some(&TYPES[690]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryUuid", wire_name: "query-uuid", args: &STRUCT_QueryUuid, returns: Some(&TYPES[691]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryVcpuDirtyLimit", wire_name: "query-vcpu-dirty-limit", args: &STRUCT_QueryVcpuDirtyLimit, returns: Some(&TYPES[693]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryVersion", wire_name: "query-version", args: &STRUCT_QueryVersion, returns: Some(&TYPES[694]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryVmGenerationId", wire_name: "query-vm-generation-id", args: &STRUCT_QueryVmGenerationId, returns: Some(&TYPES[695]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 9u32, 0u32), until: None }], since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryVnc", wire_name: "query-vnc", args: &STRUCT_QueryVnc, returns: Some(&TYPES[696]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryVncServers", wire_name: "query-vnc-servers", args: &STRUCT_QueryVncServers, returns: Some(&TYPES[698]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 3u32, 0u32), until: None }], since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryXenReplicationStatus", wire_name: "query-xen-replication-status", args: &STRUCT_QueryXenReplicationStatus, returns: Some(&TYPES[699]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 9u32, 0u32), until: None }], since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "QueryYank", wire_name: "query-yank", args: &STRUCT_QueryYank, returns: Some(&TYPES[701]), allow_oob: &[Releases { since: (6u32, 0u32, 0u32), until: None }], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 0u32, 0u32), until: None }], since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMigrateCapabilities", wire_name: "query-migrate-capabilities", args: &STRUCT_QueryMigrateCapabilities, returns: Some(&TYPES[427]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMigrateParameters", wire_name: "query-migrate-parameters", args: &STRUCT_QueryMigrateParameters, returns: Some(&TYPES[664]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryMigrationthreads", wire_name: "query-migrationthreads", args: &STRUCT_QueryMigrationthreads, returns: Some(&TYPES[666]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: Some((11u32, 0u32, 0u32)) }], since: (8u32, 0u32, 0u32), until: Some((11u32, 0u32, 0u32)), deprecated: &[Releases { since: (9u32, 2u32, 0u32), until: Some((11u32, 0u32, 0u32)) }], unstable: &[] },
+    CommandMeta { name: "QueryName", wire_name: "query-name", args: &STRUCT_QueryName, returns: Some(&TYPES[667]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryNamedBlockNodes", wire_name: "query-named-block-nodes", args: &STRUCT_QueryNamedBlockNodes, returns: Some(&TYPES[668]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 0u32, 0u32), until: None }], since: (2u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryPci", wire_name: "query-pci", args: &STRUCT_QueryPci, returns: Some(&TYPES[670]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryPrManagers", wire_name: "query-pr-managers", args: &STRUCT_QueryPrManagers, returns: Some(&TYPES[672]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: None }], since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryQmpSchema", wire_name: "query-qmp-schema", args: &STRUCT_QueryQmpSchema, returns: Some(&TYPES[674]), allow_oob: &[], allow_preconfig: &[Releases { since: (6u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 5u32, 0u32), until: None }], since: (2u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryReplay", wire_name: "query-replay", args: &STRUCT_QueryReplay, returns: Some(&TYPES[675]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryRocker", wire_name: "query-rocker", args: &STRUCT_QueryRocker, returns: Some(&TYPES[676]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryRockerOfDpaFlows", wire_name: "query-rocker-of-dpa-flows", args: &STRUCT_QueryRockerOfDpaFlows, returns: Some(&TYPES[678]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryRockerOfDpaGroups", wire_name: "query-rocker-of-dpa-groups", args: &STRUCT_QueryRockerOfDpaGroups, returns: Some(&TYPES[680]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryRockerPorts", wire_name: "query-rocker-ports", args: &STRUCT_QueryRockerPorts, returns: Some(&TYPES[682]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 4u32, 0u32), until: None }], since: (2u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryRxFilter", wire_name: "query-rx-filter", args: &STRUCT_QueryRxFilter, returns: Some(&TYPES[684]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 6u32, 0u32), until: None }], since: (1u32, 6u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryS390xCpuPolarization", wire_name: "query-s390x-cpu-polarization", args: &STRUCT_QueryS390xCpuPolarization, returns: Some(&TYPES[685]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 2u32, 0u32), until: None }], since: (8u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (8u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "QuerySev", wire_name: "query-sev", args: &STRUCT_QuerySev, returns: Some(&TYPES[686]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySevAttestationReport", wire_name: "query-sev-attestation-report", args: &STRUCT_QuerySevAttestationReport, returns: Some(&TYPES[687]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 1u32, 0u32), until: None }], since: (6u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySevCapabilities", wire_name: "query-sev-capabilities", args: &STRUCT_QuerySevCapabilities, returns: Some(&TYPES[688]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySevLaunchMeasure", wire_name: "query-sev-launch-measure", args: &STRUCT_QuerySevLaunchMeasure, returns: Some(&TYPES[689]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySgx", wire_name: "query-sgx", args: &STRUCT_QuerySgx, returns: Some(&TYPES[690]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySgxCapabilities", wire_name: "query-sgx-capabilities", args: &STRUCT_QuerySgxCapabilities, returns: Some(&TYPES[690]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QuerySpice", wire_name: "query-spice", args: &STRUCT_QuerySpice, returns: Some(&TYPES[691]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryStats", wire_name: "query-stats", args: &STRUCT_QueryStats, returns: Some(&TYPES[696]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryStatsSchemas", wire_name: "query-stats-schemas", args: &STRUCT_QueryStatsSchemas, returns: Some(&TYPES[699]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryStatus", wire_name: "query-status", args: &STRUCT_QueryStatus, returns: Some(&TYPES[700]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryTarget", wire_name: "query-target", args: &STRUCT_QueryTarget, returns: Some(&TYPES[701]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryTpm", wire_name: "query-tpm", args: &STRUCT_QueryTpm, returns: Some(&TYPES[703]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryTpmModels", wire_name: "query-tpm-models", args: &STRUCT_QueryTpmModels, returns: Some(&TYPES[705]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryTpmTypes", wire_name: "query-tpm-types", args: &STRUCT_QueryTpmTypes, returns: Some(&TYPES[707]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 5u32, 0u32), until: None }], since: (1u32, 5u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryUuid", wire_name: "query-uuid", args: &STRUCT_QueryUuid, returns: Some(&TYPES[708]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryVcpuDirtyLimit", wire_name: "query-vcpu-dirty-limit", args: &STRUCT_QueryVcpuDirtyLimit, returns: Some(&TYPES[710]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 1u32, 0u32), until: None }], since: (7u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryVersion", wire_name: "query-version", args: &STRUCT_QueryVersion, returns: Some(&TYPES[711]), allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryVmGenerationId", wire_name: "query-vm-generation-id", args: &STRUCT_QueryVmGenerationId, returns: Some(&TYPES[712]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 9u32, 0u32), until: None }], since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryVnc", wire_name: "query-vnc", args: &STRUCT_QueryVnc, returns: Some(&TYPES[713]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryVncServers", wire_name: "query-vnc-servers", args: &STRUCT_QueryVncServers, returns: Some(&TYPES[715]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 3u32, 0u32), until: None }], since: (2u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryXenReplicationStatus", wire_name: "query-xen-replication-status", args: &STRUCT_QueryXenReplicationStatus, returns: Some(&TYPES[716]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 9u32, 0u32), until: None }], since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "QueryYank", wire_name: "query-yank", args: &STRUCT_QueryYank, returns: Some(&TYPES[718]), allow_oob: &[Releases { since: (6u32, 0u32, 0u32), until: None }], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 0u32, 0u32), until: None }], since: (6u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "Quit", wire_name: "quit", args: &STRUCT_Quit, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (6u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "RemoveFd", wire_name: "remove-fd", args: &STRUCT_RemoveFd, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 2u32, 0u32), until: None }], since: (1u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ReplayBreak", wire_name: "replay-break", args: &STRUCT_ReplayBreak, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ReplayDeleteBreak", wire_name: "replay-delete-break", args: &STRUCT_ReplayDeleteBreak, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "ReplaySeek", wire_name: "replay-seek", args: &STRUCT_ReplaySeek, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (5u32, 2u32, 0u32), until: None }], since: (5u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "RequestEbpf", wire_name: "request-ebpf", args: &STRUCT_RequestEbpf, returns: Some(&TYPES[710]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 0u32, 0u32), until: None }], since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "RequestEbpf", wire_name: "request-ebpf", args: &STRUCT_RequestEbpf, returns: Some(&TYPES[727]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 0u32, 0u32), until: None }], since: (9u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "RingbufRead", wire_name: "ringbuf-read", args: &STRUCT_RingbufRead, returns: Some(&TYPES[4]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 4u32, 0u32), until: None }], since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "RingbufWrite", wire_name: "ringbuf-write", args: &STRUCT_RingbufWrite, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 4u32, 0u32), until: None }], since: (1u32, 4u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "RtcResetReinjection", wire_name: "rtc-reset-reinjection", args: &STRUCT_RtcResetReinjection, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 1u32, 0u32), until: None }], since: (2u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -24406,11 +24905,11 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "SystemPowerdown", wire_name: "system_powerdown", args: &STRUCT_SystemPowerdown, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "SystemReset", wire_name: "system_reset", args: &STRUCT_SystemReset, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 0u32, 0u32), until: None }], since: (1u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "SystemWakeup", wire_name: "system_wakeup", args: &STRUCT_SystemWakeup, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "TraceEventGetState", wire_name: "trace-event-get-state", args: &STRUCT_TraceEventGetState, returns: Some(&TYPES[804]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 2u32, 0u32), until: None }], since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "TraceEventGetState", wire_name: "trace-event-get-state", args: &STRUCT_TraceEventGetState, returns: Some(&TYPES[821]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 2u32, 0u32), until: None }], since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "TraceEventSetState", wire_name: "trace-event-set-state", args: &STRUCT_TraceEventSetState, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 2u32, 0u32), until: None }], since: (2u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "Transaction", wire_name: "transaction", args: &STRUCT_Transaction, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "WatchdogSetAction", wire_name: "watchdog-set-action", args: &STRUCT_WatchdogSetAction, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 11u32, 0u32), until: None }], since: (2u32, 11u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "XAccelStats", wire_name: "x-accel-stats", args: &STRUCT_XAccelStats, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 1u32, 0u32), until: None }], since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
+    CommandMeta { name: "XAccelStats", wire_name: "x-accel-stats", args: &STRUCT_XAccelStats, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (10u32, 1u32, 0u32), until: None }], since: (10u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (10u32, 1u32, 0u32), until: None }] },
     CommandMeta { name: "XBlockDirtyBitmapDisable", wire_name: "x-block-dirty-bitmap-disable", args: &STRUCT_XBlockDirtyBitmapDisable, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)) }], since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     CommandMeta { name: "XBlockDirtyBitmapEnable", wire_name: "x-block-dirty-bitmap-enable", args: &STRUCT_XBlockDirtyBitmapEnable, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)) }], since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     CommandMeta { name: "XBlockDirtyBitmapMerge", wire_name: "x-block-dirty-bitmap-merge", args: &STRUCT_XBlockDirtyBitmapMerge, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)) }], since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
@@ -24424,30 +24923,33 @@ pub static COMMANDS: &[CommandMeta] = &[
     CommandMeta { name: "XBlockdevReopen", wire_name: "x-blockdev-reopen", args: &STRUCT_XBlockdevReopen, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (4u32, 0u32, 0u32), until: Some((6u32, 1u32, 0u32)) }], since: (4u32, 0u32, 0u32), until: Some((6u32, 1u32, 0u32)), deprecated: &[], unstable: &[] },
     CommandMeta { name: "XBlockdevSetIothread", wire_name: "x-blockdev-set-iothread", args: &STRUCT_XBlockdevSetIothread, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: None }], since: (2u32, 12u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     CommandMeta { name: "XColoLostHeartbeat", wire_name: "x-colo-lost-heartbeat", args: &STRUCT_XColoLostHeartbeat, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 8u32, 0u32), until: None }], since: (2u32, 8u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XDebugBlockDirtyBitmapSha256", wire_name: "x-debug-block-dirty-bitmap-sha256", args: &STRUCT_XDebugBlockDirtyBitmapSha256, returns: Some(&TYPES[854]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 10u32, 0u32), until: None }], since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XDebugQueryBlockGraph", wire_name: "x-debug-query-block-graph", args: &STRUCT_XDebugQueryBlockGraph, returns: Some(&TYPES[855]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (4u32, 0u32, 0u32), until: None }], since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XDebugBlockDirtyBitmapSha256", wire_name: "x-debug-block-dirty-bitmap-sha256", args: &STRUCT_XDebugBlockDirtyBitmapSha256, returns: Some(&TYPES[872]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (2u32, 10u32, 0u32), until: None }], since: (2u32, 10u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XDebugQueryBlockGraph", wire_name: "x-debug-query-block-graph", args: &STRUCT_XDebugQueryBlockGraph, returns: Some(&TYPES[873]), allow_oob: &[], allow_preconfig: &[Releases { since: (7u32, 1u32, 0u32), until: None }], success_response: &[Releases { since: (4u32, 0u32, 0u32), until: None }], since: (4u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     CommandMeta { name: "XExitPreconfig", wire_name: "x-exit-preconfig", args: &STRUCT_XExitPreconfig, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (3u32, 0u32, 0u32), until: None }], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: None }], since: (3u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
     CommandMeta { name: "XInputSendEvent", wire_name: "x-input-send-event", args: &STRUCT_XInputSendEvent, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)) }], since: (2u32, 2u32, 0u32), until: Some((2u32, 6u32, 0u32)), deprecated: &[], unstable: &[] },
     CommandMeta { name: "XNbdServerAddBitmap", wire_name: "x-nbd-server-add-bitmap", args: &STRUCT_XNbdServerAddBitmap, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)) }], since: (3u32, 0u32, 0u32), until: Some((4u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
     CommandMeta { name: "XOobTest", wire_name: "x-oob-test", args: &STRUCT_XOobTest, returns: None, allow_oob: &[Releases { since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)) }], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)) }], since: (2u32, 12u32, 0u32), until: Some((3u32, 0u32, 0u32)), deprecated: &[], unstable: &[] },
-    CommandMeta { name: "XQueryInterruptControllers", wire_name: "x-query-interrupt-controllers", args: &STRUCT_XQueryInterruptControllers, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 1u32, 0u32), until: None }], since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryIrq", wire_name: "x-query-irq", args: &STRUCT_XQueryIrq, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryJit", wire_name: "x-query-jit", args: &STRUCT_XQueryJit, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryNuma", wire_name: "x-query-numa", args: &STRUCT_XQueryNuma, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryOpcount", wire_name: "x-query-opcount", args: &STRUCT_XQueryOpcount, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)) }] },
-    CommandMeta { name: "XQueryProfile", wire_name: "x-query-profile", args: &STRUCT_XQueryProfile, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)) }] },
-    CommandMeta { name: "XQueryRamblock", wire_name: "x-query-ramblock", args: &STRUCT_XQueryRamblock, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryRdma", wire_name: "x-query-rdma", args: &STRUCT_XQueryRdma, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }] },
-    CommandMeta { name: "XQueryRoms", wire_name: "x-query-roms", args: &STRUCT_XQueryRoms, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryUsb", wire_name: "x-query-usb", args: &STRUCT_XQueryUsb, returns: Some(&TYPES[847]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryVirtio", wire_name: "x-query-virtio", args: &STRUCT_XQueryVirtio, returns: Some(&TYPES[859]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryVirtioQueueElement", wire_name: "x-query-virtio-queue-element", args: &STRUCT_XQueryVirtioQueueElement, returns: Some(&TYPES[860]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryVirtioQueueStatus", wire_name: "x-query-virtio-queue-status", args: &STRUCT_XQueryVirtioQueueStatus, returns: Some(&TYPES[861]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryVirtioStatus", wire_name: "x-query-virtio-status", args: &STRUCT_XQueryVirtioStatus, returns: Some(&TYPES[862]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
-    CommandMeta { name: "XQueryVirtioVhostQueueStatus", wire_name: "x-query-virtio-vhost-queue-status", args: &STRUCT_XQueryVirtioVhostQueueStatus, returns: Some(&TYPES[863]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQemuIo", wire_name: "x-qemu-io", args: &STRUCT_XQemuIo, returns: None, allow_oob: &[], allow_preconfig: &[Releases { since: (11u32, 2u32, 0u32), until: None }], success_response: &[Releases { since: (11u32, 2u32, 0u32), until: None }], since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryInterruptControllers", wire_name: "x-query-interrupt-controllers", args: &STRUCT_XQueryInterruptControllers, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (9u32, 1u32, 0u32), until: None }], since: (9u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (9u32, 1u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryIrq", wire_name: "x-query-irq", args: &STRUCT_XQueryIrq, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryJit", wire_name: "x-query-jit", args: &STRUCT_XQueryJit, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryNetwork", wire_name: "x-query-network", args: &STRUCT_XQueryNetwork, returns: Some(&TYPES[876]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (11u32, 2u32, 0u32), until: None }], since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryNuma", wire_name: "x-query-numa", args: &STRUCT_XQueryNuma, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryOpcount", wire_name: "x-query-opcount", args: &STRUCT_XQueryOpcount, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((10u32, 1u32, 0u32)) }] },
+    CommandMeta { name: "XQueryProfile", wire_name: "x-query-profile", args: &STRUCT_XQueryProfile, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((8u32, 1u32, 0u32)) }] },
+    CommandMeta { name: "XQueryRamblock", wire_name: "x-query-ramblock", args: &STRUCT_XQueryRamblock, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryRdma", wire_name: "x-query-rdma", args: &STRUCT_XQueryRdma, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }], since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)), deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: Some((9u32, 1u32, 0u32)) }] },
+    CommandMeta { name: "XQueryRoms", wire_name: "x-query-roms", args: &STRUCT_XQueryRoms, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryUsb", wire_name: "x-query-usb", args: &STRUCT_XQueryUsb, returns: Some(&TYPES[865]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (6u32, 2u32, 0u32), until: None }], since: (6u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (6u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryUsernet", wire_name: "x-query-usernet", args: &STRUCT_XQueryUsernet, returns: Some(&TYPES[878]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (11u32, 2u32, 0u32), until: None }], since: (11u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (11u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryVirtio", wire_name: "x-query-virtio", args: &STRUCT_XQueryVirtio, returns: Some(&TYPES[880]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryVirtioQueueElement", wire_name: "x-query-virtio-queue-element", args: &STRUCT_XQueryVirtioQueueElement, returns: Some(&TYPES[881]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryVirtioQueueStatus", wire_name: "x-query-virtio-queue-status", args: &STRUCT_XQueryVirtioQueueStatus, returns: Some(&TYPES[882]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryVirtioStatus", wire_name: "x-query-virtio-status", args: &STRUCT_XQueryVirtioStatus, returns: Some(&TYPES[883]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
+    CommandMeta { name: "XQueryVirtioVhostQueueStatus", wire_name: "x-query-virtio-vhost-queue-status", args: &STRUCT_XQueryVirtioVhostQueueStatus, returns: Some(&TYPES[884]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (7u32, 2u32, 0u32), until: None }], since: (7u32, 2u32, 0u32), until: None, deprecated: &[], unstable: &[Releases { since: (7u32, 2u32, 0u32), until: None }] },
     CommandMeta { name: "XenColoDoCheckpoint", wire_name: "xen-colo-do-checkpoint", args: &STRUCT_XenColoDoCheckpoint, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 9u32, 0u32), until: None }], since: (2u32, 9u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "XenEventInject", wire_name: "xen-event-inject", args: &STRUCT_XenEventInject, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
-    CommandMeta { name: "XenEventList", wire_name: "xen-event-list", args: &STRUCT_XenEventList, returns: Some(&TYPES[857]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
+    CommandMeta { name: "XenEventList", wire_name: "xen-event-list", args: &STRUCT_XenEventList, returns: Some(&TYPES[875]), allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (8u32, 0u32, 0u32), until: None }], since: (8u32, 0u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "XenLoadDevicesState", wire_name: "xen-load-devices-state", args: &STRUCT_XenLoadDevicesState, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (2u32, 7u32, 0u32), until: None }], since: (2u32, 7u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "XenSaveDevicesState", wire_name: "xen-save-devices-state", args: &STRUCT_XenSaveDevicesState, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 1u32, 0u32), until: None }], since: (1u32, 1u32, 0u32), until: None, deprecated: &[], unstable: &[] },
     CommandMeta { name: "XenSetGlobalDirtyLog", wire_name: "xen-set-global-dirty-log", args: &STRUCT_XenSetGlobalDirtyLog, returns: None, allow_oob: &[], allow_preconfig: &[], success_response: &[Releases { since: (1u32, 3u32, 0u32), until: None }], since: (1u32, 3u32, 0u32), until: None, deprecated: &[], unstable: &[] },
@@ -24627,6 +25129,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("BlockdevOptionsGenericCowFormat", &STRUCT_BlockdevOptionsGenericCowFormat),
         ("BlockdevOptionsGenericFormat", &STRUCT_BlockdevOptionsGenericFormat),
         ("BlockdevOptionsGluster", &STRUCT_BlockdevOptionsGluster),
+        ("BlockdevOptionsHostDevice", &STRUCT_BlockdevOptionsHostDevice),
         ("BlockdevOptionsIoUring", &STRUCT_BlockdevOptionsIoUring),
         ("BlockdevOptionsIscsi", &STRUCT_BlockdevOptionsIscsi),
         ("BlockdevOptionsLuks", &STRUCT_BlockdevOptionsLuks),
@@ -24664,6 +25167,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("BlockdevSnapshotSync", &STRUCT_BlockdevSnapshotSync),
         ("BlockdevSnapshotSyncWrapper", &STRUCT_BlockdevSnapshotSyncWrapper),
         ("BlockdevSnapshotWrapper", &STRUCT_BlockdevSnapshotWrapper),
+        ("BootCertificates", &STRUCT_BootCertificates),
         ("BootConfiguration", &STRUCT_BootConfiguration),
         ("CalcDirtyRate", &STRUCT_CalcDirtyRate),
         ("CanHostSocketcanProperties", &STRUCT_CanHostSocketcanProperties),
@@ -24710,6 +25214,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("ChardevUdpWrapper", &STRUCT_ChardevUdpWrapper),
         ("ChardevVc", &STRUCT_ChardevVc),
         ("ChardevVcWrapper", &STRUCT_ChardevVcWrapper),
+        ("ChardevWindowSizeChanged", &STRUCT_ChardevWindowSizeChanged),
         ("ClientMigrateInfo", &STRUCT_ClientMigrateInfo),
         ("Closefd", &STRUCT_Closefd),
         ("ColoCompareProperties", &STRUCT_ColoCompareProperties),
@@ -24792,6 +25297,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("DriveBackupWrapper", &STRUCT_DriveBackupWrapper),
         ("DriveMirror", &STRUCT_DriveMirror),
         ("DummyBlockCoreForceArrays", &STRUCT_DummyBlockCoreForceArrays),
+        ("DummyBootCertificates", &STRUCT_DummyBootCertificates),
         ("DummyForceArrays", &STRUCT_DummyForceArrays),
         ("DummyVirtioForceArrays", &STRUCT_DummyVirtioForceArrays),
         ("DumpCompletedEvent", &STRUCT_DumpCompletedEvent),
@@ -24847,6 +25353,8 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("ImageInfoSpecificFile", &STRUCT_ImageInfoSpecificFile),
         ("ImageInfoSpecificFileWrapper", &STRUCT_ImageInfoSpecificFileWrapper),
         ("ImageInfoSpecificLuksWrapper", &STRUCT_ImageInfoSpecificLuksWrapper),
+        ("ImageInfoSpecificParallels", &STRUCT_ImageInfoSpecificParallels),
+        ("ImageInfoSpecificParallelsWrapper", &STRUCT_ImageInfoSpecificParallelsWrapper),
         ("ImageInfoSpecificQCow2", &STRUCT_ImageInfoSpecificQCow2),
         ("ImageInfoSpecificQCow2Encryption", &STRUCT_ImageInfoSpecificQCow2Encryption),
         ("ImageInfoSpecificQCow2EncryptionBase", &STRUCT_ImageInfoSpecificQCow2EncryptionBase),
@@ -24943,6 +25451,9 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("NbdServerStop", &STRUCT_NbdServerStop),
         ("NetClientOptions", &STRUCT_NetClientOptions),
         ("NetDevPasstOptions", &STRUCT_NetDevPasstOptions),
+        ("NetFilterInfo", &STRUCT_NetFilterInfo),
+        ("NetHubInfo", &STRUCT_NetHubInfo),
+        ("NetHubPortInfo", &STRUCT_NetHubPortInfo),
         ("NetLegacy", &STRUCT_NetLegacy),
         ("NetLegacyNicOptions", &STRUCT_NetLegacyNicOptions),
         ("NetLegacyOptions", &STRUCT_NetLegacyOptions),
@@ -24976,6 +25487,8 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("NetdevVmnetHostOptions", &STRUCT_NetdevVmnetHostOptions),
         ("NetdevVmnetSharedOptions", &STRUCT_NetdevVmnetSharedOptions),
         ("NetfilterProperties", &STRUCT_NetfilterProperties),
+        ("NetworkClientInfo", &STRUCT_NetworkClientInfo),
+        ("NetworkInfo", &STRUCT_NetworkInfo),
         ("NfsServer", &STRUCT_NfsServer),
         ("NicRxFilterChangedEvent", &STRUCT_NicRxFilterChangedEvent),
         ("NumaCpuOptions", &STRUCT_NumaCpuOptions),
@@ -24991,6 +25504,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("ObjectPropertyInfo", &STRUCT_ObjectPropertyInfo),
         ("ObjectPropertyValue", &STRUCT_ObjectPropertyValue),
         ("ObjectTypeInfo", &STRUCT_ObjectTypeInfo),
+        ("ParallelsBitmapInfo", &STRUCT_ParallelsBitmapInfo),
         ("PasstParameter", &STRUCT_PasstParameter),
         ("PasstPortForward", &STRUCT_PasstPortForward),
         ("PasstSearch", &STRUCT_PasstSearch),
@@ -25015,6 +25529,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("QAuthZListRule", &STRUCT_QAuthZListRule),
         ("QAuthZListRuleListHack", &STRUCT_QAuthZListRuleListHack),
         ("QCryptoAkCipherOptions", &STRUCT_QCryptoAkCipherOptions),
+        ("QCryptoAkCipherOptionsEcdsa", &STRUCT_QCryptoAkCipherOptionsEcdsa),
         ("QCryptoAkCipherOptionsRsa", &STRUCT_QCryptoAkCipherOptionsRsa),
         ("QCryptoBlockAmendOptions", &STRUCT_QCryptoBlockAmendOptions),
         ("QCryptoBlockAmendOptionsLuks", &STRUCT_QCryptoBlockAmendOptionsLuks),
@@ -25242,6 +25757,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("Stop", &STRUCT_Stop),
         ("StopEvent", &STRUCT_StopEvent),
         ("StringWrapper", &STRUCT_StringWrapper),
+        ("StructTm", &STRUCT_StructTm),
         ("SuspendDiskEvent", &STRUCT_SuspendDiskEvent),
         ("SuspendEvent", &STRUCT_SuspendEvent),
         ("SystemPowerdown", &STRUCT_SystemPowerdown),
@@ -25273,6 +25789,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("UnixSocketAddress", &STRUCT_UnixSocketAddress),
         ("UnixSocketAddressWrapper", &STRUCT_UnixSocketAddressWrapper),
         ("UnplugPrimaryEvent", &STRUCT_UnplugPrimaryEvent),
+        ("UsernetInfo", &STRUCT_UsernetInfo),
         ("UuidInfo", &STRUCT_UuidInfo),
         ("VersionInfo", &STRUCT_VersionInfo),
         ("VersionInfoQemu", &STRUCT_VersionInfoQemu),
@@ -25286,6 +25803,8 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("VirtIogpuOutput", &STRUCT_VirtIogpuOutput),
         ("VirtQueueStatus", &STRUCT_VirtQueueStatus),
         ("VirtVhostQueueStatus", &STRUCT_VirtVhostQueueStatus),
+        ("VirtioBalloonGuestStats", &STRUCT_VirtioBalloonGuestStats),
+        ("VirtioBalloonStats", &STRUCT_VirtioBalloonStats),
         ("VirtioDeviceFeatures", &STRUCT_VirtioDeviceFeatures),
         ("VirtioDeviceStatus", &STRUCT_VirtioDeviceStatus),
         ("VirtioInfo", &STRUCT_VirtioInfo),
@@ -25338,9 +25857,11 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("XInputSendEvent", &STRUCT_XInputSendEvent),
         ("XNbdServerAddBitmap", &STRUCT_XNbdServerAddBitmap),
         ("XOobTest", &STRUCT_XOobTest),
+        ("XQemuIo", &STRUCT_XQemuIo),
         ("XQueryInterruptControllers", &STRUCT_XQueryInterruptControllers),
         ("XQueryIrq", &STRUCT_XQueryIrq),
         ("XQueryJit", &STRUCT_XQueryJit),
+        ("XQueryNetwork", &STRUCT_XQueryNetwork),
         ("XQueryNuma", &STRUCT_XQueryNuma),
         ("XQueryOpcount", &STRUCT_XQueryOpcount),
         ("XQueryProfile", &STRUCT_XQueryProfile),
@@ -25348,6 +25869,7 @@ pub static STRUCTS: Table<StructMeta> = Table {
         ("XQueryRdma", &STRUCT_XQueryRdma),
         ("XQueryRoms", &STRUCT_XQueryRoms),
         ("XQueryUsb", &STRUCT_XQueryUsb),
+        ("XQueryUsernet", &STRUCT_XQueryUsernet),
         ("XQueryVirtio", &STRUCT_XQueryVirtio),
         ("XQueryVirtioQueueElement", &STRUCT_XQueryVirtioQueueElement),
         ("XQueryVirtioQueueStatus", &STRUCT_XQueryVirtioQueueStatus),
@@ -25540,6 +26062,7 @@ pub static ENUMS: Table<EnumMeta> = Table {
         ("OnOffAuto", &ENUM_OnOffAuto),
         ("OnOffSplit", &ENUM_OnOffSplit),
         ("PanicAction", &ENUM_PanicAction),
+        ("PcSouthBridgeOption", &ENUM_PcSouthBridgeOption),
         ("PcieLinkSpeed", &ENUM_PcieLinkSpeed),
         ("PcieLinkWidth", &ENUM_PcieLinkWidth),
         ("PreallocMode", &ENUM_PreallocMode),
@@ -25558,6 +26081,7 @@ pub static ENUMS: Table<EnumMeta> = Table {
         ("QCryptoCipherAlgo", &ENUM_QCryptoCipherAlgo),
         ("QCryptoCipherAlgorithm", &ENUM_QCryptoCipherAlgorithm),
         ("QCryptoCipherMode", &ENUM_QCryptoCipherMode),
+        ("QCryptoCurveId", &ENUM_QCryptoCurveId),
         ("QCryptoHashAlgo", &ENUM_QCryptoHashAlgo),
         ("QCryptoHashAlgorithm", &ENUM_QCryptoHashAlgorithm),
         ("QCryptoIvGenAlgo", &ENUM_QCryptoIvGenAlgo),
@@ -25614,6 +26138,7 @@ pub static ENUMS: Table<EnumMeta> = Table {
         ("SocketAddressLegacyBranch", &ENUM_SocketAddressLegacyBranch),
         ("SocketAddressLegacyKind", &ENUM_SocketAddressLegacyKind),
         ("SocketAddressType", &ENUM_SocketAddressType),
+        ("SpdmTransportType", &ENUM_SpdmTransportType),
         ("SpiceQueryMouseMode", &ENUM_SpiceQueryMouseMode),
         ("SshHostKeyCheckBranch", &ENUM_SshHostKeyCheckBranch),
         ("SshHostKeyCheckHashType", &ENUM_SshHostKeyCheckHashType),
@@ -25636,6 +26161,7 @@ pub static ENUMS: Table<EnumMeta> = Table {
         ("TraceEventState", &ENUM_TraceEventState),
         ("TransactionActionBranch", &ENUM_TransactionActionBranch),
         ("TransactionActionKind", &ENUM_TransactionActionKind),
+        ("UfsFaultInjectMode", &ENUM_UfsFaultInjectMode),
         ("VfioMigrationState", &ENUM_VfioMigrationState),
         ("VmAppleVirtioBlkVariant", &ENUM_VmAppleVirtioBlkVariant),
         ("VncPrimaryAuth", &ENUM_VncPrimaryAuth),

@@ -27,7 +27,7 @@ pub struct GuestAuthorizedKeys {
 
 /// QEMU Guest Agent struct `GuestCCWAddress`; see the QEMU Guest Agent Protocol Reference.
 #[qapi(name = "GuestCCWAddress")]
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "6.0.0")]
 pub struct GuestCcwAddress {
     pub cssid: i64,
@@ -123,7 +123,7 @@ pub enum GuestDeviceType {
 }
 
 /// QEMU Guest Agent struct `GuestDiskAddress`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "2.2.0")]
 pub struct GuestDiskAddress {
     pub bus: i64,
@@ -143,7 +143,7 @@ pub struct GuestDiskAddress {
 }
 
 /// QEMU Guest Agent enum `GuestDiskBusType`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "2.2.0")]
 pub enum GuestDiskBusType {
     #[qapi(name = "fdc")]
@@ -274,7 +274,7 @@ pub enum GuestDiskSmartBranch {
 }
 
 /// QEMU Guest Agent struct `GuestDiskStats`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "CONFIG_LINUX")]
+#[qapi(condition = "(CONFIG_LINUX || CONFIG_FREEBSD)")]
 #[qapi(added = "7.1.0")]
 pub struct GuestDiskStats {
     #[qapi(name = "discard-ios")]
@@ -314,7 +314,7 @@ pub struct GuestDiskStats {
 }
 
 /// QEMU Guest Agent struct `GuestDiskStatsInfo`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "CONFIG_LINUX")]
+#[qapi(condition = "(CONFIG_LINUX || CONFIG_FREEBSD)")]
 #[qapi(added = "7.1.0")]
 pub struct GuestDiskStatsInfo {
     pub major: u64,
@@ -387,7 +387,7 @@ pub struct GuestFileSeek {
 }
 
 /// QEMU Guest Agent struct `GuestFilesystemInfo`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "2.2.0")]
 pub struct GuestFilesystemInfo {
     pub disk: Vec<GuestDiskAddress>,
@@ -595,7 +595,7 @@ pub struct GuestNetworkInterfaceStat {
 }
 
 /// QEMU Guest Agent struct `GuestNetworkRoute`; see the QEMU Guest Agent Protocol Reference.
-#[qapi(condition = "(CONFIG_LINUX || CONFIG_WIN32)")]
+#[qapi(condition = "(CONFIG_LINUX || CONFIG_WIN32 || CONFIG_FREEBSD)")]
 #[qapi(added = "9.1.0")]
 pub struct GuestNetworkRoute {
     pub desprefixlen: Option<String>,
@@ -695,7 +695,7 @@ pub struct GuestOsInfo {
 
 /// QEMU Guest Agent struct `GuestPCIAddress`; see the QEMU Guest Agent Protocol Reference.
 #[qapi(name = "GuestPCIAddress")]
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "2.2.0")]
 pub struct GuestPciAddress {
     pub bus: i64,

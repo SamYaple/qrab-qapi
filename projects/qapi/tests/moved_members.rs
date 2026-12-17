@@ -10,7 +10,7 @@ use qapi::__private::{QapiMembers, Takes};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
-const NEWEST: (u32, u32, u32) = (11, 1, 4);
+const NEWEST: (u32, u32, u32) = (11, 2, 0);
 
 /// Decode `wire` as a peer of `version` sent it, and check that the value
 /// encodes to `wire` for that peer.

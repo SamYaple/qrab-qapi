@@ -170,7 +170,7 @@ pub struct GuestGetDisks {}
 #[qapi(command)]
 #[qapi(name = "guest-get-diskstats")]
 #[qapi(returns = "Vec<GuestDiskStatsInfo>")]
-#[qapi(condition = "CONFIG_LINUX")]
+#[qapi(condition = "(CONFIG_LINUX || CONFIG_FREEBSD)")]
 #[qapi(added = "7.1.0")]
 pub struct GuestGetDiskstats {}
 
@@ -178,7 +178,7 @@ pub struct GuestGetDiskstats {}
 #[qapi(command)]
 #[qapi(name = "guest-get-fsinfo")]
 #[qapi(returns = "Vec<GuestFilesystemInfo>")]
-#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX)")]
+#[qapi(condition = "(CONFIG_WIN32 || CONFIG_LINUX || CONFIG_BSD)")]
 #[qapi(added = "2.2.0")]
 pub struct GuestGetFsinfo {}
 
@@ -269,7 +269,7 @@ pub struct GuestNetworkGetInterfaces {}
 #[qapi(command)]
 #[qapi(name = "guest-network-get-route")]
 #[qapi(returns = "Vec<GuestNetworkRoute>")]
-#[qapi(condition = "(CONFIG_LINUX || CONFIG_WIN32)")]
+#[qapi(condition = "(CONFIG_LINUX || CONFIG_WIN32 || CONFIG_FREEBSD)")]
 #[qapi(added = "9.1.0")]
 pub struct GuestNetworkGetRoute {}
 

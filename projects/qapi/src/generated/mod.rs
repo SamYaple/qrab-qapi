@@ -2283,12 +2283,17 @@ pub enum BlockdevOptionsBranch {
     HostCdrom(BlockdevOptionsFile),
     #[qapi(name = "host_device")]
     #[qapi(condition = "HAVE_HOST_BLOCK_DEVICE")]
-    #[qapi(added = "2.1.0")]
-    HostDevice(BlockdevOptionsFile),
+    #[qapi(added = "11.2.0")]
+    HostDevice(BlockdevOptionsHostDevice),
     #[qapi(name = "host_floppy")]
     #[qapi(added = "2.1.0")]
     #[qapi(removed = "2.5.0")]
     HostFloppy(BlockdevOptionsFile),
+    #[qapi(condition = "HAVE_HOST_BLOCK_DEVICE")]
+    #[qapi(name = "host_device")]
+    #[qapi(added = "2.1.0")]
+    #[qapi(removed = "11.2.0")]
+    HostDeviceLegacy(BlockdevOptionsFile),
     #[qapi(name = "http")]
     #[qapi(added = "2.9.0")]
     Http(BlockdevOptionsCurlHttp),
@@ -2603,6 +2608,26 @@ pub struct BlockdevOptionsGluster {
     #[qapi(required)]
     pub server_legacy2: Option<Vec<SocketAddressFlat>>,
     pub volume: String,
+}
+
+/// QMP struct `BlockdevOptionsHostDevice`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct BlockdevOptionsHostDevice {
+    #[qapi(name = "accept-read-only-device")]
+    pub accept_read_only_device: Option<bool>,
+    pub aio: Option<BlockdevAioOptions>,
+    #[qapi(name = "aio-max-batch")]
+    pub aio_max_batch: Option<i64>,
+    #[qapi(name = "drop-cache")]
+    #[qapi(condition = "CONFIG_LINUX")]
+    pub drop_cache: Option<bool>,
+    pub filename: String,
+    pub locking: Option<OnOffAuto>,
+    #[qapi(name = "pr-manager")]
+    pub pr_manager: Option<String>,
+    #[qapi(name = "x-check-cache-dropped")]
+    #[qapi(feature = "unstable")]
+    pub x_check_cache_dropped: Option<bool>,
 }
 
 /// QMP struct `BlockdevOptionsIoUring`; see the QEMU QMP Reference Manual.
@@ -3966,6 +3991,12 @@ pub struct BlockStatsSpecificNvme {
     pub unaligned_accesses: u64,
 }
 
+/// QMP struct `BootCertificates`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct BootCertificates {
+    pub path: String,
+}
+
 /// QMP struct `BootConfiguration`; see the QEMU QMP Reference Manual.
 #[qapi(added = "7.1.0")]
 pub struct BootConfiguration {
@@ -4778,6 +4809,9 @@ pub struct CompatPolicy {
     pub deprecated_input: Option<CompatPolicyInput>,
     #[qapi(name = "deprecated-output")]
     pub deprecated_output: Option<CompatPolicyOutput>,
+    #[qapi(name = "insecure-input")]
+    #[qapi(added = "11.2.0")]
+    pub insecure_input: Option<CompatPolicyInput>,
     #[qapi(name = "unstable-input")]
     #[qapi(added = "6.2.0")]
     pub unstable_input: Option<CompatPolicyInput>,
@@ -4795,6 +4829,9 @@ pub enum CompatPolicyInput {
     Crash,
     #[qapi(name = "reject")]
     Reject,
+    #[qapi(name = "warn")]
+    #[qapi(added = "11.2.0")]
+    Warn,
 }
 
 /// QMP enum `CompatPolicyOutput`; see the QEMU QMP Reference Manual.
@@ -5517,10 +5554,26 @@ pub enum CxlExtentSelectionPolicy {
 #[qapi(name = "CXLFixedMemoryWindowOptions")]
 #[qapi(added = "7.1.0")]
 pub struct CxlFixedMemoryWindowOptions {
+    #[qapi(name = "back-invalidate")]
+    #[qapi(added = "11.2.0")]
+    pub back_invalidate: Option<bool>,
+    #[qapi(name = "device-coherent")]
+    #[qapi(added = "11.2.0")]
+    pub device_coherent: Option<bool>,
+    #[qapi(name = "fixed-config")]
+    #[qapi(added = "11.2.0")]
+    pub fixed_config: Option<bool>,
+    #[qapi(name = "host-only")]
+    #[qapi(added = "11.2.0")]
+    pub host_only: Option<bool>,
     #[qapi(name = "interleave-granularity")]
     pub interleave_granularity: Option<u64>,
+    #[qapi(added = "11.2.0")]
+    pub persistent: Option<bool>,
     pub size: u64,
     pub targets: Vec<String>,
+    #[qapi(added = "11.2.0")]
+    pub volatile: Option<bool>,
 }
 
 /// QMP struct `CXLFMWProperties`; see the QEMU QMP Reference Manual.
@@ -6074,6 +6127,13 @@ pub struct DriveBackupWrapper {
 pub struct DummyBlockCoreForceArrays {
     #[qapi(name = "unused-block-graph-info")]
     pub unused_block_graph_info: Vec<BlockGraphInfo>,
+}
+
+/// QMP struct `DummyBootCertificates`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct DummyBootCertificates {
+    #[qapi(name = "unused-boot-certs")]
+    pub unused_boot_certs: Vec<BootCertificates>,
 }
 
 /// QMP struct `DummyForceArrays`; see the QEMU QMP Reference Manual.
@@ -6710,6 +6770,8 @@ pub struct HvBalloonInfo {
 #[qapi(condition = "CONFIG_IGVM")]
 #[qapi(added = "10.1.0")]
 pub struct IgvmCfgProperties {
+    #[qapi(added = "11.2.0")]
+    pub cmdline: Option<String>,
     pub file: String,
 }
 
@@ -6815,6 +6877,9 @@ pub enum ImageInfoSpecificBranch {
     #[qapi(added = "2.7.0")]
     #[qapi(removed = "6.2.0")]
     LuksLegacy(QCryptoBlockInfoLuks),
+    #[qapi(name = "parallels")]
+    #[qapi(added = "11.2.0")]
+    Parallels(ImageInfoSpecificParallelsWrapper),
     #[qapi(name = "qcow2")]
     #[qapi(added = "6.2.0")]
     Qcow2(ImageInfoSpecificQCow2Wrapper),
@@ -6858,6 +6923,9 @@ pub enum ImageInfoSpecificKind {
     #[qapi(name = "luks")]
     #[qapi(added = "2.7.0")]
     Luks,
+    #[qapi(name = "parallels")]
+    #[qapi(added = "11.2.0")]
+    Parallels,
     #[qapi(name = "qcow2")]
     Qcow2,
     #[qapi(name = "rbd")]
@@ -6872,6 +6940,18 @@ pub enum ImageInfoSpecificKind {
 #[qapi(added = "6.2.0")]
 pub struct ImageInfoSpecificLuksWrapper {
     pub data: QCryptoBlockInfoLuks,
+}
+
+/// QMP struct `ImageInfoSpecificParallels`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct ImageInfoSpecificParallels {
+    pub bitmaps: Option<Vec<ParallelsBitmapInfo>>,
+}
+
+/// QMP struct `ImageInfoSpecificParallelsWrapper`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct ImageInfoSpecificParallelsWrapper {
+    pub data: ImageInfoSpecificParallels,
 }
 
 /// QMP struct `ImageInfoSpecificQCow2`; see the QEMU QMP Reference Manual.
@@ -7575,6 +7655,9 @@ pub struct MachineInfo {
     #[qapi(added = "4.1.0")]
     #[qapi(required)]
     pub numa_mem_supported: Option<bool>,
+    #[qapi(added = "11.2.0")]
+    #[qapi(required)]
+    pub secure: Option<bool>,
 }
 
 /// QMP struct `MainLoopProperties`; see the QEMU QMP Reference Manual.
@@ -7686,6 +7769,10 @@ pub struct MemoryBackendFileProperties {
 #[qapi(added = "6.0.0")]
 pub struct MemoryBackendMemfdProperties {
     pub dump: Option<bool>,
+    #[qapi(name = "guest-memfd")]
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub guest_memfd: Option<OnOffAuto>,
     #[qapi(name = "host-nodes")]
     pub host_nodes: Option<Vec<u16>>,
     pub hugetlb: Option<bool>,
@@ -8218,6 +8305,10 @@ pub enum MigrationParameter {
     #[qapi(name = "downtime-limit")]
     #[qapi(added = "2.8.0")]
     DowntimeLimit,
+    #[qapi(name = "local")]
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    Local,
     #[qapi(name = "max-bandwidth")]
     #[qapi(added = "2.8.0")]
     MaxBandwidth,
@@ -8406,6 +8497,9 @@ pub struct MigrationParameters {
     #[qapi(added = "2.8.0")]
     #[qapi(removed = "2.12.0")]
     pub downtime_limit_legacy: Option<i64>,
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub local: Option<bool>,
     #[qapi(name = "max-bandwidth")]
     #[qapi(added = "2.12.0")]
     pub max_bandwidth: Option<u64>,
@@ -8722,6 +8816,7 @@ pub enum MonitorMode {
     #[qapi(name = "control")]
     Control,
     #[qapi(name = "readline")]
+    #[qapi(condition = "CONFIG_HMP")]
     Readline,
 }
 
@@ -8883,6 +8978,7 @@ pub enum NetClientDriver {
     #[qapi(name = "l2tpv3")]
     L2tpv3,
     #[qapi(name = "netmap")]
+    #[qapi(condition = "CONFIG_NETMAP")]
     Netmap,
     #[qapi(name = "nic")]
     Nic,
@@ -8900,8 +8996,10 @@ pub enum NetClientDriver {
     #[qapi(name = "tap")]
     Tap,
     #[qapi(name = "user")]
+    #[qapi(condition = "CONFIG_SLIRP")]
     User,
     #[qapi(name = "vde")]
+    #[qapi(condition = "CONFIG_VDE")]
     Vde,
     #[qapi(name = "vhost-user")]
     VhostUser,
@@ -9068,6 +9166,7 @@ pub enum NetdevBranch {
     #[qapi(name = "l2tpv3")]
     L2tpv3(NetdevL2tPv3Options),
     #[qapi(name = "netmap")]
+    #[qapi(condition = "CONFIG_NETMAP")]
     Netmap(NetdevNetmapOptions),
     #[qapi(name = "nic")]
     Nic(NetLegacyNicOptions),
@@ -9094,8 +9193,10 @@ pub enum NetdevBranch {
     #[qapi(name = "tap")]
     Tap(NetdevTapOptions),
     #[qapi(name = "user")]
+    #[qapi(condition = "CONFIG_SLIRP")]
     User(NetdevUserOptions),
     #[qapi(name = "vde")]
+    #[qapi(condition = "CONFIG_VDE")]
     Vde(NetdevVdeOptions),
     #[qapi(name = "vhost-user")]
     VhostUser(NetdevVhostUserOptions),
@@ -9334,6 +9435,10 @@ pub struct NetdevTapOptions {
     pub vhostfds: Option<String>,
     pub vhostforce: Option<bool>,
     pub vnet_hdr: Option<bool>,
+    #[qapi(name = "x-permit-local-migration")]
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub x_permit_local_migration: Option<bool>,
 }
 
 /// QMP struct `NetdevUserDomainSuffix`; see the QEMU QMP Reference Manual.
@@ -9488,6 +9593,14 @@ pub enum NetFilterDirection {
     Tx,
 }
 
+/// QMP struct `NetFilterInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct NetFilterInfo {
+    pub info: String,
+    pub name: String,
+    pub r#type: String,
+}
+
 /// QMP enum `NetfilterInsert`; see the QEMU QMP Reference Manual.
 #[qapi(added = "6.0.0")]
 pub enum NetfilterInsert {
@@ -9505,6 +9618,20 @@ pub struct NetfilterProperties {
     pub position: Option<String>,
     pub queue: Option<NetFilterDirection>,
     pub status: Option<String>,
+}
+
+/// QMP struct `NetHubInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct NetHubInfo {
+    pub id: i64,
+    pub ports: Vec<NetHubPortInfo>,
+}
+
+/// QMP struct `NetHubPortInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct NetHubPortInfo {
+    pub name: String,
+    pub peer: Option<NetworkClientInfo>,
 }
 
 /// QMP struct `NetLegacy`; see the QEMU QMP Reference Manual.
@@ -9660,6 +9787,26 @@ pub enum NetworkAddressFamily {
     #[qapi(name = "vsock")]
     #[qapi(added = "2.8.0")]
     Vsock,
+}
+
+/// QMP struct `NetworkClientInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct NetworkClientInfo {
+    pub filters: Vec<NetFilterInfo>,
+    #[qapi(name = "info-str")]
+    pub info_str: String,
+    pub name: String,
+    pub peer: Option<Box<NetworkClientInfo>>,
+    #[qapi(name = "queue-index")]
+    pub queue_index: u32,
+    pub r#type: NetClientDriver,
+}
+
+/// QMP struct `NetworkInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct NetworkInfo {
+    pub clients: Vec<NetworkClientInfo>,
+    pub hubs: Vec<NetHubInfo>,
 }
 
 /// QMP enum `NewImageMode`; see the QEMU QMP Reference Manual.
@@ -9971,12 +10118,16 @@ pub enum ObjectOptionsBranch {
     #[qapi(added = "6.1.0")]
     Qtest(QtestProperties),
     #[qapi(name = "rng-builtin")]
-    RngBuiltin(RngProperties),
+    #[qapi(added = "11.2.0")]
+    RngBuiltin,
     #[qapi(name = "rng-egd")]
     RngEgd(RngEgdProperties),
     #[qapi(name = "rng-random")]
     #[qapi(condition = "CONFIG_POSIX")]
     RngRandom(RngRandomProperties),
+    #[qapi(name = "rng-builtin")]
+    #[qapi(removed = "11.2.0")]
+    RngBuiltinLegacy(RngProperties),
     #[qapi(name = "s390-pv-guest")]
     S390PvGuest,
     #[qapi(name = "secret")]
@@ -10027,6 +10178,10 @@ pub struct ObjectPropertyInfo {
     #[qapi(added = "2.12.0")]
     pub description: Option<String>,
     pub name: String,
+    #[qapi(name = "qapi-type")]
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub qapi_type: Option<String>,
     pub r#type: String,
 }
 
@@ -10034,6 +10189,10 @@ pub struct ObjectPropertyInfo {
 #[qapi(added = "10.1.0")]
 pub struct ObjectPropertyValue {
     pub name: String,
+    #[qapi(name = "qapi-type")]
+    #[qapi(feature = "unstable")]
+    #[qapi(added = "11.2.0")]
+    pub qapi_type: Option<String>,
     pub r#type: String,
     pub value: Option<serde_json::Value>,
 }
@@ -10184,6 +10343,8 @@ pub struct ObjectTypeInfo {
     pub name: String,
     #[qapi(added = "2.10.0")]
     pub parent: Option<String>,
+    #[qapi(added = "11.2.0")]
+    pub secure: Option<bool>,
 }
 
 /// QMP enum `OffAutoPCIBAR`; see the QEMU QMP Reference Manual.
@@ -10251,6 +10412,14 @@ pub enum PanicAction {
     Pause,
     #[qapi(name = "shutdown")]
     Shutdown,
+}
+
+/// QMP struct `ParallelsBitmapInfo`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct ParallelsBitmapInfo {
+    pub granularity: u32,
+    pub inconsistent: Option<bool>,
+    pub name: String,
 }
 
 /// QMP struct `PasstParameter`; see the QEMU QMP Reference Manual.
@@ -10454,6 +10623,16 @@ pub struct PciMemoryRegion {
     pub r#type: String,
 }
 
+/// QMP enum `PCSouthBridgeOption`; see the QEMU QMP Reference Manual.
+#[qapi(name = "PCSouthBridgeOption")]
+#[qapi(added = "11.2.0")]
+pub enum PcSouthBridgeOption {
+    #[qapi(name = "piix3")]
+    Piix3,
+    #[qapi(name = "piix4")]
+    Piix4,
+}
+
 /// QMP enum `PreallocMode`; see the QEMU QMP Reference Manual.
 #[qapi(added = "2.2.0")]
 pub enum PreallocMode {
@@ -10635,6 +10814,9 @@ pub enum Qcow2OverlapChecks {
 /// QMP enum `QCryptoAkCipherAlgo`; see the QEMU QMP Reference Manual.
 #[qapi(added = "9.2.0")]
 pub enum QCryptoAkCipherAlgo {
+    #[qapi(name = "ecdsa")]
+    #[qapi(added = "11.2.0")]
+    Ecdsa,
     #[qapi(name = "rsa")]
     Rsa,
 }
@@ -10680,8 +10862,19 @@ pub struct QCryptoAkCipherOptions {
     reason = "QAPI union branches hold their payload structs by value"
 )]
 pub enum QCryptoAkCipherOptionsBranch {
+    #[qapi(name = "ecdsa")]
+    #[qapi(added = "11.2.0")]
+    Ecdsa(QCryptoAkCipherOptionsEcdsa),
     #[qapi(name = "rsa")]
     Rsa(QCryptoAkCipherOptionsRsa),
+}
+
+/// QMP struct `QCryptoAkCipherOptionsECDSA`; see the QEMU QMP Reference Manual.
+#[qapi(name = "QCryptoAkCipherOptionsECDSA")]
+#[qapi(added = "11.2.0")]
+pub struct QCryptoAkCipherOptionsEcdsa {
+    #[qapi(name = "curve-id")]
+    pub curve_id: QCryptoCurveId,
 }
 
 /// QMP struct `QCryptoAkCipherOptionsRSA`; see the QEMU QMP Reference Manual.
@@ -11047,8 +11240,21 @@ pub enum QCryptoCipherMode {
     Ctr,
     #[qapi(name = "ecb")]
     Ecb,
+    #[qapi(name = "gcm")]
+    #[qapi(added = "11.2.0")]
+    Gcm,
     #[qapi(name = "xts")]
     Xts,
+}
+
+/// QMP enum `QCryptoCurveID`; see the QEMU QMP Reference Manual.
+#[qapi(name = "QCryptoCurveID")]
+#[qapi(added = "11.2.0")]
+pub enum QCryptoCurveId {
+    #[qapi(name = "prime256v1")]
+    Prime256v1,
+    #[qapi(name = "secp384r1")]
+    Secp384r1,
 }
 
 /// QMP enum `QCryptodevBackendAlgoType`; see the QEMU QMP Reference Manual.
@@ -11853,11 +12059,13 @@ pub struct ReplicationStatus {
 pub struct RngEgdProperties {
     pub chardev: String,
     #[qapi(deprecated(added = "6.0.0"))]
+    #[qapi(removed = "11.2.0")]
     pub opened: Option<bool>,
 }
 
 /// QMP struct `RngProperties`; see the QEMU QMP Reference Manual.
 #[qapi(added = "6.0.0")]
+#[qapi(removed = "11.2.0")]
 pub struct RngProperties {
     #[qapi(deprecated(added = "6.0.0"))]
     pub opened: Option<bool>,
@@ -11869,6 +12077,7 @@ pub struct RngProperties {
 pub struct RngRandomProperties {
     pub filename: Option<String>,
     #[qapi(deprecated(added = "6.0.0"))]
+    #[qapi(removed = "11.2.0")]
     pub opened: Option<bool>,
 }
 
@@ -12409,6 +12618,9 @@ pub struct SevCapability {
 #[qapi(added = "9.1.0")]
 pub struct SevCommonProperties {
     pub cbitpos: Option<u32>,
+    #[qapi(name = "debug-swap")]
+    #[qapi(added = "11.2.0")]
+    pub debug_swap: Option<bool>,
     #[qapi(name = "kernel-hashes")]
     pub kernel_hashes: Option<bool>,
     #[qapi(name = "reduced-phys-bits")]
@@ -12428,6 +12640,9 @@ pub struct SevGuestInfo {
 #[qapi(added = "6.0.0")]
 pub struct SevGuestProperties {
     pub cbitpos: Option<u32>,
+    #[qapi(name = "debug-swap")]
+    #[qapi(added = "11.2.0")]
+    pub debug_swap: Option<bool>,
     #[qapi(name = "dh-cert-file")]
     pub dh_cert_file: Option<String>,
     pub handle: Option<u32>,
@@ -12515,6 +12730,9 @@ pub struct SevSnpGuestProperties {
     #[qapi(name = "author-key-enabled")]
     pub author_key_enabled: Option<bool>,
     pub cbitpos: Option<u32>,
+    #[qapi(name = "debug-swap")]
+    #[qapi(added = "11.2.0")]
+    pub debug_swap: Option<bool>,
     #[qapi(name = "guest-visible-workarounds")]
     pub guest_visible_workarounds: Option<String>,
     #[qapi(name = "host-data")]
@@ -12528,8 +12746,14 @@ pub struct SevSnpGuestProperties {
     pub policy: Option<u64>,
     #[qapi(name = "reduced-phys-bits")]
     pub reduced_phys_bits: u32,
+    #[qapi(name = "secure-tsc")]
+    #[qapi(added = "11.2.0")]
+    pub secure_tsc: Option<bool>,
     #[qapi(name = "sev-device")]
     pub sev_device: Option<String>,
+    #[qapi(name = "tsc-frequency")]
+    #[qapi(added = "11.2.0")]
+    pub tsc_frequency: Option<u32>,
     #[qapi(name = "vcek-disabled")]
     pub vcek_disabled: Option<bool>,
 }
@@ -12958,6 +13182,21 @@ pub enum SocketAddressType {
     Vsock,
 }
 
+/// QMP enum `SpdmTransportType`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub enum SpdmTransportType {
+    #[qapi(name = "doe")]
+    Doe,
+    #[qapi(name = "mctp")]
+    Mctp,
+    #[qapi(name = "nvme")]
+    Nvme,
+    #[qapi(name = "scsi")]
+    Scsi,
+    #[qapi(name = "unspecified")]
+    Unspecified,
+}
+
 /// QMP struct `SpiceBasicInfo`; see the QEMU QMP Reference Manual.
 #[qapi(condition = "CONFIG_SPICE")]
 #[qapi(added = "2.1.0")]
@@ -13329,6 +13568,17 @@ pub enum StrOrNull {
     N(()),
     #[qapi(name = "s")]
     S(String),
+}
+
+/// QMP struct `StructTm`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct StructTm {
+    pub tm_hour: i32,
+    pub tm_mday: i32,
+    pub tm_min: i32,
+    pub tm_mon: i32,
+    pub tm_sec: i32,
+    pub tm_year: i32,
 }
 
 /// QMP enum `SysEmuTarget`; see the QEMU QMP Reference Manual.
@@ -13829,6 +14079,7 @@ pub enum TraceEventState {
     #[qapi(name = "enabled")]
     Enabled,
     #[qapi(name = "unavailable")]
+    #[qapi(removed = "11.2.0")]
     Unavailable,
 }
 
@@ -14032,6 +14283,21 @@ pub struct UefiVarStore {
     pub version: i64,
 }
 
+/// QMP enum `UfsFaultInjectMode`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub enum UfsFaultInjectMode {
+    #[qapi(name = "abort-failed")]
+    AbortFailed,
+    #[qapi(name = "abort-success")]
+    AbortSuccess,
+    #[qapi(name = "in-transition")]
+    InTransition,
+    #[qapi(name = "ssu-timeout")]
+    SsuTimeout,
+    #[qapi(name = "timeout")]
+    Timeout,
+}
+
 /// QMP struct `UnixSocketAddress`; see the QEMU QMP Reference Manual.
 #[qapi(added = "1.3.0")]
 pub struct UnixSocketAddress {
@@ -14048,6 +14314,17 @@ pub struct UnixSocketAddress {
 #[qapi(added = "6.2.0")]
 pub struct UnixSocketAddressWrapper {
     pub data: UnixSocketAddress,
+}
+
+/// QMP struct `UsernetInfo`; see the QEMU QMP Reference Manual.
+#[qapi(condition = "CONFIG_SLIRP")]
+#[qapi(added = "11.2.0")]
+pub struct UsernetInfo {
+    #[qapi(name = "hub-id")]
+    pub hub_id: Option<i64>,
+    #[qapi(name = "hub-name")]
+    pub hub_name: String,
+    pub info: String,
 }
 
 /// QMP struct `UuidInfo`; see the QEMU QMP Reference Manual.
@@ -14159,6 +14436,51 @@ pub struct VhostStatus {
     pub protocol_features_legacy: Option<VhostDeviceProtocols>,
     #[qapi(name = "vq-index")]
     pub vq_index: i64,
+}
+
+/// QMP struct `VirtioBalloonGuestStats`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct VirtioBalloonGuestStats {
+    #[qapi(name = "last-update")]
+    pub last_update: i64,
+    pub stats: VirtioBalloonStats,
+}
+
+/// QMP struct `VirtioBalloonStats`; see the QEMU QMP Reference Manual.
+#[qapi(added = "11.2.0")]
+pub struct VirtioBalloonStats {
+    #[qapi(name = "stat-alloc-stalls")]
+    pub stat_alloc_stalls: u64,
+    #[qapi(name = "stat-async-reclaims")]
+    pub stat_async_reclaims: u64,
+    #[qapi(name = "stat-async-scans")]
+    pub stat_async_scans: u64,
+    #[qapi(name = "stat-available-memory")]
+    pub stat_available_memory: u64,
+    #[qapi(name = "stat-direct-reclaims")]
+    pub stat_direct_reclaims: u64,
+    #[qapi(name = "stat-direct-scans")]
+    pub stat_direct_scans: u64,
+    #[qapi(name = "stat-disk-caches")]
+    pub stat_disk_caches: u64,
+    #[qapi(name = "stat-free-memory")]
+    pub stat_free_memory: u64,
+    #[qapi(name = "stat-htlb-pgalloc")]
+    pub stat_htlb_pgalloc: u64,
+    #[qapi(name = "stat-htlb-pgfail")]
+    pub stat_htlb_pgfail: u64,
+    #[qapi(name = "stat-major-faults")]
+    pub stat_major_faults: u64,
+    #[qapi(name = "stat-minor-faults")]
+    pub stat_minor_faults: u64,
+    #[qapi(name = "stat-oom-kills")]
+    pub stat_oom_kills: u64,
+    #[qapi(name = "stat-swap-in")]
+    pub stat_swap_in: u64,
+    #[qapi(name = "stat-swap-out")]
+    pub stat_swap_out: u64,
+    #[qapi(name = "stat-total-memory")]
+    pub stat_total_memory: u64,
 }
 
 /// QMP struct `VirtioDeviceFeatures`; see the QEMU QMP Reference Manual.

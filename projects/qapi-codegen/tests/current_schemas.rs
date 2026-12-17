@@ -120,7 +120,8 @@ fn recent_release_matrix_matches_each_releases_own_parser() {
     use qapi_codegen::versions::{extract_schema_from_tag, parse_version_tag};
     let pins = parse_pinned_versions(PINNED_VERSIONS).unwrap();
     let repo = qemu();
-    for series in [(9, 2), (10, 0), (10, 1), (10, 2), (11, 0), (11, 1)] {
+    for series in [(9, 2), (10, 0), (10, 1), (10, 2), (11, 0), (11, 1), (11, 2)]
+    {
         let pin = pins
             .iter()
             .rev()

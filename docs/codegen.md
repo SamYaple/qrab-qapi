@@ -6,8 +6,8 @@ introductions, removals, flags and fields. QMP and QGA use the same pipeline.
 
 ## Inputs
 
-`vendor/qemu` is a git submodule pinned at QEMU **v11.1.4**, commit
-`d82d183997549b1c62836a19621dad1cb48fbaf5`. QEMU source and release tags are
+`vendor/qemu` is a git submodule pinned at QEMU **v11.2.0**, commit
+`88504569ca0b866453260fbc01f7990bbbf40b47`. QEMU source and release tags are
 fetched from the submodule's remote, the `vendor/qemu` URL in `.gitmodules`.
 
 `projects/qapi-codegen/qemu-versions.lock` pins every selected stable release
@@ -37,7 +37,7 @@ git -C vendor/qemu fetch origin --tags
 ## Compatibility policy
 
 The maintained QEMU matrix covers release series **9.2, 10.0, 10.1, 10.2,
-11.0 and 11.1**. The generator's tests compare the latest pinned patch of
+11.0, 11.1 and 11.2**. The generator's tests compare the latest pinned patch of
 each series with that release's own QAPI parser
 (`recent_release_matrix_matches_each_releases_own_parser`). Schema coverage
 does not imply live runtime testing of every release.
