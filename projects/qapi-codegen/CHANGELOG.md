@@ -5,9 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
-## Unreleased
+## 0.3.0
 
-The output for the pinned QEMU releases is unchanged.
+A new minor because `qrab-qapi` 0.2.2 adopts it, and `qrab-qapi`
+requires this crate exactly (docs/versioning.md). The output for the
+pinned QEMU releases is unchanged.
 
 - Two return types coalesce only where each member type of another name is
   itself available in the earlier release. Coalescing carries the new type

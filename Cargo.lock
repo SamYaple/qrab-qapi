@@ -381,7 +381,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "qrab-qapi-codegen",
  "qrab-qapi-core",
@@ -392,7 +392,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi-codegen"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "heck",
  "nom",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -416,7 +416,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi-macros"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -427,7 +427,7 @@ dependencies = [
 
 [[package]]
 name = "qrab-qapi-protocol"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "async-io",
  "futures-core",

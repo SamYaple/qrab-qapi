@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
-## Unreleased
+## 0.2.3
 
 - Mock sessions answer a command with its own `QapiCommand::Returns` type:
   `server::QmpSession::send_reply`, `send_reply_with_id` for a mock that

@@ -5,7 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
-## Unreleased
+## 0.3.0
+
+A new minor because `qrab-qapi` 0.2.2 adopts it: the expansion uses
+items of `qrab-qapi`'s hidden `__private` module that 0.2.2 adds, and
+`qrab-qapi` requires this crate exactly (docs/versioning.md).
 
 - Unknown enum values and union discriminators, and nonempty replies
   to commands without a return value, quote escaped and bounded peer

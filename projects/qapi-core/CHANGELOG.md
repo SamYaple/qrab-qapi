@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the version numbers follow the policy in the repository's
 `docs/versioning.md`.
 
-## Unreleased
+## 0.1.2
 
 - The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
   `NOTICE` cites for the documentation and that no package held

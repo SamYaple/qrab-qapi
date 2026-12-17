@@ -6,9 +6,9 @@ the version numbers follow the policy in the repository's
 `docs/versioning.md`. Each entry names the QEMU baseline, the newest QEMU
 release that its types are generated from.
 
-## Unreleased
+## 0.2.2
 
-The generated sources are unchanged.
+QEMU baseline: 11.1.4. The generated sources are unchanged.
 
 - Decode errors for unknown enum values and union discriminators,
   and unexpected command return values, escape and bound peer text.
@@ -36,8 +36,9 @@ The generated sources are unchanged.
   panicked inside the serializer, for every value with the deprecated
   item from then on. The line goes to the process's standard error
   itself, so a test harness that captures output no longer holds it.
-- Requires the `qrab-qapi-macros` release whose expansion does the
-  above.
+- Requires `qrab-qapi-macros` 0.3.0 exactly, whose expansion does the
+  above. The `schema-docs` feature requires `qrab-qapi-codegen` 0.3.0,
+  which generates the same sources.
 - The package ships `LICENSE-docs`, the CC-BY-4.0 licence that
   `NOTICE` cites for the documentation and that no package held
   before.
