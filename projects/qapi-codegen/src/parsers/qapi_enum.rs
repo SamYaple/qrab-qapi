@@ -1,41 +1,15 @@
 use super::{
-    common::{
-        Malformed, QapiString, expression_text, keep, malformed_key, other_key,
-        qstring, read_since, take_keyed_dict, take_kv, take_list,
-    },
-    qapi_cond::{QapiCond, take_cond},
-    qapi_documentation::QapiDocumentation,
-    qapi_enum_value::{QapiEnumValue, take_enum_value},
-    qapi_features::{QapiFeatures, take_features},
+    common::{QapiString, in_releases, nullable, qstring, take_kv, take_list},
+    qapi_enum_value::QapiEnumValue,
+    qapi_header::{QapiHeader, required, take_definition},
 };
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    combinator::opt,
-    error::{Error, ErrorKind},
-};
+use nom::{IResult, Parser, branch::alt};
 
-/// The keys whose `null` QEMU 2.4 to 4.1 take for an absent key.
-const ABSENT: &[&str] = &["prefix", "if"];
-
-/// The keys that the parser reads; from 2.4 the others are kept for the
-/// validation.
-const READ: &[&str] = &["enum", "prefix", "data", "if", "features"];
 #[derive(Debug, Clone, Default)]
 pub struct QapiEnum<'i> {
-    pub name: QapiString<'i>,
+    pub header: QapiHeader<'i>,
     pub data: Vec<QapiEnumValue<'i>>,
-    pub r#if: Option<QapiCond<'i>>,
     pub prefix: Option<QapiString<'i>>,
-    pub features: Option<QapiFeatures<'i>>,
-    pub doc: Option<QapiDocumentation<'i>>,
-    /// From 2.4, the keys whose values the grammar refused, for the
-    /// validation.
-    pub malformed: Malformed<'i>,
-    /// The keys of the definition's expression, in their order there.
-    pub keys: Vec<QapiString<'i>>,
-    /// The definition's expression in its schema file, from `{` to `}`.
-    pub text: &'i str,
 }
 
 impl<'i> QapiEnum<'i> {
@@ -45,38 +19,15 @@ impl<'i> QapiEnum<'i> {
     ///          '*if': COND,
     ///          '*features': FEATURES }
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let (input, doc) = opt(QapiDocumentation::parse).parse(input)?;
-        let mut s = Self { doc, ..Default::default() };
-        let start = input;
-        let mut has_data = false;
-        let (input, (_, keys)) = take_keyed_dict(alt((
-            take_kv("enum", qstring).map(|v| s.name = v),
-            read_since((2, 4, 0), take_kv("prefix", qstring))
-                .map(|v| s.prefix = Some(v)),
-            take_kv("data", take_list(take_enum_value)).map(|v| {
-                has_data = true;
-                s.data = v;
-            }),
-            read_since((2, 4, 0), take_cond).map(|v| s.r#if = Some(v)),
-            read_since((2, 4, 0), take_features).map(|v| s.features = Some(v)),
-            other_key(READ),
-            malformed_key(READ)
-                .map(|entry| keep(&mut s.malformed, ABSENT, entry)),
-        )))
-        .parse(input)?;
-        // From 2.4 the validation refuses a missing 'data'.
-        if !super::common::named(&keys, "enum", &s.name)
-            || (!has_data && super::parser_version() < (2, 4, 0))
-        {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
-        }
-        s.keys = keys;
-        s.text = expression_text(start, input);
-        Ok((input, s))
+        let (mut data, mut prefix) = (None, None);
+        let own_keys = alt((
+            take_kv("data", take_list(QapiEnumValue::parse))
+                .map(|v| data = Some(v)),
+            in_releases((2, 4, 0).., take_kv("prefix", nullable(qstring)))
+                .map(|v| prefix = v),
+        ));
+        let (rest, header) = take_definition("enum", own_keys).parse(input)?;
+        Ok((rest, Self { header, data: required(input, data)?, prefix }))
     }
 }
 
@@ -97,7 +48,7 @@ mod tests {
         // From 2.4 the validation refuses a missing 'data'.
         let (_, value) =
             QapiEnum::parse("{ 'enum': 'MissingData', 'other': [] }").unwrap();
-        assert_eq!(value.keys, ["enum", "other"]);
+        assert_eq!(value.header.keys, ["enum", "other"]);
         crate::set_parser_version((2, 3, 0));
         assert!(QapiEnum::parse("{ 'enum': 'MissingData' }").is_err());
         crate::set_parser_version((11, 1, 3));

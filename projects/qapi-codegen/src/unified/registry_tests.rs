@@ -1,7 +1,7 @@
 //! Lowering and merging releases given as schema text.
 use super::{
     lower::{VersionResult, VersionSources, lower_versions, parse_versions},
-    merge::{has_feature, merge_struct},
+    merge::merge_struct,
     registry::merge_releases,
     *,
 };
@@ -207,20 +207,17 @@ fn a_dropped_deprecation_ends_its_range() {
         let UnifiedType::Struct(merged) = &registry.types["Record"] else {
             panic!("struct")
         };
-        assert_eq!(has_feature(&merged.ir.meta, "deprecated"), present);
-        assert_eq!(
-            has_feature(&merged.ir.fields[0].meta, "deprecated"),
-            present
-        );
+        assert_eq!(merged.ir.meta.has_feature("deprecated"), present);
+        assert_eq!(merged.ir.fields[0].meta.has_feature("deprecated"), present);
     }
     let UnifiedType::Struct(merged) = &registry.types["Record"] else {
         panic!("struct")
     };
     for range in [&merged.versions, &merged.field_versions["value"]] {
-        assert_eq!(range.deprecated, Some((1, 0, 0)));
         assert_eq!(
             range.deprecated_ranges,
             [((1, 0, 0), Some((2, 0, 0))), ((3, 0, 0), None)]
+                .map(|(since, until)| Span { since, until })
         );
         assert!(range.is_deprecated((1, 0, 0)));
         assert!(!range.is_deprecated((2, 0, 0)));
@@ -710,7 +707,9 @@ fn a_command_that_shares_its_argument_struct_in_some_releases_is_one_command() {
         assert_eq!(field_names(&command.ir), ["a", "force"]);
         // Each release keeps its own arguments and flags.
         let force = &command.field_versions["force"];
-        let oob = &command.attr_versions["allow_oob"];
+        let [oob] = &command.attr_versions[&Flag::AllowOob][..] else {
+            panic!("{:?}", command.attr_versions)
+        };
         if older == shared {
             assert_eq!((force.since, force.until), ((9, 1, 0), None));
             assert_eq!((oob.since, oob.until), ((9, 0, 0), Some((9, 1, 0))));

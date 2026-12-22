@@ -1,18 +1,14 @@
 use super::{
     common::{
-        Malformed, QapiString, keep, malformed_key, other_key, qstring, qtag,
-        raw_value, take_keyed_dict,
+        Malformed, QapiString, malformed_type, other_key, qstring, qtag,
+        refused, take_keyed_dict,
     },
+    parser_version,
     qapi_cond::{QapiCond, take_cond},
     qapi_features::{QapiFeatures, take_features},
     qapi_type_ref::{QapiTypeRef, take_type_ref},
 };
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    error::{Error, ErrorKind},
-    sequence::terminated,
-};
+use nom::{IResult, Parser, branch::alt, sequence::separated_pair};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct QapiMember<'i> {
@@ -35,27 +31,17 @@ impl<'i> QapiMember<'i> {
     ///                     '*if': COND,
     ///                     '*features': FEATURES }
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let start = input;
-        let (input, mut member) = alt((
-            Self::simple_parser,
-            Self::complex_parser,
-            Self::malformed_parser,
+        let (rest, mut member) = alt((
+            separated_pair(qstring, qtag(":"), QapiTypeRef::parse)
+                .map(|(name, r#type)| Self { name, r#type, ..Self::default() }),
+            Self::dictionary_form,
+            malformed_type.map(|(name, malformed)| Self {
+                name,
+                malformed,
+                ..Self::default()
+            }),
         ))
         .parse(input)?;
-        // The validation refuses a dictionary without 'type', and from 2.4
-        // an empty name.
-        let lenient = super::parser_version() >= (2, 4, 0);
-        if (member.name.is_empty() && !lenient)
-            || (member.r#type == QapiTypeRef::Unset
-                && member.keys.is_none()
-                && member.malformed.is_empty())
-        {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
-        }
         if member.name.starts_with('*') {
             member.optional = true;
             member.name = match member.name {
@@ -67,63 +53,31 @@ impl<'i> QapiMember<'i> {
                 }
             };
         }
-        if member.name.is_empty() && !lenient {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Verify)));
+        // From 2.4 the validation refuses an empty name.
+        if member.name.is_empty() && parser_version() < (2, 4, 0) {
+            return Err(refused(input));
         }
-        Ok((input, member))
+        Ok((rest, member))
     }
 
-    /// From 2.4, STRING : VALUE of another shape, which the validation
-    /// refuses as the member's type.
-    fn malformed_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let mut s = Self::default();
-        let (input, (name, _, value)) =
-            (qstring, qtag(":"), raw_value).parse(input)?;
-        s.name = name;
-        s.malformed.push(("type".into(), value));
-        Ok((input, s))
-    }
-
-    /// STRING : TYPE-REF
-    fn simple_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let mut s = Self::default();
-        let name_parser = terminated(qstring, qtag(":")).map(|v| s.name = v);
-        let type_parser = QapiTypeRef::parse.map(|v| s.r#type = v);
-        let (input, _) = (name_parser, type_parser).parse(input)?;
-        Ok((input, s))
-    }
-
-    /// STRING : { 'type': TYPE-REF,
-    ///            '*if': COND,
-    ///            '*features': FEATURES }
-    fn complex_parser(input: &'i str) -> IResult<&'i str, Self> {
+    fn dictionary_form(input: &'i str) -> IResult<&'i str, Self> {
         // From 2.4 to 3.1 a dictionary is an anonymous struct, which the
         // validation refuses.
-        if ((2, 4, 0)..(4, 0, 0)).contains(&super::parser_version()) {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
+        if ((2, 4, 0)..(4, 0, 0)).contains(&parser_version()) {
+            return Err(refused(input));
         }
-        let mut s = Self::default();
-        let name_parser = terminated(qstring, qtag(":")).map(|v| s.name = v);
-        let type_parser = take_type_ref.map(|v| s.r#type = v);
-        let cond_parser = take_cond.map(|v| s.r#if = Some(v));
-        let features_parser = take_features.map(|v| s.features = Some(v));
-        const READ: &[&str] = &["type", "if", "features"];
-        let other = other_key(READ);
-        let malformed = malformed_key(READ)
-            .map(|entry| keep(&mut s.malformed, &["if"], entry));
-        let (input, (_, (_, keys))) = (
-            name_parser,
-            take_keyed_dict(alt((
-                features_parser,
-                type_parser,
-                cond_parser,
-                other,
-                malformed,
-            ))),
-        )
-            .parse(input)?;
+        let (rest, (name, _)) = (qstring, qtag(":")).parse(input)?;
+        let mut s = Self { name, ..Self::default() };
+        // The validation refuses a dictionary without 'type'.
+        let (rest, (_, keys)) = take_keyed_dict(alt((
+            take_type_ref.map(|v| s.r#type = v),
+            take_cond.map(|v| s.r#if = v),
+            take_features.map(|v| s.features = Some(v)),
+            other_key(&mut s.malformed),
+        )))
+        .parse(rest)?;
         s.keys = Some(keys);
-        Ok((input, s))
+        Ok((rest, s))
     }
 }
 

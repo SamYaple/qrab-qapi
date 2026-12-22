@@ -89,7 +89,7 @@ fn pre_formal_docs_remain_comments_and_keep_recognized_sections() {
         ))
     );
     assert!(schema.iter().any(
-        |token| matches!(token, qapi_codegen::QapiSchemaToken::Struct(value) if value.doc.is_some())
+        |token| matches!(token, qapi_codegen::QapiSchemaToken::Struct(value) if value.header.doc.is_some())
     ));
     assert!(parse_schema_with_version(input, (2, 9, 0)).is_err());
 }
@@ -193,12 +193,12 @@ for expr in QAPISchemaParser(sys.argv[2]).exprs:
     {
         for token in parse_schema_with_version(&content, version).unwrap() {
             let doc = match token {
-                QapiSchemaToken::Enum(value) => value.doc,
-                QapiSchemaToken::Struct(value) => value.doc,
-                QapiSchemaToken::Union(value) => value.doc,
-                QapiSchemaToken::Alternate(value) => value.doc,
-                QapiSchemaToken::Command(value) => value.doc,
-                QapiSchemaToken::Event(value) => value.doc,
+                QapiSchemaToken::Enum(value) => value.header.doc,
+                QapiSchemaToken::Struct(value) => value.header.doc,
+                QapiSchemaToken::Union(value) => value.header.doc,
+                QapiSchemaToken::Alternate(value) => value.header.doc,
+                QapiSchemaToken::Command(value) => value.header.doc,
+                QapiSchemaToken::Event(value) => value.header.doc,
                 _ => continue,
             };
             if let Some(doc) = doc {

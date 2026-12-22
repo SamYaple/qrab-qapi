@@ -164,7 +164,7 @@ impl From<LowerError> for SchemaError {
             }
             error => return SchemaErrorKind::Lower(error).into(),
         };
-        SchemaErrorKind::Unsupported { construct }.into()
+        unsupported(construct)
     }
 }
 
@@ -928,26 +928,24 @@ fn arrows(pending: &[(String, String)]) -> String {
 
 pub(crate) type SchemaResult<T = ()> = Result<T, SchemaError>;
 
-/// Fail with `kind` unless `condition` holds.
-pub(crate) fn require(
+/// Fail with `error` unless `condition` holds.
+pub(crate) fn require<E: Into<SchemaError>>(
     condition: bool,
-    kind: impl FnOnce() -> SchemaErrorKind,
+    error: impl FnOnce() -> E,
 ) -> SchemaResult {
-    if condition { Ok(()) } else { Err(kind().into()) }
+    if condition { Ok(()) } else { Err(error().into()) }
+}
+
+/// The error for a construct that the release's QEMU accepts but the IR
+/// cannot represent.
+pub(crate) fn unsupported(construct: Construct) -> SchemaError {
+    SchemaErrorKind::Unsupported { construct }.into()
 }
 
 /// The kind and name of a definition, as [`SchemaError::definition`] names it.
 pub(crate) fn definition(token: &QapiSchemaToken<'_>) -> Option<String> {
-    let (kind, name) = match token {
-        QapiSchemaToken::Enum(value) => ("enum", value.name.as_ref()),
-        QapiSchemaToken::Struct(value) => ("struct", value.name.as_ref()),
-        QapiSchemaToken::Union(value) => ("union", value.name.as_ref()),
-        QapiSchemaToken::Alternate(value) => ("alternate", value.name.as_ref()),
-        QapiSchemaToken::Command(value) => ("command", value.name.as_ref()),
-        QapiSchemaToken::Event(value) => ("event", value.name.as_ref()),
-        _ => return None,
-    };
-    Some(format!("{kind} '{name}'"))
+    let (kind, header) = token.definition()?;
+    Some(format!("{} '{}'", kind.as_str(), header.name))
 }
 
 /// Locate schema errors as they propagate out of a definition.

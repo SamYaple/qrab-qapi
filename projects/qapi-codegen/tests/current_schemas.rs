@@ -4,6 +4,7 @@
 //! trees.
 use qapi_codegen::{
     QapiSchemaToken, parse_schema, parse_schema_with_version,
+    qapi_ir::Flag,
     read_schema_with_version,
     unified::{
         RegistryError, UnifiedRegistry, UnifiedType, Version,
@@ -87,12 +88,12 @@ for expr in parser.exprs:
     {
         for token in parse_schema_with_version(&content, version).unwrap() {
             let (kind, name) = match token {
-                QapiSchemaToken::Enum(v) => ("enum", v.name),
-                QapiSchemaToken::Struct(v) => ("struct", v.name),
-                QapiSchemaToken::Union(v) => ("union", v.name),
-                QapiSchemaToken::Alternate(v) => ("alternate", v.name),
-                QapiSchemaToken::Command(v) => ("command", v.name),
-                QapiSchemaToken::Event(v) => ("event", v.name),
+                QapiSchemaToken::Enum(v) => ("enum", v.header.name),
+                QapiSchemaToken::Struct(v) => ("struct", v.header.name),
+                QapiSchemaToken::Union(v) => ("union", v.header.name),
+                QapiSchemaToken::Alternate(v) => ("alternate", v.header.name),
+                QapiSchemaToken::Command(v) => ("command", v.header.name),
+                QapiSchemaToken::Event(v) => ("event", v.header.name),
                 _ => continue,
             };
             assert!(
@@ -462,7 +463,10 @@ fn simple_union_layout_lifetimes_follow_each_types_actual_transition() {
         let UnifiedType::Struct(value) = &registry.types[name] else {
             panic!("missing {name}")
         };
-        assert_eq!(value.attr_versions["simple_union"].until, Some(until));
+        let [run] = &value.attr_versions[&Flag::SimpleUnion][..] else {
+            panic!("{name}: {:?}", value.attr_versions)
+        };
+        assert_eq!(run.until, Some(until));
     }
 }
 

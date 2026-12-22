@@ -8,8 +8,8 @@
 //! with the definition's types [`connect`] and [`check_described`], which
 //! from 9.0 runs after every definition's types instead.
 use crate::{
-    MembersOrRef, QapiFeatures, QapiMembers, QapiPragma, QapiSchema,
-    QapiSchemaToken,
+    MembersOrRef, QapiFeatures, QapiHeader, QapiMembers, QapiPragma,
+    QapiSchema, QapiSchemaToken,
     parsers::doc_comment::{self, Describe},
     unified::{
         SchemaContext, SchemaError, SchemaErrorKind, SchemaResult, require,
@@ -34,22 +34,17 @@ pub(crate) fn resolve_legacy(schemas: &mut [(&Path, QapiSchema<'_>)]) {
     }
     for (_, schema) in schemas {
         let undocumented: HashSet<_> = schema
-            .0
             .iter()
-            .filter(|token| token.documentation().is_none())
-            .filter_map(|token| token.definition_name().map(str::to_owned))
+            .filter_map(QapiSchemaToken::header)
+            .filter(|header| header.doc.is_none())
+            .map(|header| header.name.to_string())
             .collect();
         let mut pending = HashMap::new();
-        for token in &mut schema.0 {
-            let Some(name) = token.definition_name().map(str::to_owned) else {
-                continue;
-            };
-            let Some(slot) = token.documentation_mut() else {
-                continue;
-            };
+        for header in schema.iter_mut().filter_map(QapiSchemaToken::header_mut)
+        {
             // The first comment that names a target moves; later ones stay.
-            if let Some(doc) = slot.take_if(|doc| {
-                doc.name != name
+            if let Some(doc) = header.doc.take_if(|doc| {
+                doc.name != header.name
                     && undocumented.contains(doc.name)
                     && !pending.contains_key(doc.name)
             }) {
@@ -58,15 +53,10 @@ pub(crate) fn resolve_legacy(schemas: &mut [(&Path, QapiSchema<'_>)]) {
         }
         // Before 2.4 a type and a command may share a name: the comment
         // goes to the one without documentation.
-        for token in &mut schema.0 {
-            let Some(name) = token.definition_name().map(str::to_owned) else {
-                continue;
-            };
-            if let Some(slot) =
-                token.documentation_mut().filter(|slot| slot.is_none())
-                && let Some(doc) = pending.remove(name.as_str())
-            {
-                *slot = Some(doc);
+        for header in schema.iter_mut().filter_map(QapiSchemaToken::header_mut)
+        {
+            if header.doc.is_none() {
+                header.doc = pending.remove(header.name.as_ref());
             }
         }
     }
@@ -140,7 +130,7 @@ fn describes(descriptions: &[(String, &str)], name: &str) -> bool {
 
 /// A definition's documentation as QEMU's parser reads it.
 fn comment<'i>(token: &QapiSchemaToken<'i>) -> Option<DocComment<'i>> {
-    let doc = token.documentation()?;
+    let doc = token.header()?.doc.as_ref()?;
     let mut comment = DocComment::default();
     // The file has parsed, so the comment reads without a fault.
     doc_comment::read(doc.text, &mut comment).ok()?;
@@ -185,9 +175,7 @@ pub(crate) fn check_required(
 
 /// From 2.9, a definition's documentation must name the definition.
 pub(crate) fn check_symbol(token: &QapiSchemaToken<'_>) -> SchemaResult {
-    let (Some(name), Some(doc)) =
-        (token.definition_name(), token.documentation())
-    else {
+    let Some(QapiHeader { name, doc: Some(doc), .. }) = token.header() else {
         return Ok(());
     };
     if crate::parser_version() < (2, 9, 0) || comment(token).is_none() {
@@ -195,7 +183,7 @@ pub(crate) fn check_symbol(token: &QapiSchemaToken<'_>) -> SchemaResult {
     }
     require(doc.name == name, || SchemaErrorKind::DocumentationSymbol {
         documented: doc.name.to_owned(),
-        name: name.to_owned(),
+        name: name.to_string(),
     })
 }
 
@@ -206,7 +194,7 @@ pub(crate) fn check_sections(
     content: &str,
 ) -> SchemaResult {
     let version = crate::parser_version();
-    if version < (2, 9, 0) || token.definition_name().is_none() {
+    if version < (2, 9, 0) {
         return Ok(());
     }
     let Some(comment) = comment(token) else {
@@ -280,6 +268,7 @@ fn connected<'a>(token: &'a QapiSchemaToken<'_>) -> Option<Vec<Connected<'a>>> {
     let version = crate::parser_version();
     let modern = version >= (4, 2, 0);
     let mut connected = Vec::new();
+    features(token.header()?.features.as_ref(), &mut connected);
     let arguments = |data: &'a Option<MembersOrRef<'_>>,
                      connected: &mut Vec<Connected<'a>>| {
         if let Some(MembersOrRef::Members(fields)) = data
@@ -293,12 +282,10 @@ fn connected<'a>(token: &'a QapiSchemaToken<'_>) -> Option<Vec<Connected<'a>>> {
     };
     let checked = match token {
         QapiSchemaToken::Struct(value) => {
-            features(value.features.as_ref(), &mut connected);
             members(&value.data, &mut connected);
             true
         }
         QapiSchemaToken::Enum(value) => {
-            features(value.features.as_ref(), &mut connected);
             for member in &value.data {
                 connected.push(Connected::Member {
                     role: "value",
@@ -309,14 +296,12 @@ fn connected<'a>(token: &'a QapiSchemaToken<'_>) -> Option<Vec<Connected<'a>>> {
             modern
         }
         QapiSchemaToken::Alternate(value) => {
-            features(value.features.as_ref(), &mut connected);
             connected.extend(value.data.iter().map(|branch| {
                 Connected::Member { role: "branch", name: &branch.name }
             }));
             true
         }
         QapiSchemaToken::Union(value) => {
-            features(value.features.as_ref(), &mut connected);
             if let MembersOrRef::Members(fields) = &value.base {
                 members(fields, &mut connected);
             }
@@ -328,13 +313,9 @@ fn connected<'a>(token: &'a QapiSchemaToken<'_>) -> Option<Vec<Connected<'a>>> {
             true
         }
         QapiSchemaToken::Command(value) => {
-            features(value.features.as_ref(), &mut connected);
             arguments(&value.data, &mut connected)
         }
-        QapiSchemaToken::Event(value) => {
-            features(value.features.as_ref(), &mut connected);
-            arguments(&value.data, &mut connected)
-        }
+        QapiSchemaToken::Event(value) => arguments(&value.data, &mut connected),
         _ => false,
     };
     checked.then_some(connected)
@@ -421,8 +402,11 @@ pub(crate) fn check_described<'i>(
     if version < (2, 9, 0) {
         return Ok(());
     }
-    let (Some(doc), Some(comment), Some(connected)) =
-        (token.documentation(), comment(token), connected(token))
+    let (
+        Some(QapiHeader { doc: Some(doc), .. }),
+        Some(comment),
+        Some(connected),
+    ) = (token.header(), comment(token), connected(token))
     else {
         return Ok(());
     };
@@ -484,11 +468,11 @@ mod tests {
             schema
                 .0
                 .iter()
-                .filter_map(|token| {
-                    let name = token.definition_name()?.to_owned();
+                .filter_map(QapiSchemaToken::header)
+                .map(|header| {
                     let doc =
-                        token.documentation().map(|doc| doc.body.join("\n"));
-                    Some((name, doc))
+                        header.doc.as_ref().map(|doc| doc.body.join("\n"));
+                    (header.name.to_string(), doc)
                 })
                 .collect()
         })
@@ -967,12 +951,8 @@ mod tests {
                 .1
                 .0
                 .iter()
-                .filter_map(|token| {
-                    Some((
-                        token.definition_name()?,
-                        token.documentation().is_some(),
-                    ))
-                })
+                .filter_map(QapiSchemaToken::header)
+                .map(|header| (header.name.as_ref(), header.doc.is_some()))
                 .collect();
             assert_eq!(documented, [("Helper", false), ("Backend", true)]);
         });
@@ -1004,12 +984,8 @@ mod tests {
                 .1
                 .0
                 .iter()
-                .filter_map(|token| {
-                    Some((
-                        token.definition_name()?,
-                        token.documentation().is_some(),
-                    ))
-                })
+                .filter_map(QapiSchemaToken::header)
+                .map(|header| (header.name.as_ref(), header.doc.is_some()))
                 .collect();
             assert_eq!(names, [("Helper", false), ("Backend", true)]);
         });

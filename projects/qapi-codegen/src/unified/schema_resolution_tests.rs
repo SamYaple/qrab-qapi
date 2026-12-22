@@ -1,4 +1,4 @@
-use super::{lower::process_version_schema, merge::has_feature, *};
+use super::{lower::process_version_schema, *};
 
 /// Read a fixture under the 11.1.3 grammar or that of an older `version`,
 /// restoring the caller's grammar.
@@ -597,7 +597,7 @@ fn legacy_alternate_lowers_to_a_bare_value_enum_without_the_ignored_features() {
             .unwrap();
     assert!(!structs.contains_key("Ref"));
     let value = &enums["Ref"];
-    assert!(!has_feature(&value.meta, "deprecated"));
+    assert!(!value.meta.has_feature("deprecated"));
     assert!(!value.meta.attributes.contains(&Attribute::new("union_branch")));
 }
 

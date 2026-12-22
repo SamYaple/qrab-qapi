@@ -1,12 +1,10 @@
 use super::{
-    common::{QapiString, qstring, take_list},
-    parser_version,
+    common::{QapiString, in_releases, qstring, take_kv, take_list},
     qapi_members::QapiMembers,
 };
 use nom::{IResult, Parser, branch::alt};
 
 pub(crate) fn take_type_ref(input: &str) -> IResult<&str, QapiTypeRef<'_>> {
-    use super::common::take_kv;
     take_kv("type", QapiTypeRef::parse).parse(input)
 }
 
@@ -21,43 +19,15 @@ pub enum QapiTypeRef<'i> {
 }
 
 impl<'i> QapiTypeRef<'i> {
-    /// Dispatches to the correct versioned parser.
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
+        let array = take_list(qstring).map_opt(|items| {
+            <[_; 1]>::try_from(items).ok().map(|[name]| Self::ArrayRef(name))
+        });
         // Until 4.0 a dictionary in place of a type is an anonymous
         // struct, which the validation refuses from 2.4 where QEMU does;
         // 4.0 made `{ 'type': ... }` the long form of a member.
-        let v = parser_version();
-        if v < (4, 0, 0) {
-            Self::parse_v1(input)
-        } else {
-            Self::parse_v2(input)
-        }
-    }
-
-    /// Before 4.0: a string, an array, or an anonymous struct.
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        use super::qapi_members::take_members;
-        let array_parser =
-            take_list(qstring).map_opt(|items| match items.as_slice() {
-                [name] => Some(name.clone()),
-                _ => None,
-            });
-        alt((
-            qstring.map(Self::Ref),
-            array_parser.map(Self::ArrayRef),
-            take_members.map(Self::InlineStruct),
-        ))
-        .parse(input)
-    }
-
-    /// From 4.0: only a string or an array.
-    pub(crate) fn parse_v2(input: &'i str) -> IResult<&'i str, Self> {
-        let array_parser =
-            take_list(qstring).map_opt(|items| match items.as_slice() {
-                [name] => Some(name.clone()),
-                _ => None,
-            });
-        alt((qstring.map(Self::Ref), array_parser.map(Self::ArrayRef)))
+        let anonymous = in_releases(..(4, 0, 0), QapiMembers::parse);
+        alt((qstring.map(Self::Ref), array, anonymous.map(Self::InlineStruct)))
             .parse(input)
     }
 }
@@ -97,19 +67,19 @@ mod tests {
     }
 
     #[test]
-    fn test_inline_struct_not_parsed_in_v2() {
+    fn test_inline_struct_not_parsed_from_4_0() {
         set_parser_version((10, 2, 0));
         let input = "{ 'major': 'int', 'minor': 'int' }";
         let result = QapiTypeRef::parse(input);
-        assert!(result.is_err(), "v2 should not accept inline structs");
+        assert!(result.is_err(), "10.2 should not accept inline structs");
     }
 
     #[test]
-    fn test_inline_struct_parsed_in_v1() {
+    fn test_inline_struct_parsed_before_4_0() {
         set_parser_version((3, 1, 0));
         let input = "{ 'major': 'int', 'minor': 'int' }";
         let result = QapiTypeRef::parse(input);
-        assert!(result.is_ok(), "v1 should accept inline structs");
+        assert!(result.is_ok(), "3.1 should accept inline structs");
         let (rem, parsed) = result.unwrap();
         assert_eq!(rem, "");
         match parsed {

@@ -1,26 +1,24 @@
-use super::common::{QapiString, expression_text, qstring, qtag, take_kv};
+use super::common::{
+    QapiString, expression_text, in_releases, qstring, qtag, take_kv,
+};
 use nom::{IResult, Parser, sequence::delimited};
 
-/// An include directive: the file name it gives, and its text in its
-/// schema file, from `{` to `}`.
+/// An include directive.
 #[derive(Debug, Clone)]
-pub struct QapiInclude<'i>(pub QapiString<'i>, pub &'i str);
+pub struct QapiInclude<'i> {
+    /// The file it names, relative to its own.
+    pub file: QapiString<'i>,
+    /// The directive in its schema file, from `{` to `}`.
+    pub text: &'i str,
+}
+
 impl<'i> QapiInclude<'i> {
     /// INCLUDE = { 'include': STRING }, from 2.1: earlier releases skip it.
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        if super::parser_version() < (2, 1, 0) {
-            let error =
-                nom::error::Error::new(input, nom::error::ErrorKind::Tag);
-            return Err(nom::Err::Error(error));
-        }
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let (rest, name) =
-            delimited(qtag("{"), take_kv("include", qstring), qtag("}"))
-                .parse(input)?;
-        Ok((rest, Self(name, expression_text(input, rest))))
+        let directive =
+            delimited(qtag("{"), take_kv("include", qstring), qtag("}"));
+        let (rest, file) = in_releases((2, 1, 0).., directive).parse(input)?;
+        Ok((rest, Self { file, text: expression_text(input, rest) }))
     }
 }
 

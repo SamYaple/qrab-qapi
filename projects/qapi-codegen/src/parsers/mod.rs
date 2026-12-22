@@ -1,10 +1,6 @@
 pub mod common;
 pub(crate) mod doc_comment;
 pub(crate) mod qapi_alternate;
-pub(crate) mod qapi_alternative;
-pub(crate) mod qapi_alternatives;
-pub(crate) mod qapi_branch;
-pub(crate) mod qapi_branches;
 pub(crate) mod qapi_command;
 pub(crate) mod qapi_cond;
 pub(crate) mod qapi_documentation;
@@ -13,6 +9,7 @@ pub(crate) mod qapi_enum_value;
 pub(crate) mod qapi_event;
 pub(crate) mod qapi_feature;
 pub(crate) mod qapi_features;
+pub(crate) mod qapi_header;
 pub(crate) mod qapi_include;
 pub(crate) mod qapi_member;
 pub(crate) mod qapi_members;
@@ -22,6 +19,7 @@ pub(crate) mod qapi_struct;
 pub(crate) mod qapi_type_ref;
 pub(crate) mod qapi_union;
 pub(crate) mod qapi_variant;
+pub(crate) mod qapi_variants;
 
 use std::cell::Cell;
 
@@ -29,15 +27,14 @@ thread_local! {
     static PARSER_VERSION: Cell<(u32, u32, u32)> = const { Cell::new((99, 0, 0)) };
 }
 
-/// Set the QEMU schema version for parser dispatch. Each parser's `parse()`
-/// uses this to select the correct versioned parser. Prefer
-/// `with_parser_version` for operations that should restore the caller's
-/// grammar.
+/// Set the QEMU release whose grammar the parsers follow: each reads it for
+/// the rules that changed between releases. Prefer `with_parser_version` for
+/// operations that should restore the caller's grammar.
 pub fn set_parser_version(v: (u32, u32, u32)) {
     PARSER_VERSION.with(|c| c.set(v));
 }
 
-/// Get the current QEMU schema version for parser dispatch.
+/// Get the QEMU release whose grammar the parsers follow.
 pub fn parser_version() -> (u32, u32, u32) {
     PARSER_VERSION.with(|c| c.get())
 }

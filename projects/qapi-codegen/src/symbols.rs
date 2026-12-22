@@ -2,8 +2,8 @@
 use crate::{
     QapiSchema, QapiSchemaToken,
     qapi_ir::{
-        Attribute, Enum, EnumVariantKind, Metadata, Struct, rustify_name,
-        rustify_type,
+        Enum, EnumVariantKind, Metadata, SchemaItem, Struct, first_free,
+        rustify_name, rustify_type,
     },
     unified::Version,
 };
@@ -19,16 +19,12 @@ enum Kind {
 /// The kind of a type definition, which one Rust symbol keeps for a run of
 /// releases.
 fn kind(token: &QapiSchemaToken<'_>) -> Option<Kind> {
-    Some(match token {
-        QapiSchemaToken::Enum(_) => Kind::Enum,
-        QapiSchemaToken::Struct(_) => Kind::Object,
-        QapiSchemaToken::Alternate(_) => Kind::Alternate,
-        QapiSchemaToken::Union(value) if value.legacy_alternate => {
-            Kind::Alternate
-        }
-        QapiSchemaToken::Union(_) => Kind::Object,
-        _ => return None,
-    })
+    match token.kind()? {
+        SchemaItem::Enum => Some(Kind::Enum),
+        SchemaItem::Struct | SchemaItem::Union => Some(Kind::Object),
+        SchemaItem::Alternate => Some(Kind::Alternate),
+        SchemaItem::Command | SchemaItem::Event => None,
+    }
 }
 
 /// What a planned name stands for. A type and a command may share a name,
@@ -222,13 +218,8 @@ impl SchemaNames {
     /// Take the first of `{preferred}Generated`, `{preferred}Generated2`, ...
     /// that no claim holds.
     fn take_generated(&mut self, preferred: &str, owner: Owner) -> String {
-        let base = format!("{preferred}Generated");
-        let mut name = base.clone();
-        let mut suffix = 2;
-        while self.owners.contains_key(&name) {
-            name = format!("{base}{suffix}");
-            suffix += 1;
-        }
+        let free = |name: &str| !self.owners.contains_key(name);
+        let name = first_free(format!("{preferred}Generated"), free);
         self.owners.insert(name.clone(), owner);
         name
     }
@@ -532,13 +523,14 @@ impl SchemaNames {
         })
     }
 
-    pub fn historical_command(&self, name: &str) -> Option<String> {
+    pub fn command_name(&self, name: &str) -> String {
         self.command_runs
             .get(name)
             .and_then(|runs| runs.range(..=crate::parser_version()).next_back())
             .map(|(_, name)| name)
             .filter(|name| !name.is_empty())
             .cloned()
+            .unwrap_or_else(|| self.command_root(name))
     }
 
     pub fn event_name(&self, name: &str) -> String {
@@ -583,14 +575,14 @@ impl SchemaNames {
     /// Give the lowered release the planned Rust names: a type whose name the
     /// plan changed keeps its QAPI name as its `name` attribute, and the
     /// lowering's own items lose their [`SYNTHESIZED`] mark. References follow.
-    pub fn rewrite_types(
+    pub fn rewrite_types<'a>(
         &self,
-        declared: &HashSet<String>,
+        declared: impl IntoIterator<Item = &'a String>,
         enums: &mut HashMap<String, Enum>,
         structs: &mut HashMap<String, Struct>,
     ) {
         let assigned: HashMap<_, _> = declared
-            .iter()
+            .into_iter()
             .map(|name| (name.as_str(), self.type_name(name)))
             .collect();
         // A reference resolves to the declared type even where the name spells
@@ -608,12 +600,8 @@ impl SchemaNames {
             if assigned
                 .get(name.as_str())
                 .is_some_and(|assigned| *assigned != rustify_name(name))
-                && !meta
-                    .attributes
-                    .iter()
-                    .any(|attr| matches!(attr, Attribute::Item { name, .. } if name == "name"))
             {
-                meta.attributes.push(Attribute::with_value("name", &*name));
+                meta.keep_wire_name(name);
             }
             reference(name);
         };
@@ -632,24 +620,12 @@ impl SchemaNames {
             }
         }
     }
-
-    pub fn declared_names<'a>(
-        schemas: &[(&std::path::Path, QapiSchema<'a>)],
-    ) -> HashSet<String> {
-        schemas
-            .iter()
-            .flat_map(|(_, schema)| &schema.0)
-            .filter(|token| kind(token).is_some())
-            .filter_map(QapiSchemaToken::definition_name)
-            .map(str::to_owned)
-            .collect()
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::qapi_ir::StructField;
+    use crate::qapi_ir::{Attribute, StructField};
 
     fn planned(releases: &[(Version, &str)]) -> SchemaNames {
         let mut symbols = SchemaNames::default();
@@ -674,10 +650,7 @@ mod tests {
                 let key = |what: &str| format!("{version:?} {what} {name}");
                 match &token {
                     QapiSchemaToken::Command(_) => {
-                        let request = plan
-                            .historical_command(name)
-                            .unwrap_or_else(|| plan.command_root(name));
-                        symbols.insert(key("request"), request);
+                        symbols.insert(key("request"), plan.command_name(name));
                         let role = plan.role(&format!(
                             "{}Command",
                             plan.command_root(name)

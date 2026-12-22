@@ -1,5 +1,9 @@
 use super::{
-    common::{is_whitespace, line_ending, lines, qcomment, whitespace1},
+    common::{
+        any_comment, expression_text, in_releases, is_whitespace, line_ending,
+        lines, qcomment, refused, top_level_expression, whitespace1,
+    },
+    parser_version,
     qapi_alternate::QapiAlternate,
     qapi_command::QapiCommand,
     qapi_documentation::{
@@ -7,21 +11,19 @@ use super::{
     },
     qapi_enum::QapiEnum,
     qapi_event::QapiEvent,
+    qapi_header::QapiHeader,
     qapi_include::QapiInclude,
     qapi_pragma::QapiPragma,
     qapi_struct::QapiStruct,
     qapi_union::QapiUnion,
     vec_newtype,
 };
+use crate::qapi_ir::SchemaItem;
 use nom::{
     IResult, Parser, branch::alt, bytes::complete::tag,
     character::complete::space0, combinator::recognize, multi::many0,
     sequence::terminated,
 };
-
-pub(crate) fn take_schema(input: &str) -> IResult<&str, QapiSchema<'_>> {
-    QapiSchema::parse(input)
-}
 
 #[derive(Debug, Clone)]
 pub enum QapiSchemaToken<'i> {
@@ -47,55 +49,57 @@ pub enum QapiSchemaToken<'i> {
 }
 
 impl<'i> QapiSchemaToken<'i> {
-    pub(crate) fn definition_name(&self) -> Option<&str> {
+    /// The kind that a definition's keyword names, and what every definition
+    /// has.
+    pub(crate) fn definition(&self) -> Option<(SchemaItem, &QapiHeader<'i>)> {
+        Some(match self {
+            Self::Alternate(value) => (SchemaItem::Alternate, &value.header),
+            Self::Command(value) => (SchemaItem::Command, &value.header),
+            Self::Enum(value) => (SchemaItem::Enum, &value.header),
+            Self::Event(value) => (SchemaItem::Event, &value.header),
+            Self::Struct(value) => (SchemaItem::Struct, &value.header),
+            Self::Union(value) => (SchemaItem::Union, &value.header),
+            _ => return None,
+        })
+    }
+
+    /// The kind of a definition: what its keyword names, but for a legacy
+    /// alternate, whose keyword is `'union'`.
+    pub(crate) fn kind(&self) -> Option<SchemaItem> {
         match self {
-            Self::Alternate(value) => Some(value.name.as_ref()),
-            Self::Command(value) => Some(value.name.as_ref()),
-            Self::Enum(value) => Some(value.name.as_ref()),
-            Self::Event(value) => Some(value.name.as_ref()),
-            Self::Struct(value) => Some(value.name.as_ref()),
-            Self::Union(value) => Some(value.name.as_ref()),
+            Self::Union(value) if value.legacy_alternate => {
+                Some(SchemaItem::Alternate)
+            }
+            _ => self.definition().map(|(kind, _)| kind),
+        }
+    }
+
+    /// What every definition has, if the token is one.
+    pub(crate) fn header(&self) -> Option<&QapiHeader<'i>> {
+        self.definition().map(|(_, header)| header)
+    }
+
+    pub(crate) fn header_mut(&mut self) -> Option<&mut QapiHeader<'i>> {
+        match self {
+            Self::Alternate(value) => Some(&mut value.header),
+            Self::Command(value) => Some(&mut value.header),
+            Self::Enum(value) => Some(&mut value.header),
+            Self::Event(value) => Some(&mut value.header),
+            Self::Struct(value) => Some(&mut value.header),
+            Self::Union(value) => Some(&mut value.header),
             _ => None,
         }
+    }
+
+    pub(crate) fn definition_name(&self) -> Option<&str> {
+        self.header().map(|header| header.name.as_ref())
     }
 
     /// The definition's expression in its schema file.
     pub(crate) fn definition_text(&self) -> Option<&'i str> {
         match self {
-            Self::Alternate(value) => Some(value.text),
-            Self::Command(value) => Some(value.text),
-            Self::Enum(value) => Some(value.text),
-            Self::Event(value) => Some(value.text),
-            Self::Struct(value) => Some(value.text),
-            Self::Union(value) => Some(value.text),
             Self::NoMetatype(text) => Some(text),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn documentation_mut(
-        &mut self,
-    ) -> Option<&mut Option<QapiDocumentation<'i>>> {
-        match self {
-            Self::Alternate(value) => Some(&mut value.doc),
-            Self::Command(value) => Some(&mut value.doc),
-            Self::Enum(value) => Some(&mut value.doc),
-            Self::Event(value) => Some(&mut value.doc),
-            Self::Struct(value) => Some(&mut value.doc),
-            Self::Union(value) => Some(&mut value.doc),
-            _ => None,
-        }
-    }
-
-    pub(crate) fn documentation(&self) -> Option<&QapiDocumentation<'i>> {
-        match self {
-            Self::Alternate(value) => value.doc.as_ref(),
-            Self::Command(value) => value.doc.as_ref(),
-            Self::Enum(value) => value.doc.as_ref(),
-            Self::Event(value) => value.doc.as_ref(),
-            Self::Struct(value) => value.doc.as_ref(),
-            Self::Union(value) => value.doc.as_ref(),
-            _ => None,
+            _ => self.header().map(|header| header.text),
         }
     }
 }
@@ -108,10 +112,6 @@ impl<'i> QapiSchemaToken<'i> {
 pub struct QapiSchema<'i>(pub Vec<QapiSchemaToken<'i>>);
 impl<'i> QapiSchema<'i> {
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
         let mut token_parser = alt((
             whitespace1.map(|_| QapiSchemaToken::EmptyLines),
             QapiSectionDocumentation::parse.map(QapiSchemaToken::Doc),
@@ -129,7 +129,7 @@ impl<'i> QapiSchema<'i> {
             invalid_documentation,
             // Bare ## separator (not followed by doc content, common in v2.x)
             bare_doc_separator.map(|_| QapiSchemaToken::EmptyLines),
-            legacy_comment.map(QapiSchemaToken::Comment),
+            in_releases(..(2, 9, 0), any_comment).map(QapiSchemaToken::Comment),
             ignored_expression,
         ));
         many0(|input| token_parser.parse(input)).map(Self).parse(input)
@@ -145,49 +145,27 @@ impl<'i> QapiSchema<'i> {
 /// From 2.4, an object without a metatype or directive key, which QEMU
 /// refuses only with the definitions' checks.
 fn ignored_expression(input: &str) -> IResult<&str, QapiSchemaToken<'_>> {
-    let version = super::parser_version();
-    let metas: &[&str] = if version >= (2, 9, 0) {
-        &[
-            "enum",
-            "struct",
-            "union",
-            "alternate",
-            "command",
-            "event",
-            "include",
-            "pragma",
-        ]
-    } else if version >= (2, 4, 0) {
-        &["enum", "struct", "union", "alternate", "command", "event", "include"]
-    } else if version >= (2, 1, 0) {
-        &["enum", "type", "union", "command", "event", "include"]
-    } else {
-        &["enum", "type", "union", "command"]
+    let version = parser_version();
+    let Ok((Some(keys), rest)) = top_level_expression(input) else {
+        return Err(refused(input));
     };
-    let refuse = || {
-        nom::Err::Error(nom::error::Error::new(
-            input,
-            nom::error::ErrorKind::Tag,
-        ))
+    let read = keys.iter().any(|key| match key.as_ref() {
+        "enum" | "union" | "command" => true,
+        "type" => version < (2, 4, 0),
+        "event" | "include" => version >= (2, 1, 0),
+        "struct" | "alternate" => version >= (2, 4, 0),
+        "pragma" => version >= (2, 9, 0),
+        _ => false,
+    });
+    let text = expression_text(input, rest).trim_end_matches(is_whitespace);
+    let token = match (version >= (2, 4, 0), read) {
+        // The grammar of the definition or directive refuses it.
+        (true, true) => return Err(refused(input)),
+        (true, false) => QapiSchemaToken::NoMetatype(text),
+        (false, true) => QapiSchemaToken::Unsupported(text),
+        (false, false) => QapiSchemaToken::Comment(text),
     };
-    match super::common::top_level_expression(input) {
-        Ok((Some(keys), rest)) => {
-            let text = super::common::expression_text(input, rest)
-                .trim_end_matches(is_whitespace);
-            let read = keys.iter().any(|key| metas.contains(&key.as_ref()));
-            Ok((
-                rest,
-                match (version >= (2, 4, 0), read) {
-                    // The grammar of the definition or directive refuses it.
-                    (true, true) => return Err(refuse()),
-                    (true, false) => QapiSchemaToken::NoMetatype(text),
-                    (false, true) => QapiSchemaToken::Unsupported(text),
-                    (false, false) => QapiSchemaToken::Comment(text),
-                },
-            ))
-        }
-        _ => Err(refuse()),
-    }
+    Ok((rest, token))
 }
 
 /// From 2.4, an expression without a metatype after a documentation
@@ -196,18 +174,7 @@ fn documented_expression(input: &str) -> IResult<&str, QapiSchemaToken<'_>> {
     let (rest, _) = QapiDocumentation::parse(input)?;
     match ignored_expression(rest)? {
         (rest, token @ QapiSchemaToken::NoMetatype(_)) => Ok((rest, token)),
-        _ => Err(nom::Err::Error(nom::error::Error::new(
-            input,
-            nom::error::ErrorKind::Tag,
-        ))),
-    }
-}
-
-fn legacy_comment(input: &str) -> IResult<&str, &str> {
-    if super::parser_version() < (2, 9, 0) {
-        super::common::any_comment(input)
-    } else {
-        qcomment(input)
+        _ => Err(refused(input)),
     }
 }
 
@@ -227,7 +194,7 @@ fn invalid_documentation(input: &str) -> IResult<&str, QapiSchemaToken<'_>> {
     } else {
         false
     };
-    if super::parser_version() >= (2, 9, 0) && (shorthand || symbol) {
+    if parser_version() >= (2, 9, 0) && (shorthand || symbol) {
         // A comment that QEMU reads without fault: what follows it fails.
         // Otherwise the documentation check reports the comment's fault in
         // place of this error, whose kind no message shows.
@@ -244,10 +211,7 @@ fn invalid_documentation(input: &str) -> IResult<&str, QapiSchemaToken<'_>> {
         };
         return Err(nom::Err::Failure(error));
     }
-    Err(nom::Err::Error(nom::error::Error::new(
-        input,
-        nom::error::ErrorKind::Verify,
-    )))
+    Err(refused(input))
 }
 
 /// Matches a bare `##` line (with optional trailing whitespace) that acts as a

@@ -4,8 +4,7 @@ use super::{
     lower::{VersionResult, load_versions},
     merge::{
         check_lifetime, coalesce_returns, fix_recursive_types,
-        materialize_field_history, materialize_variant_history, merge_enum,
-        merge_struct,
+        materialize_history, merge_enum, merge_struct,
     },
     *,
 };
@@ -93,8 +92,7 @@ pub(super) fn merge_releases(
         }
     }
 
-    materialize_variant_history(&mut registry, protocol)?;
-    materialize_field_history(&mut registry, protocol)?;
+    materialize_history(&mut registry, protocol)?;
     fix_recursive_types(&mut registry);
     coalesce_returns(&mut registry, protocol)?;
     crate::namespace::plan_returns_enums(&mut registry, protocol, &tags)?;

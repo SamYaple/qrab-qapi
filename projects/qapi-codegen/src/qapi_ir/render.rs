@@ -2,8 +2,8 @@
 //! attributes.
 
 use super::{
-    Attribute, Enum, EnumVariantKind, Struct, rustify_field, rustify_name,
-    rustify_type, rustify_variant,
+    Attribute, Enum, EnumVariantKind, Flag, Struct, rustify_field,
+    rustify_name, rustify_type, rustify_variant,
 };
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
@@ -16,19 +16,14 @@ impl Enum {
         let enum_doc = self.meta.doc.as_deref().map(doc_to_tokens);
         // Union branches hold their QAPI payload structs by value; boxing the
         // large ones would change the public variant types.
-        let size_allow = self
-            .meta
-            .attributes
-            .iter()
-            .any(|attr| matches!(attr, Attribute::Unit(name) if name == "union_branch"))
-            .then(|| {
-                quote! {
-                    #[allow(
-                        clippy::large_enum_variant,
-                        reason = "QAPI union branches hold their payload structs by value"
-                    )]
-                }
-            });
+        let size_allow = self.meta.has(Flag::UnionBranch).then(|| {
+            quote! {
+                #[allow(
+                    clippy::large_enum_variant,
+                    reason = "QAPI union branches hold their payload structs by value"
+                )]
+            }
+        });
 
         let variants = self.variants.iter().map(|variant| {
             let variant_name =
@@ -81,16 +76,16 @@ impl Struct {
         let struct_doc = self.meta.doc.as_deref().map(doc_to_tokens);
 
         let fields = self.fields.iter().map(|field| {
-            let field_name: TokenStream = rustify_field(&field.name).parse().unwrap();
-            let mut field_type: TokenStream = rustify_type(&field.r#type).parse().unwrap();
+            let field_name: TokenStream =
+                rustify_field(&field.name).parse().unwrap();
+            let mut field_type: TokenStream =
+                rustify_type(&field.r#type).parse().unwrap();
             if field.array {
                 field_type = quote!( Vec<#field_type> );
             }
             // "boxed" marks a recursive field; it is internal, not a #[qapi]
             // option.
-            let is_boxed =
-                |attr: &Attribute| matches!(attr, Attribute::Unit(name) if name == "boxed");
-            if field.meta.attributes.iter().any(is_boxed) {
+            if field.meta.has(Flag::Boxed) {
                 field_type = quote!( Box<#field_type> );
             }
             if field.optional {
@@ -101,7 +96,7 @@ impl Struct {
                 .meta
                 .attributes
                 .iter()
-                .filter(|attr| !is_boxed(attr))
+                .filter(|attr| !attr.is(Flag::Boxed))
                 .map(generate_attribute);
             let field_doc = field.meta.doc.as_deref().map(doc_to_tokens);
 

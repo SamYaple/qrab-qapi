@@ -18,12 +18,13 @@
 //!   `StructMeta` of its arguments.
 
 use crate::{
+    builtins::Builtin,
     qapi_ir::{
-        Attribute, EnumVariantKind, StructField, rustify_field, rustify_name,
+        EnumVariantKind, Flag, StructField, rustify_field, rustify_name,
     },
     unified::{
-        TypeCategory, UnifiedEnum, UnifiedRegistry, UnifiedStruct, UnifiedType,
-        Version, VersionRange, classify_type,
+        Span, TypeCategory, UnifiedEnum, UnifiedRegistry, UnifiedStruct,
+        UnifiedType, Version, VersionRange, classify_type,
     },
 };
 use std::collections::BTreeMap;
@@ -48,96 +49,53 @@ fn type_ref(index: u32) -> String {
     format!("&TYPES[{index}]")
 }
 
-/// The end of a field's, variant's or flag's run within its type: the
-/// registry leaves the run open when the type ends first.
+/// The end of a field or variant within its type: the registry leaves it
+/// open when the type ends first.
 fn until(range: &VersionRange, item: &VersionRange) -> Option<Version> {
     range.until.or(item.until)
 }
 
-/// A `&[Releases]` slice of the runs of `ranges` within `item`, in release
-/// order.
-fn releases<'a>(
-    ranges: impl IntoIterator<Item = &'a VersionRange>,
-    item: &VersionRange,
-) -> String {
-    runs(ranges.into_iter().map(|range| (range.since, range.until)), item.until)
-}
-
 /// A `&[Releases]` slice of `runs`, in release order, those left open ending
 /// with their item at `end`.
-fn runs(
-    runs: impl IntoIterator<Item = (Version, Option<Version>)>,
-    end: Option<Version>,
-) -> String {
-    let mut ranges: Vec<_> =
-        runs.into_iter().map(|(since, until)| (since, until.or(end))).collect();
-    ranges.sort();
-    let entries: Vec<_> = ranges
+fn releases(runs: &[Span], end: Option<Version>) -> String {
+    let mut runs: Vec<_> = runs
+        .iter()
+        .map(|run| Span { until: run.until.or(end), ..*run })
+        .collect();
+    runs.sort();
+    let entries: Vec<_> = runs
         .into_iter()
-        .map(|(since, until)| {
+        .map(|run| {
             format!(
                 "Releases {{ since: {}, until: {} }}",
-                ver_tuple(since),
-                ver_opt(until)
+                ver_tuple(run.since),
+                ver_opt(run.until)
             )
         })
         .collect();
     format!("&[{}]", entries.join(", "))
 }
 
-/// The runs of a type's or command's `deprecated` or `unstable` feature,
-/// ending with it at the latest.
-fn feature_runs(
-    ranges: &[(Version, Option<Version>)],
-    item: &VersionRange,
-) -> String {
-    runs(ranges.iter().copied(), item.until)
-}
-
-/// The runs of the releases from `since` to `end` that `runs` leave out.
-fn complement(
-    mut runs: Vec<(Version, Option<Version>)>,
-    since: Version,
-    end: Option<Version>,
-) -> Vec<(Version, Option<Version>)> {
-    runs.sort();
+/// The runs of the releases of `item` that `runs`, which are in release
+/// order, leave out.
+fn complement(runs: &[Span], item: Span) -> Vec<Span> {
     let mut gaps = Vec::new();
-    let mut start = Some(since);
-    for (run_since, run_until) in runs {
-        let Some(from) = start else { break };
-        if run_since > from {
-            gaps.push((from, Some(run_since)));
+    let mut start = Some(item.since);
+    for run in runs {
+        if let Some(since) = start.filter(|since| *since < run.since) {
+            gaps.push(Span { since, until: Some(run.since) });
         }
-        start = match (run_until, start) {
-            (Some(until), Some(from)) => Some(until.max(from)),
-            _ => None,
-        };
+        start = run.until;
     }
     // A run ends before its item does: the registry leaves it open when
     // the item ends first.
-    if let Some(from) = start {
-        gaps.push((from, end));
-    }
+    gaps.extend(start.map(|since| Span { since, until: item.until }));
     gaps
 }
 
-/// The runs of a command's flag: its newest run and the earlier ones.
-fn flag_runs(
-    value: &UnifiedStruct,
-    name: &str,
-) -> Vec<(Version, Option<Version>)> {
-    value
-        .attr_versions
-        .get(name)
-        .into_iter()
-        .chain(
-            value
-                .attr_history
-                .iter()
-                .filter_map(|(flag, range)| (flag == name).then_some(range)),
-        )
-        .map(|range| (range.since, range.until))
-        .collect()
+/// The runs of a struct's flag, in release order.
+fn flag_runs(value: &UnifiedStruct, flag: Flag) -> &[Span] {
+    value.attr_versions.get(&flag).map_or(&[], Vec::as_slice)
 }
 
 /// Escape a string for inclusion as a Rust string literal.
@@ -159,25 +117,6 @@ fn rs_str(s: &str) -> String {
     out
 }
 
-fn has_unit_attr(attrs: &[Attribute], name: &str) -> bool {
-    attrs.iter().any(|a| matches!(a, Attribute::Unit(n) if n == name))
-}
-
-/// The value of an `Item` attribute.
-fn item_attr<'a>(attrs: &'a [Attribute], name: &str) -> Option<&'a str> {
-    attrs.iter().find_map(|a| match a {
-        Attribute::Item { name: n, value } if n == name => Some(value.as_str()),
-        _ => None,
-    })
-}
-
-/// The wire name of an item, field or variant: its `name` attribute, which
-/// the lowering adds where the wire name differs from the IR name, or else
-/// the IR name.
-fn wire_name<'a>(name: &'a str, attrs: &'a [Attribute]) -> &'a str {
-    item_attr(attrs, "name").unwrap_or(name)
-}
-
 /// The element type of a command's `returns`, a Rust type that the lowering
 /// writes as `()`, `T` or `Vec<T>`, and whether it is an array.
 pub(crate) fn returns_element(rust: &str) -> (&str, bool) {
@@ -185,26 +124,6 @@ pub(crate) fn returns_element(rust: &str) -> (&str, bool) {
         Some(inner) => (inner, true),
         None => (rust, false),
     }
-}
-
-/// The `Prim` variant of a QAPI builtin type, `None` for other names.
-fn qapi_prim_for_type(t: &str) -> Option<&'static str> {
-    Some(match t {
-        "str" => "Str",
-        "bool" => "Bool",
-        "int" | "int64" => "I64",
-        "int8" => "I8",
-        "int16" => "I16",
-        "int32" => "I32",
-        "uint8" => "U8",
-        "uint16" => "U16",
-        "uint32" => "U32",
-        "uint64" | "size" => "U64",
-        "number" => "F64",
-        "null" => "Null",
-        "any" | "visitor" | "dict" | "**" => "Any",
-        _ => return None,
-    })
 }
 
 /// The first reference of the registry, in Rust name order, to a type that
@@ -219,7 +138,7 @@ pub(crate) fn undefined_reference(
             .strip_prefix('[')
             .and_then(|inner| inner.strip_suffix(']'))
             .unwrap_or(qapi_type);
-        qapi_prim_for_type(element).is_some()
+        Builtin::named(element).is_some()
             || registry.types.contains_key(&rustify_name(element))
     };
     registry.types.iter().find_map(|(name, value)| {
@@ -231,9 +150,7 @@ pub(crate) fn undefined_reference(
                         .ir
                         .fields
                         .iter()
-                        .filter(|field| {
-                            !has_unit_attr(&field.meta.attributes, "flatten")
-                        })
+                        .filter(|field| !field.meta.has(Flag::Flatten))
                         .map(|field| {
                             (
                                 field.r#type.as_str(),
@@ -325,11 +242,11 @@ impl<'a> TypePool<'a> {
     /// checks every reference first (`undefined_reference`), so any other
     /// name is a generator bug.
     fn intern_scalar(&mut self, qapi_type: &str) -> u32 {
-        if let Some(prim) = qapi_prim_for_type(qapi_type) {
+        if let Some(builtin) = Builtin::named(qapi_type) {
             return self.intern(TypeKey {
                 kind: "Primitive",
                 name: qapi_type.to_string(),
-                prim: Some(prim),
+                prim: Some(builtin.prim),
                 inner: None,
             });
         }
@@ -385,31 +302,22 @@ impl<'a> TypePool<'a> {
 /// lowering gives a `gen: false` command for the arguments its schema does
 /// not declare, the only flattened field that is not a union's branches.
 fn free_form(value: &UnifiedStruct) -> String {
-    releases(
-        value
-            .ir
-            .fields
-            .iter()
-            .filter(|field| {
-                has_unit_attr(&field.meta.attributes, "flatten")
-                    && !has_unit_attr(&field.meta.attributes, "union")
-            })
-            .map(|field| field_range(value, field)),
-        &value.versions,
-    )
+    let runs: Vec<_> = value
+        .ir
+        .fields
+        .iter()
+        .filter(|field| {
+            field.meta.has(Flag::Flatten) && !field.meta.has(Flag::Union)
+        })
+        .map(|field| field_range(value, field).span())
+        .collect();
+    releases(&runs, value.versions.until)
 }
 
 /// The releases in which a union has the simple `{"type": ..., "data": ...}`
 /// layout rather than the flat one.
 fn simple_union(value: &UnifiedStruct) -> String {
-    releases(
-        value.attr_versions.get("simple_union").into_iter().chain(
-            value.attr_history.iter().filter_map(|(name, range)| {
-                (name == "simple_union").then_some(range)
-            }),
-        ),
-        &value.versions,
-    )
+    releases(flag_runs(value, Flag::SimpleUnion), value.versions.until)
 }
 
 /// The newest discriminator and branch fields of a union, by the Rust names
@@ -423,11 +331,9 @@ fn detect_union(value: &UnifiedStruct) -> Option<(String, String)> {
             .filter(|field| predicate(field))
             .max_by_key(|field| field_range(value, field).since)
     };
-    let discriminator =
-        newest(|field| has_unit_attr(&field.meta.attributes, "discriminator"))?;
+    let discriminator = newest(|field| field.meta.has(Flag::Discriminator))?;
     let branch = newest(|field| {
-        has_unit_attr(&field.meta.attributes, "union")
-            && has_unit_attr(&field.meta.attributes, "flatten")
+        field.meta.has(Flag::Union) && field.meta.has(Flag::Flatten)
     })?;
     Some((rustify_field(&discriminator.name), rustify_name(&branch.r#type)))
 }
@@ -454,7 +360,7 @@ fn emit_fields(
     let mut s = format!("static FIELDS_{rust_name}: &[FieldMeta] = &[\n");
     for f in &value.ir.fields {
         // Flatten receivers are virtual Rust fields without their own wire key.
-        if has_unit_attr(&f.meta.attributes, "flatten") {
+        if f.meta.has(Flag::Flatten) {
             continue;
         }
         let range = field_range(value, f);
@@ -462,15 +368,15 @@ fn emit_fields(
         s.push_str(&format!(
             "    FieldMeta {{ name: {}, wire_name: {}, ty: {}, optional: {}, discriminator: {}, boxed: {}, since: {}, until: {}, deprecated: {}, unstable: {} }},\n",
             rs_str(&rustify_field(&f.name)),
-            rs_str(wire_name(&f.name, &f.meta.attributes)),
+            rs_str(f.meta.wire_name(&f.name)),
             type_ref(pool.intern_type(&f.r#type, f.array)),
             f.optional,
-            runs(range.discriminator_ranges.iter().copied(), end),
-            has_unit_attr(&f.meta.attributes, "boxed"),
+            releases(&range.discriminator_ranges, end),
+            f.meta.has(Flag::Boxed),
             ver_tuple(range.since),
             ver_opt(end),
-            runs(range.deprecated_ranges.iter().copied(), end),
-            runs(range.unstable_ranges.iter().copied(), end),
+            releases(&range.deprecated_ranges, end),
+            releases(&range.unstable_ranges, end),
         ));
     }
     s.push_str("];\n");
@@ -495,7 +401,7 @@ fn emit_struct(value: &UnifiedStruct, rust_name: &str) -> String {
          \x20   unstable: {},\n\
          }};\n",
         rs_str(rust_name),
-        rs_str(wire_name(&value.ir.name, &value.ir.meta.attributes)),
+        rs_str(value.ir.meta.wire_name(&value.ir.name)),
         discriminator.is_some(),
         opt(discriminator.as_deref().map(rs_str)),
         opt(branch.as_deref().map(rs_str)),
@@ -503,8 +409,8 @@ fn emit_struct(value: &UnifiedStruct, rust_name: &str) -> String {
         free_form(value),
         ver_tuple(value.versions.since),
         ver_opt(value.versions.until),
-        feature_runs(&value.versions.deprecated_ranges, &value.versions),
-        feature_runs(&value.versions.unstable_ranges, &value.versions),
+        releases(&value.versions.deprecated_ranges, value.versions.until),
+        releases(&value.versions.unstable_ranges, value.versions.until),
     )
 }
 
@@ -530,13 +436,13 @@ fn emit_variants(
         s.push_str(&format!(
             "    EnumVariantMeta {{ name: {}, wire_name: {}, payload_struct: {}, payload_type: {}, since: {}, until: {}, deprecated: {}, unstable: {} }},\n",
             rs_str(&crate::qapi_ir::rustify_variant(&v.name)),
-            rs_str(wire_name(&v.name, &v.meta.attributes)),
+            rs_str(v.meta.wire_name(&v.name)),
             opt(payload_struct),
             opt(payload_type.map(type_ref)),
             ver_tuple(range.since),
             ver_opt(end),
-            runs(range.deprecated_ranges.iter().copied(), end),
-            runs(range.unstable_ranges.iter().copied(), end),
+            releases(&range.deprecated_ranges, end),
+            releases(&range.unstable_ranges, end),
         ));
     }
     s.push_str("];\n");
@@ -544,7 +450,7 @@ fn emit_variants(
 }
 
 fn emit_enum(value: &UnifiedEnum, rust_name: &str) -> String {
-    let kind = if has_unit_attr(&value.ir.meta.attributes, "union_branch") {
+    let kind = if value.ir.meta.has(Flag::UnionBranch) {
         "UnionBranch"
     } else if value
         .ir
@@ -568,11 +474,11 @@ fn emit_enum(value: &UnifiedEnum, rust_name: &str) -> String {
          \x20   unstable: {},\n\
          }};\n",
         rs_str(rust_name),
-        rs_str(wire_name(&value.ir.name, &value.ir.meta.attributes)),
+        rs_str(value.ir.meta.wire_name(&value.ir.name)),
         ver_tuple(value.versions.since),
         ver_opt(value.versions.until),
-        feature_runs(&value.versions.deprecated_ranges, &value.versions),
-        feature_runs(&value.versions.unstable_ranges, &value.versions),
+        releases(&value.versions.deprecated_ranges, value.versions.until),
+        releases(&value.versions.unstable_ranges, value.versions.until),
     )
 }
 
@@ -582,15 +488,11 @@ fn emit_command(
     rust_name: &str,
     pool: &mut TypePool<'_>,
 ) -> (String, String) {
-    let attrs = &value.ir.meta.attributes;
-    let wire = wire_name(&value.ir.name, attrs).to_owned();
+    let wire = value.ir.meta.wire_name(&value.ir.name).to_owned();
     let versions = &value.versions;
-    let flag = |name| runs(flag_runs(value, name), versions.until);
-    let success_response = complement(
-        flag_runs(value, "no_success_response"),
-        versions.since,
-        versions.until,
-    );
+    let flag = |flag| releases(flag_runs(value, flag), versions.until);
+    let success_response =
+        complement(flag_runs(value, Flag::NoSuccessResponse), versions.span());
     let returns = value
         .ir
         .meta
@@ -602,13 +504,13 @@ fn emit_command(
         rs_str(rust_name),
         rs_str(&wire),
         opt(returns.map(type_ref)),
-        flag("allow_oob"),
-        flag("allow_preconfig"),
-        runs(success_response, versions.until),
+        flag(Flag::AllowOob),
+        flag(Flag::AllowPreconfig),
+        releases(&success_response, versions.until),
         ver_tuple(versions.since),
         ver_opt(versions.until),
-        feature_runs(&versions.deprecated_ranges, versions),
-        feature_runs(&versions.unstable_ranges, versions),
+        releases(&versions.deprecated_ranges, versions.until),
+        releases(&versions.unstable_ranges, versions.until),
     );
     (wire, line)
 }

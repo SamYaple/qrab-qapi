@@ -2,210 +2,263 @@
 
 use super::*;
 
-/// Check if an IR node has a named feature (e.g. `deprecated`, `unstable`)
-/// in its QAPI `features` list.
-pub(crate) fn has_feature(meta: &Metadata, feature_name: &str) -> bool {
-    meta.attributes.iter().any(|a| match a {
-        Attribute::List(items) => items.iter().any(|item| {
-            matches!(item,
-                Attribute::Item { name, value } if name == "feature" && value == feature_name
-            )
-        }),
-        _ => false,
-    })
-}
+/// The flags whose presence changes between releases, in the order in which
+/// the merge adds those of one release.
+pub(super) const TRACKED_FLAGS: [Flag; 4] = [
+    Flag::AllowPreconfig,
+    Flag::AllowOob,
+    Flag::NoSuccessResponse,
+    Flag::SimpleUnion,
+];
 
-/// Boolean schema properties whose presence changes between releases.
-pub(super) const TRACKED_BOOL_ATTRS: &[&str] =
-    &["allow_preconfig", "allow_oob", "no_success_response", "simple_union"];
-
-/// Extract version ranges for boolean command attributes present in metadata.
-fn extract_bool_attr_versions(
-    meta: &Metadata,
-    version: Version,
-) -> BTreeMap<String, VersionRange> {
-    let mut map = BTreeMap::new();
-    for attr_name in TRACKED_BOOL_ATTRS {
-        if meta
-            .attributes
-            .iter()
-            .any(|a| matches!(a, Attribute::Unit(n) if n == *attr_name))
-        {
-            map.insert(attr_name.to_string(), VersionRange::new(version));
-        }
-    }
-    map
-}
-
-/// Merge boolean command attributes from a new version's struct into an
-/// existing UnifiedStruct. Adds newly-appearing attributes, marks removed ones
-/// with `until`.
-fn merge_bool_attrs(
+/// Record the flags of `version`, the next merged release of a struct. It does
+/// not end a run that starts at `version`, as a four-component tag repeats the
+/// version of its release.
+fn merge_flags(
     existing: &mut UnifiedStruct,
-    new_meta: &Metadata,
+    latest: &Metadata,
     version: Version,
 ) {
-    for attr_name in TRACKED_BOOL_ATTRS {
-        let present_in_new = new_meta
-            .attributes
-            .iter()
-            .any(|a| matches!(a, Attribute::Unit(n) if n == *attr_name));
-
-        if present_in_new {
-            if let Some(range) = existing.attr_versions.get_mut(*attr_name) {
-                if range.until.is_some() {
-                    let old =
-                        std::mem::replace(range, VersionRange::new(version));
-                    existing.attr_history.push((attr_name.to_string(), old));
-                }
-            } else {
-                // Newly appeared in this version — add to IR and track
-                existing
-                    .attr_versions
-                    .insert(attr_name.to_string(), VersionRange::new(version));
-                let attr = Attribute::new(attr_name);
-                if !existing.ir.meta.attributes.contains(&attr) {
-                    existing.ir.meta.attributes.push(attr);
-                }
-            }
-        } else if let Some(vr) = existing.attr_versions.get_mut(*attr_name) {
-            // Was present before but not in this version — mark removed
-            if vr.until.is_none() && vr.since < version {
-                vr.until = Some(version);
-            }
+    for flag in TRACKED_FLAGS {
+        if latest.has(flag) {
+            existing.ir.meta.set(flag);
+            track(
+                existing.attr_versions.entry(flag).or_default(),
+                true,
+                version,
+            );
+        } else if let Some(runs) = existing.attr_versions.get_mut(&flag)
+            && runs.last().is_some_and(|run| run.since < version)
+        {
+            track(runs, false, version);
         }
     }
 }
 
-/// Spell a merged type as the newest release does: its QAPI name, and the
-/// `name` attribute that the lowering gives it where that differs from the
-/// Rust name. The registry merges releases by Rust name, so a renamed type
-/// such as `SGXInfo`, which QEMU 10.1 spells `SgxInfo`, is one entry. A name
-/// attribute that only the newest spelling needs joins with the release's
-/// other new attributes.
-fn refresh_name(
+/// Describe a merged type as the newest release does: the kind of definition
+/// that it is, its documentation, lifecycle features and condition, and its
+/// spelling, which is its QAPI name and the `name` attribute that the lowering
+/// gives it where that differs from the Rust name. The registry merges
+/// releases by Rust name, so a renamed type such as `SGXInfo`, which QEMU 10.1
+/// spells `SgxInfo`, is one entry. A name attribute that only the newest
+/// spelling needs joins with the release's other new attributes.
+fn refresh_item(
     name: &mut String,
     meta: &mut Metadata,
     latest_name: &str,
     latest: &Metadata,
 ) {
-    let wire = |meta: &Metadata| {
-        meta.attributes
-            .iter()
-            .position(|attr| matches!(attr, Attribute::Item { name, .. } if name == "name"))
-    };
+    meta.schema_item = latest.schema_item.or(meta.schema_item);
+    merge_doc_from(&mut meta.schema_doc, latest.schema_doc.as_deref());
+    refresh_current_attributes(meta, latest);
     latest_name.clone_into(name);
-    if let Some(old) = wire(meta) {
-        match wire(latest) {
-            Some(new) => meta.attributes[old] = latest.attributes[new].clone(),
-            None => {
-                meta.attributes.remove(old);
-            }
+    meta.refresh_wire_name(latest);
+}
+
+/// A member of a type: an enum's variant or a struct's field.
+pub(super) trait Member: Clone {
+    /// What an error calls a member.
+    const NOUN: &'static str;
+    /// What an error calls the members of a type.
+    const NAMESPACE: &'static str;
+    /// What the name of a member ends in that gives way to another of its
+    /// Rust name.
+    const ALTERNATIVE: &'static str;
+    /// What the name of a member's first earlier shape ends in.
+    const LEGACY: &'static str;
+    /// What the name of an earlier shape by its series has before the major
+    /// version, the minor version and its number in the series.
+    const SERIES: [&'static str; 3];
+
+    fn name(&self) -> &str;
+    fn set_name(&mut self, name: String);
+    fn meta(&self) -> &Metadata;
+    fn meta_mut(&mut self) -> &mut Metadata;
+    fn shape(&self) -> MemberShape;
+    /// Take over all of `latest` but its name and metadata.
+    fn take_shape(&mut self, latest: &Self);
+    /// The Rust name of a member by its IR name.
+    fn rust_name(name: &str) -> String;
+
+    fn wire_name(&self) -> &str {
+        self.meta().wire_name(self.name())
+    }
+
+    fn flattened(&self) -> bool {
+        self.meta().has(Flag::Flatten)
+    }
+
+    /// Whether a release that has the member as `latest` leaves its shape as
+    /// it is. An optional member can be absent with or without a condition.
+    fn keeps_shape(&self, latest: &Self) -> bool {
+        let (mut shape, latest) = (self.shape(), latest.shape());
+        if shape.optional {
+            shape.conditional = latest.conditional;
         }
+        shape == latest
     }
 }
 
-/// Map from QAPI variant name to its Rust name (for detecting renames).
-pub(super) fn variant_rust_name(v: &EnumVariant) -> String {
-    crate::qapi_ir::rustify_variant(&v.name)
+/// What a member is, apart from its names, features and documentation.
+#[derive(Default, PartialEq)]
+pub(super) struct MemberShape {
+    /// The Rust type of a field or of a variant's payload.
+    ty: Option<String>,
+    array: bool,
+    optional: bool,
+    /// Whether a field has a condition; that of a variant changes nothing.
+    conditional: bool,
+    flattened: bool,
 }
 
-fn same_variant_shape(left: &EnumVariant, right: &EnumVariant) -> bool {
-    left.array == right.array
-        && match (&left.kind, &right.kind) {
-            (EnumVariantKind::Tuple(left), EnumVariantKind::Tuple(right)) => {
-                rustify_type(left) == rustify_type(right)
-            }
-            (left, right) => left == right,
+impl Member for EnumVariant {
+    const NOUN: &'static str = "value";
+    const NAMESPACE: &'static str = "variants";
+    const ALTERNATIVE: &'static str = "Alt";
+    const LEGACY: &'static str = "Legacy";
+    /// `NoneLegacyV8p2r2`: as `rustify_variant` spells it, which joins the
+    /// words of underscores and lowers the letters after a digit.
+    const SERIES: [&'static str; 3] = ["V", "p", "r"];
+
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn set_name(&mut self, name: String) {
+        self.name = name;
+    }
+
+    fn meta(&self) -> &Metadata {
+        &self.meta
+    }
+
+    fn meta_mut(&mut self) -> &mut Metadata {
+        &mut self.meta
+    }
+
+    fn shape(&self) -> MemberShape {
+        let ty = match &self.kind {
+            EnumVariantKind::Tuple(ty) => Some(rustify_type(ty)),
+            EnumVariantKind::Unit => None,
+        };
+        MemberShape { ty, array: self.array, ..MemberShape::default() }
+    }
+
+    fn take_shape(&mut self, latest: &Self) {
+        self.kind = latest.kind.clone();
+        self.array = latest.array;
+    }
+
+    fn rust_name(name: &str) -> String {
+        rustify_variant(name)
+    }
+}
+
+impl Member for StructField {
+    const NOUN: &'static str = "member";
+    const NAMESPACE: &'static str = "fields";
+    const ALTERNATIVE: &'static str = "_alt";
+    const LEGACY: &'static str = "_legacy";
+    /// `type_legacy_v8_2_2`.
+    const SERIES: [&'static str; 3] = ["_v", "_", "_"];
+
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn set_name(&mut self, name: String) {
+        self.name = name;
+    }
+
+    fn meta(&self) -> &Metadata {
+        &self.meta
+    }
+
+    fn meta_mut(&mut self) -> &mut Metadata {
+        &mut self.meta
+    }
+
+    fn shape(&self) -> MemberShape {
+        MemberShape {
+            ty: Some(rustify_type(&self.r#type)),
+            array: self.array,
+            optional: self.optional,
+            conditional: self.meta.condition().is_some(),
+            flattened: self.flattened(),
         }
+    }
+
+    fn take_shape(&mut self, latest: &Self) {
+        self.r#type = latest.r#type.clone();
+        self.array = latest.array;
+        self.optional = latest.optional;
+    }
+
+    fn rust_name(name: &str) -> String {
+        rustify_field(name)
+    }
 }
 
-/// Materialize old payloads only after merging, so synthetic names never look
-/// like schema renames. Each earlier payload shape or wire spelling becomes a
-/// variant of its own, named as [`legacy_names`] says from `{Variant}Legacy`.
-pub(super) fn materialize_variant_history(
+/// Give each earlier shape or wire spelling of a member a member of its own,
+/// named as [`legacy_names`] says. This comes after all merging, so that the
+/// names never look like schema renames. A name collision in an enum is
+/// reported before one in a struct.
+pub(super) fn materialize_history(
     registry: &mut UnifiedRegistry,
     protocol: &'static str,
 ) -> Result<(), RegistryError> {
-    let releases = registry.versions.clone();
-    for (key, value) in registry.types.iter_mut() {
-        let UnifiedType::Enum(value) = value else {
-            continue;
-        };
-        let wire = |variant: &EnumVariant| {
-            variant
-                .meta
-                .attributes
-                .iter()
-                .find_map(|attr| match attr {
-                    Attribute::Item { name, value } if name == "name" => {
-                        Some(value.clone())
-                    }
-                    _ => None,
-                })
-                .unwrap_or_else(|| variant.name.clone())
-        };
-        let shape = |variant: &EnumVariant| {
-            let payload = match &variant.kind {
-                EnumVariantKind::Tuple(ty) => Some(rustify_type(ty)),
-                EnumVariantKind::Unit => None,
-            };
-            (wire(variant), payload, variant.array)
-        };
-        let current = value.ir.variants.iter().map(|variant| {
-            let range = &value.variant_versions[&variant.name];
-            MemberRun {
-                stem: variant_rust_name(variant),
-                shape: shape(variant),
-                since: range.since,
-                until: range.until,
-                history: None,
-                source: format!("value '{}'", wire(variant)),
-            }
-        });
-        let historical = value.variant_history.iter().enumerate().map(
-            |(index, (variant, range))| MemberRun {
-                stem: variant_rust_name(variant),
-                shape: shape(variant),
-                since: range.since,
-                until: range.until,
-                history: Some(index),
-                source: format!("the earlier value '{}'", wire(variant)),
-            },
-        );
-        let runs: Vec<_> = current.chain(historical).collect();
-        let used = value
-            .ir
-            .variants
-            .iter()
-            .map(|variant| {
-                (
-                    variant_rust_name(variant),
-                    format!("value '{}'", wire(variant)),
-                )
-            })
-            .collect();
-        let names = legacy_names(
-            &runs,
-            &releases,
-            used,
-            LegacyStyle::Variant,
-            protocol,
-            &format!("variants of {key}"),
-        )?;
-        for (index, name) in names {
-            let (historical, versions) = &value.variant_history[index];
-            let mut variant = historical.clone();
-            let wire = wire(&variant);
-            variant.name = name.clone();
-            variant
-                .meta
-                .attributes
-                .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"));
-            variant.meta.attributes.push(Attribute::with_value("name", wire));
-            value.variant_versions.insert(name, versions.clone());
-            value.ir.variants.push(variant);
+    let UnifiedRegistry { types, versions: releases, .. } = registry;
+    for (key, value) in &mut *types {
+        if let UnifiedType::Enum(value) = value {
+            materialize_members(
+                &mut value.ir.variants,
+                &mut value.variant_versions,
+                &value.variant_history,
+                releases,
+                protocol,
+                key,
+            )?;
         }
+    }
+    for (key, value) in types {
+        if let UnifiedType::Struct(value) = value {
+            materialize_members(
+                &mut value.ir.fields,
+                &mut value.field_versions,
+                &value.field_history,
+                releases,
+                protocol,
+                key,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn materialize_members<M: Member>(
+    members: &mut Vec<M>,
+    versions: &mut BTreeMap<String, VersionRange>,
+    history: &[(M, VersionRange)],
+    releases: &[Version],
+    protocol: &'static str,
+    key: &str,
+) -> Result<(), RegistryError> {
+    let current = members.iter().map(|member| MemberRun {
+        member,
+        span: versions[member.name()].span(),
+        history: None,
+    });
+    let earlier = history.iter().enumerate().map(|(index, (member, range))| {
+        MemberRun { member, span: range.span(), history: Some(index) }
+    });
+    let runs: Vec<_> = current.chain(earlier).collect();
+    for (index, name) in legacy_names(&runs, releases, protocol, key)? {
+        let (earlier, range) = &history[index];
+        let mut member = earlier.clone();
+        member.meta_mut().set_wire_name(earlier.wire_name());
+        member.set_name(name.clone());
+        members.push(member);
+        versions.insert(name, range.clone());
     }
     Ok(())
 }
@@ -213,64 +266,23 @@ pub(super) fn materialize_variant_history(
 /// A run of releases in which a member has one shape and wire spelling:
 /// the member of the merged IR (`history` `None`), or an earlier run of the
 /// type's history.
-struct MemberRun<K> {
-    /// The member's Rust name without the raw `r#` of a keyword.
-    stem: String,
-    shape: K,
-    since: Version,
-    until: Option<Version>,
+struct MemberRun<'a, M> {
+    member: &'a M,
+    span: Span,
     history: Option<usize>,
+}
+
+impl<M: Member> MemberRun<'_, M> {
+    /// Whether `other` is a run of the same shape and wire spelling.
+    fn same(&self, other: &Self) -> bool {
+        self.member.wire_name() == other.member.wire_name()
+            && self.member.shape() == other.member.shape()
+    }
+
     /// What the run is, for a collision's error.
-    source: String,
-}
-
-impl<K> MemberRun<K> {
-    fn contains(&self, version: Version) -> bool {
-        self.since <= version && self.until.is_none_or(|until| version < until)
-    }
-}
-
-/// How the names of a kind of historical member are spelled.
-#[derive(Clone, Copy)]
-enum LegacyStyle {
-    /// `type_legacy`, `type_legacy2`, `type_legacy_v8_2`.
-    Field,
-    /// `NoneLegacy`, `NoneLegacy2`, `NoneLegacyV8p2`.
-    Variant,
-}
-
-impl LegacyStyle {
-    fn base(self, stem: &str) -> String {
-        match self {
-            Self::Field => format!("{stem}_legacy"),
-            Self::Variant => format!("{stem}Legacy"),
-        }
-    }
-
-    /// The name of the `number`th run of a series. A variant's name stays
-    /// as `rustify_variant` spells it, which joins the words of underscores
-    /// and lowers the letters after a digit: `NoneLegacyV8p2`, `r2` after it.
-    fn series(
-        self,
-        stem: &str,
-        (major, minor): (u32, u32),
-        number: usize,
-    ) -> String {
-        let base = self.base(stem);
-        match (self, number) {
-            (Self::Field, 1) => format!("{base}_v{major}_{minor}"),
-            (Self::Field, _) => format!("{base}_v{major}_{minor}_{number}"),
-            (Self::Variant, 1) => format!("{base}V{major}p{minor}"),
-            (Self::Variant, _) => format!("{base}V{major}p{minor}r{number}"),
-        }
-    }
-
-    /// The Rust identifier that the generated code spells `name` as.
-    fn ident(self, name: &str) -> String {
-        match self {
-            Self::Field => crate::qapi_ir::rustify_field(name),
-            Self::Variant => crate::qapi_ir::rustify_variant(name),
-        }
+    fn source(&self) -> String {
+        let earlier = if self.history.is_some() { "the earlier " } else { "" };
+        format!("{earlier}{} '{}'", M::NOUN, self.member.wire_name())
     }
 }
 
@@ -278,14 +290,14 @@ impl LegacyStyle {
 /// patch release that a later pin adds to an older series never does. A
 /// registry without releases, as unit tests build one, takes every release
 /// at which one of `runs` starts or ends.
-fn series_openers<K>(
+fn series_openers<M>(
     releases: &[Version],
-    runs: &[&MemberRun<K>],
+    runs: &[&MemberRun<M>],
 ) -> Vec<Version> {
     if releases.is_empty() {
         let mut bounds: BTreeSet<Version> =
-            runs.iter().map(|run| run.since).collect();
-        bounds.extend(runs.iter().filter_map(|run| run.until));
+            runs.iter().map(|run| run.span.since).collect();
+        bounds.extend(runs.iter().filter_map(|run| run.span.until));
         return bounds.into_iter().collect();
     }
     let mut openers: Vec<Version> = Vec::new();
@@ -302,8 +314,7 @@ fn series_openers<K>(
 
 /// Name the historical runs of members, keyed by their place in the type's
 /// history and in its order, so that adding a patch release of an older
-/// series to the selection renames none. `used` holds the Rust names of the
-/// members of the merged IR, each with what it is.
+/// series to the selection renames none.
 ///
 /// The members that share a Rust name are named together. The series-level
 /// history of that name is its shape in the release that opens each series
@@ -319,36 +330,43 @@ fn series_openers<K>(
 /// names, such as a QAPI member `foo-legacy` beside the earlier shapes of
 /// `foo`, every run takes its series name; where one holds a series name
 /// too, the clash is a [`RegistryError::NameCollision`].
-fn legacy_names<K: PartialEq>(
-    runs: &[MemberRun<K>],
+fn legacy_names<M: Member>(
+    runs: &[MemberRun<M>],
     releases: &[Version],
-    mut used: BTreeMap<String, String>,
-    style: LegacyStyle,
     protocol: &'static str,
-    namespace: &str,
+    key: &str,
 ) -> Result<Vec<(usize, String)>, RegistryError> {
-    let mut stems: BTreeMap<&str, Vec<&MemberRun<K>>> = BTreeMap::new();
+    // The Rust names of the type's members, each with what it is.
+    let mut used = BTreeMap::new();
+    // The runs of each Rust name, without the raw `r#` of a keyword.
+    let mut stems: BTreeMap<String, Vec<&MemberRun<M>>> = BTreeMap::new();
     for run in runs {
-        stems.entry(&run.stem).or_default().push(run);
+        let name = M::rust_name(run.member.name());
+        let stem = name.trim_start_matches("r#").to_owned();
+        stems.entry(stem).or_default().push(run);
+        if run.history.is_none() {
+            used.insert(name, run.source());
+        }
     }
     let mut names = Vec::new();
     for (stem, mut runs) in stems {
         if runs.iter().all(|run| run.history.is_none()) {
             continue;
         }
-        runs.sort_by_key(|run| (run.since, run.history));
+        runs.sort_by_key(|run| (run.span.since, run.history));
         // Each series-level run, as the runs that have its openers.
         let mut groups: Vec<Vec<usize>> = Vec::new();
         let mut previous: Option<usize> = None;
         for opener in series_openers(releases, &runs) {
-            let Some(index) = runs.iter().position(|run| run.contains(opener))
+            let Some(index) =
+                runs.iter().position(|run| run.span.contains(opener))
             else {
                 previous = None;
                 continue;
             };
             match (previous, groups.last_mut()) {
                 (Some(before), Some(group))
-                    if runs[before].shape == runs[index].shape =>
+                    if runs[before].same(runs[index]) =>
                 {
                     if !group.contains(&index) {
                         group.push(index);
@@ -362,11 +380,11 @@ fn legacy_names<K: PartialEq>(
         let historical = groups.iter().filter(|group| {
             group.iter().all(|index| runs[*index].history.is_some())
         });
+        let legacy = stem + M::LEGACY;
         for (ordinal, group) in historical.enumerate() {
-            let base = style.base(stem);
             let name = match ordinal {
-                0 => base,
-                _ => format!("{base}{}", ordinal + 1),
+                0 => legacy.clone(),
+                _ => format!("{legacy}{}", ordinal + 1),
             };
             numbered.insert(group[0], name);
         }
@@ -383,24 +401,29 @@ fn legacy_names<K: PartialEq>(
             let name = match numbered.remove(&index) {
                 Some(name) => name,
                 None => {
-                    let series = (run.since.0, run.since.1);
-                    let number = series_numbers.entry(series).or_default();
+                    let (major, minor, _) = run.span.since;
+                    let number =
+                        series_numbers.entry((major, minor)).or_default();
                     *number += 1;
-                    let name = style.series(stem, series, *number);
+                    let [v, dot, nth] = M::SERIES;
+                    let mut name = format!("{legacy}{v}{major}{dot}{minor}");
+                    if *number > 1 {
+                        name = format!("{name}{nth}{number}");
+                    }
                     if let Some(first) = used.get(&name) {
                         return Err(RegistryError::NameCollision {
                             protocol,
-                            namespace: namespace.to_owned(),
+                            namespace: format!("{} of {key}", M::NAMESPACE),
                             name,
                             first: first.clone(),
-                            second: run.source.clone(),
+                            second: run.source(),
                         });
                     }
                     name
                 }
             };
-            debug_assert_eq!(style.ident(&name), name, "{namespace}");
-            used.insert(name.clone(), run.source.clone());
+            debug_assert_eq!(M::rust_name(&name), name, "{key}");
+            used.insert(name.clone(), run.source());
             names.push((history, name));
         }
     }
@@ -447,6 +470,92 @@ pub(super) fn check_lifetime(
     }
 }
 
+/// Clean the documentation of an item that `version` introduces, and start its
+/// range.
+fn introduce(meta: &mut Metadata, version: Version) -> VersionRange {
+    clean_docs(meta);
+    let mut range = VersionRange::new(version);
+    range.track_features(meta, version);
+    range
+}
+
+/// [`introduce`] each member of a type that `version` introduces. A value that
+/// an enum lists twice stays twice, which the inventory refuses.
+fn introduce_members<M: Member>(
+    members: &mut [M],
+    version: Version,
+) -> BTreeMap<String, VersionRange> {
+    members
+        .iter_mut()
+        .map(|member| {
+            (member.name().to_owned(), introduce(member.meta_mut(), version))
+        })
+        .collect()
+}
+
+/// Merge the members that a type has in `version`, its next merged release,
+/// into `members`, those of the releases before it, whose ranges are in
+/// `versions`.
+///
+/// A member has the type and the documentation of its newest release, and the
+/// attributes of all its releases, but only the newest one's condition and
+/// lifecycle features. Where a release changes its shape or spelling, or has
+/// it again after an absence, the member starts a new range, and what it was
+/// joins `history` with the earlier range.
+fn merge_members<M: Member>(
+    members: &mut Vec<M>,
+    versions: &mut BTreeMap<String, VersionRange>,
+    history: &mut Vec<(M, VersionRange)>,
+    latest: &[M],
+    version: Version,
+) {
+    for member in latest {
+        let name = member.name();
+        let index = members.iter().position(|old| old.name() == name);
+        // The member of this Rust name is the same one, spelled otherwise.
+        let index = index.or_else(|| {
+            let rust_name = M::rust_name(name);
+            members.iter().position(|old| M::rust_name(old.name()) == rust_name)
+        });
+        let Some(index) = index else {
+            let mut member = member.clone();
+            let range = introduce(member.meta_mut(), version);
+            versions.insert(name.to_owned(), range);
+            members.push(member);
+            continue;
+        };
+        let old = &mut members[index];
+        let renamed = old.name() != name;
+        let mut range =
+            versions.remove(old.name()).expect("every member has a range");
+        if renamed || !old.keeps_shape(member) || range.until.is_some() {
+            range.until.get_or_insert(version);
+            history.push((old.clone(), range));
+            range = VersionRange::new(version);
+        }
+        range.track_features(member.meta(), version);
+        versions.insert(name.to_owned(), range);
+        // A new spelling takes no attributes or documentation from the one
+        // before. Nor do a flattened field, such as a gen:false command's
+        // catch-all `arguments`, and a declared member of the same name from
+        // each other: they are different fields.
+        if renamed || old.flattened() != member.flattened() {
+            *old = member.clone();
+            clean_docs(old.meta_mut());
+        } else {
+            old.take_shape(member);
+            merge_docs_from(old.meta_mut(), member.meta());
+            refresh_current_attributes(old.meta_mut(), member.meta());
+            old.meta_mut().add_missing(member.meta());
+        }
+    }
+    for (name, range) in versions {
+        if range.since < version && !latest.iter().any(|m| m.name() == name) {
+            range.until.get_or_insert(version);
+        }
+    }
+}
+
 pub(super) fn merge_enum(
     registry: &mut UnifiedRegistry,
     name: &str,
@@ -454,280 +563,27 @@ pub(super) fn merge_enum(
     version: Version,
 ) {
     if let Some(UnifiedType::Enum(existing)) = registry.types.get_mut(name) {
-        existing.ir.meta.schema_item =
-            e.meta.schema_item.or(existing.ir.meta.schema_item);
-        // Update doc from latest version (latest has best docs)
-        merge_doc_from(
-            &mut existing.ir.meta.schema_doc,
-            e.meta.schema_doc.as_deref(),
+        let ir = &mut existing.ir;
+        refresh_item(&mut ir.name, &mut ir.meta, &e.name, &e.meta);
+        ir.meta.add_missing(&e.meta);
+        existing.versions.track_features(&e.meta, version);
+        merge_members(
+            &mut ir.variants,
+            &mut existing.variant_versions,
+            &mut existing.variant_history,
+            &e.variants,
+            version,
         );
-        refresh_current_attributes(&mut existing.ir.meta, &e.meta);
-        refresh_name(
-            &mut existing.ir.name,
-            &mut existing.ir.meta,
-            &e.name,
-            &e.meta,
-        );
-        // Union enum-level attributes across versions.
-        for new_attr in &e.meta.attributes {
-            if !existing
-                .ir
-                .meta
-                .attributes
-                .iter()
-                .any(|a| attrs_equivalent(a, new_attr))
-            {
-                existing.ir.meta.attributes.push(new_attr.clone());
-            }
-        }
-
-        let mut seen_variants = BTreeSet::new();
-        for variant in &e.variants {
-            seen_variants.insert(variant.name.clone());
-            if existing.variant_versions.contains_key(&variant.name) {
-                let old = existing
-                    .ir
-                    .variants
-                    .iter()
-                    .find(|old| old.name == variant.name)
-                    .unwrap();
-                if !same_variant_shape(old, variant)
-                    || existing.variant_versions[&variant.name].until.is_some()
-                {
-                    let mut old_versions =
-                        existing.variant_versions[&variant.name].clone();
-                    old_versions.until = old_versions.until.or(Some(version));
-                    existing.variant_history.push((old.clone(), old_versions));
-                    existing.variant_versions.insert(
-                        variant.name.clone(),
-                        VersionRange::new(version),
-                    );
-                }
-                // Variant still exists — clear its removal marker.
-                let vr =
-                    existing.variant_versions.get_mut(&variant.name).unwrap();
-                vr.until = None;
-                // Promote the variant to the latest version's definition:
-                // tuple payload type and array marker track the newest
-                // schema; attributes are unioned with the existing set;
-                // doc keeps existing unless newer has one.
-                let existing_variant = existing
-                    .ir
-                    .variants
-                    .iter_mut()
-                    .find(|v| v.name == variant.name)
-                    .expect("every variant with a range is in the IR");
-                existing_variant.kind = variant.kind.clone();
-                existing_variant.array = variant.array;
-                merge_docs_from(&mut existing_variant.meta, &variant.meta);
-                refresh_current_attributes(
-                    &mut existing_variant.meta,
-                    &variant.meta,
-                );
-                for new_attr in &variant.meta.attributes {
-                    if !existing_variant
-                        .meta
-                        .attributes
-                        .iter()
-                        .any(|a| attrs_equivalent(a, new_attr))
-                    {
-                        existing_variant.meta.attributes.push(new_attr.clone());
-                    }
-                }
-            } else {
-                // Check if this is a rename (same Rust name, different QAPI
-                // name)
-                let rust_name = variant_rust_name(variant);
-                let renamed_from = existing.ir.variants.iter().position(|v| {
-                    variant_rust_name(v) == rust_name && v.name != variant.name
-                });
-
-                if let Some(old_idx) = renamed_from {
-                    let old = existing.ir.variants[old_idx].clone();
-                    let mut old_versions =
-                        existing.variant_versions.remove(&old.name).unwrap();
-                    old_versions.until = old_versions.until.or(Some(version));
-                    existing.variant_history.push((old, old_versions));
-                    let mut value = variant.clone();
-                    clean_docs(&mut value.meta);
-                    existing.ir.variants[old_idx] = value;
-                    existing.variant_versions.insert(
-                        variant.name.clone(),
-                        VersionRange::new(version),
-                    );
-                } else {
-                    // A new variant: the IR has exactly the variants with a
-                    // range.
-                    existing.variant_versions.insert(
-                        variant.name.clone(),
-                        VersionRange::new(version),
-                    );
-                    let mut v = variant.clone();
-                    clean_docs(&mut v.meta);
-                    existing.ir.variants.push(v);
-                }
-            }
-        }
-
-        // Mark variants NOT seen in this version
-        for (vname, vr) in existing.variant_versions.iter_mut() {
-            if !seen_variants.contains(vname)
-                && vr.until.is_none()
-                && vr.since < version
-            {
-                vr.until = Some(version);
-            }
-        }
-    } else {
-        let variant_versions: BTreeMap<String, VersionRange> = e
-            .variants
-            .iter()
-            .map(|v| (v.name.clone(), VersionRange::new(version)))
-            .collect();
-        let mut ir = e.clone();
-        clean_docs(&mut ir.meta);
-        for v in &mut ir.variants {
-            clean_docs(&mut v.meta);
-        }
-        let versions = VersionRange::new(version);
-        registry.types.insert(
-            name.to_string(),
-            UnifiedType::Enum(UnifiedEnum {
-                ir,
-                versions,
-                variant_versions,
-                variant_history: Vec::new(),
-            }),
-        );
+        return;
     }
-    let Some(UnifiedType::Enum(value)) = registry.types.get_mut(name) else {
-        unreachable!("{name} has just been merged as an enum");
+    let mut ir = e.clone();
+    let value = UnifiedEnum {
+        versions: introduce(&mut ir.meta, version),
+        variant_versions: introduce_members(&mut ir.variants, version),
+        variant_history: Vec::new(),
+        ir,
     };
-    value.versions.track_features(&e.meta, version);
-    for variant in &e.variants {
-        value
-            .variant_versions
-            .get_mut(&variant.name)
-            .expect("every merged variant has a range")
-            .track_features(&variant.meta, version);
-    }
-}
-
-pub(super) fn field_rust_name(f: &StructField) -> String {
-    crate::qapi_ir::rustify_field(&f.name)
-}
-
-fn flattened(field: &StructField) -> bool {
-    field.meta.attributes.contains(&Attribute::new("flatten"))
-}
-
-/// A flattened field, such as a gen:false command's catch-all `arguments`,
-/// and a declared member of the same name are different fields: neither
-/// takes the other's attributes or documentation.
-fn same_field_kind(left: &StructField, right: &StructField) -> bool {
-    flattened(left) == flattened(right)
-}
-
-fn same_field_shape(left: &StructField, right: &StructField) -> bool {
-    same_field_kind(left, right)
-        && rustify_type(&left.r#type) == rustify_type(&right.r#type)
-        && left.array == right.array
-        && left.optional == right.optional
-        && (left.optional
-            || condition(&left.meta).is_some()
-                == condition(&right.meta).is_some())
-}
-
-/// Materialize each earlier shape or wire spelling of a field as a field of
-/// its own, named as [`legacy_names`] says from `{field}_legacy`.
-pub(super) fn materialize_field_history(
-    registry: &mut UnifiedRegistry,
-    protocol: &'static str,
-) -> Result<(), RegistryError> {
-    let releases = registry.versions.clone();
-    for (key, value) in registry.types.iter_mut() {
-        let UnifiedType::Struct(value) = value else {
-            continue;
-        };
-        let wire = |field: &StructField| {
-            field
-                .meta
-                .attributes
-                .iter()
-                .find_map(|attr| match attr {
-                    Attribute::Item { name, value } if name == "name" => {
-                        Some(value.clone())
-                    }
-                    _ => None,
-                })
-                .unwrap_or_else(|| field.name.clone())
-        };
-        let shape = |field: &StructField| {
-            (
-                wire(field),
-                rustify_type(&field.r#type),
-                field.optional,
-                field.array,
-                condition(&field.meta).is_some(),
-                flattened(field),
-            )
-        };
-        let stem = |field: &StructField| {
-            field_rust_name(field).trim_start_matches("r#").to_owned()
-        };
-        let current = value.ir.fields.iter().map(|field| {
-            let range = &value.field_versions[&field.name];
-            MemberRun {
-                stem: stem(field),
-                shape: shape(field),
-                since: range.since,
-                until: range.until,
-                history: None,
-                source: format!("member '{}'", wire(field)),
-            }
-        });
-        let historical = value.field_history.iter().enumerate().map(
-            |(index, (field, range))| MemberRun {
-                stem: stem(field),
-                shape: shape(field),
-                since: range.since,
-                until: range.until,
-                history: Some(index),
-                source: format!("the earlier member '{}'", wire(field)),
-            },
-        );
-        let runs: Vec<_> = current.chain(historical).collect();
-        let used = value
-            .ir
-            .fields
-            .iter()
-            .map(|field| {
-                (field_rust_name(field), format!("member '{}'", wire(field)))
-            })
-            .collect();
-        let names = legacy_names(
-            &runs,
-            &releases,
-            used,
-            LegacyStyle::Field,
-            protocol,
-            &format!("fields of {key}"),
-        )?;
-        for (index, name) in names {
-            let (historical, versions) = &value.field_history[index];
-            let mut field = historical.clone();
-            let wire = wire(&field);
-            field.name = name.clone();
-            field
-                .meta
-                .attributes
-                .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"));
-            field.meta.attributes.push(Attribute::with_value("name", wire));
-            value.field_versions.insert(name, versions.clone());
-            value.ir.fields.push(field);
-        }
-    }
-    Ok(())
+    registry.types.insert(name.to_owned(), UnifiedType::Enum(value));
 }
 
 pub(super) fn merge_struct(
@@ -737,184 +593,38 @@ pub(super) fn merge_struct(
     version: Version,
 ) {
     if let Some(UnifiedType::Struct(existing)) = registry.types.get_mut(name) {
-        existing.ir.meta.schema_item =
-            s.meta.schema_item.or(existing.ir.meta.schema_item);
-        // Update doc from latest version (latest has best docs)
-        merge_doc_from(
-            &mut existing.ir.meta.schema_doc,
-            s.meta.schema_doc.as_deref(),
-        );
-        refresh_current_attributes(&mut existing.ir.meta, &s.meta);
-        refresh_name(
-            &mut existing.ir.name,
-            &mut existing.ir.meta,
-            &s.name,
-            &s.meta,
-        );
-        // Merge version-tracked boolean command attributes (allow_preconfig,
-        // allow_oob, etc.)
-        merge_bool_attrs(existing, &s.meta, version);
+        let ir = &mut existing.ir;
+        refresh_item(&mut ir.name, &mut ir.meta, &s.name, &s.meta);
+        // Before the other new attributes: the flags join in an order of
+        // their own.
+        merge_flags(existing, &s.meta, version);
         merge_returns(existing, &s.meta, version);
-        // Union struct-level attributes across versions: keep the older
-        // version's attributes and add any new attributes the newer version
-        // introduced. Version-tracked attrs, bool attrs and the name are
-        // handled separately above.
-        for new_attr in &s.meta.attributes {
-            if !existing
-                .ir
-                .meta
-                .attributes
-                .iter()
-                .any(|a| attrs_equivalent(a, new_attr))
-            {
-                existing.ir.meta.attributes.push(new_attr.clone());
-            }
-        }
-
-        let mut seen_fields = BTreeSet::new();
-        for field in &s.fields {
-            seen_fields.insert(field.name.clone());
-            if existing.field_versions.contains_key(&field.name) {
-                let old = existing
-                    .ir
-                    .fields
-                    .iter()
-                    .find(|old| old.name == field.name)
-                    .unwrap();
-                if !same_field_shape(old, field)
-                    || existing.field_versions[&field.name].until.is_some()
-                {
-                    let mut old_versions =
-                        existing.field_versions[&field.name].clone();
-                    old_versions.until = old_versions.until.or(Some(version));
-                    existing.field_history.push((old.clone(), old_versions));
-                    existing
-                        .field_versions
-                        .insert(field.name.clone(), VersionRange::new(version));
-                }
-                // Field still exists — clear its removal marker.
-                let fr = existing.field_versions.get_mut(&field.name).unwrap();
-                fr.until = None;
-                // Promote the field to the latest version's definition.
-                // Type / optional / array always use the newer value (the
-                // latest schema is authoritative for the field shape).
-                // Attributes get unioned with the existing set so version-
-                // specific directives (e.g. deprecated feature) survive.
-                // Doc falls through: newer version wins if it has one,
-                // otherwise the older doc is preserved.
-                let existing_field = existing
-                    .ir
-                    .fields
-                    .iter_mut()
-                    .find(|f| f.name == field.name)
-                    .expect("every field with a range is in the IR");
-                if !same_field_kind(existing_field, field) {
-                    // The other kind was retired into the history above.
-                    let mut value = field.clone();
-                    clean_docs(&mut value.meta);
-                    *existing_field = value;
-                    continue;
-                }
-                existing_field.r#type = field.r#type.clone();
-                existing_field.optional = field.optional;
-                existing_field.array = field.array;
-                merge_docs_from(&mut existing_field.meta, &field.meta);
-                refresh_current_attributes(
-                    &mut existing_field.meta,
-                    &field.meta,
-                );
-                for new_attr in &field.meta.attributes {
-                    if !existing_field
-                        .meta
-                        .attributes
-                        .iter()
-                        .any(|a| attrs_equivalent(a, new_attr))
-                    {
-                        existing_field.meta.attributes.push(new_attr.clone());
-                    }
-                }
-            } else {
-                // Check for rename (same Rust field name, different QAPI name)
-                let rust_name = field_rust_name(field);
-                let renamed_from = existing.ir.fields.iter().position(|f| {
-                    field_rust_name(f) == rust_name && f.name != field.name
-                });
-
-                if let Some(old_idx) = renamed_from {
-                    let old = existing.ir.fields[old_idx].clone();
-                    let mut old_versions =
-                        existing.field_versions.remove(&old.name).unwrap();
-                    old_versions.until = old_versions.until.or(Some(version));
-                    existing.field_history.push((old, old_versions));
-                    let mut value = field.clone();
-                    clean_docs(&mut value.meta);
-                    existing.ir.fields[old_idx] = value;
-                    existing
-                        .field_versions
-                        .insert(field.name.clone(), VersionRange::new(version));
-                } else {
-                    // A new field: the IR has exactly the fields with a range.
-                    existing
-                        .field_versions
-                        .insert(field.name.clone(), VersionRange::new(version));
-                    let mut value = field.clone();
-                    clean_docs(&mut value.meta);
-                    existing.ir.fields.push(value);
-                }
-            }
-        }
-
-        for (fname, fr) in existing.field_versions.iter_mut() {
-            if !seen_fields.contains(fname)
-                && fr.until.is_none()
-                && fr.since < version
-            {
-                fr.until = Some(version);
-            }
-        }
-    } else {
-        // Lowering gave every member of a release its own Rust name.
-        let mut ir = s.clone();
-        clean_docs(&mut ir.meta);
-        let mut field_versions = BTreeMap::new();
-        for field in &mut ir.fields {
-            clean_docs(&mut field.meta);
-            field_versions
-                .insert(field.name.clone(), VersionRange::new(version));
-        }
-        // Track version-sensitive boolean attributes from initial version
-        let attr_versions = extract_bool_attr_versions(&ir.meta, version);
-        let returns_history = returns_attr(&ir.meta)
-            .map(|r| vec![(version, r.to_owned())])
-            .unwrap_or_default();
-        let versions = VersionRange::new(version);
-        registry.types.insert(
-            name.to_string(),
-            UnifiedType::Struct(UnifiedStruct {
-                ir,
-                versions,
-                field_versions,
-                field_history: Vec::new(),
-                attr_versions,
-                attr_history: Vec::new(),
-                returns_history,
-                returns_enum: None,
-                rust_since: None,
-                alias: None,
-            }),
+        existing.ir.meta.add_missing(&s.meta);
+        existing.versions.track_features(&s.meta, version);
+        merge_members(
+            &mut existing.ir.fields,
+            &mut existing.field_versions,
+            &mut existing.field_history,
+            &s.fields,
+            version,
         );
+        return;
     }
-    let Some(UnifiedType::Struct(value)) = registry.types.get_mut(name) else {
-        unreachable!("{name} has just been merged as a struct");
+    let mut ir = s.clone();
+    let mut value = UnifiedStruct {
+        versions: introduce(&mut ir.meta, version),
+        field_versions: introduce_members(&mut ir.fields, version),
+        field_history: Vec::new(),
+        attr_versions: BTreeMap::new(),
+        returns_history: Vec::new(),
+        returns_enum: None,
+        rust_since: None,
+        alias: None,
+        ir,
     };
-    value.versions.track_features(&s.meta, version);
-    for field in &s.fields {
-        value
-            .field_versions
-            .get_mut(&field.name)
-            .expect("every merged field has a range")
-            .track_features(&field.meta, version);
-    }
+    merge_flags(&mut value, &s.meta, version);
+    merge_returns(&mut value, &s.meta, version);
+    registry.types.insert(name.to_owned(), UnifiedType::Struct(value));
 }
 
 /// Mark every inline field on a cycle of inline references `boxed`: a value of
@@ -934,12 +644,7 @@ pub(super) fn fix_recursive_types(registry: &mut UnifiedRegistry) {
             match ut {
                 UnifiedType::Struct(us) => {
                     for field in &us.ir.fields {
-                        if !field.array
-                            && !field
-                                .meta
-                                .attributes
-                                .contains(&Attribute::new("boxed"))
-                        {
+                        if !field.array && !field.meta.has(Flag::Boxed) {
                             referenced.insert(rustify_type(&field.r#type));
                         }
                     }
@@ -964,10 +669,7 @@ pub(super) fn fix_recursive_types(registry: &mut UnifiedRegistry) {
                 for field in &us.ir.fields {
                     let referenced = rustify_type(&field.r#type);
                     if !field.array
-                        && !field
-                            .meta
-                            .attributes
-                            .contains(&Attribute::new("boxed"))
+                        && !field.meta.has(Flag::Boxed)
                         && is_reachable(
                             &referenced,
                             name,
@@ -989,7 +691,7 @@ pub(super) fn fix_recursive_types(registry: &mut UnifiedRegistry) {
         {
             for field in &mut us.ir.fields {
                 if field.name == *field_name {
-                    field.meta.attributes.push(Attribute::new("boxed"));
+                    field.meta.set(Flag::Boxed);
                 }
             }
         }
@@ -1025,7 +727,7 @@ fn has_release(value: &UnifiedType, version: Version) -> bool {
         UnifiedType::Enum(value) => &value.versions,
         UnifiedType::Struct(value) => &value.versions,
     };
-    range.since <= version && range.until.is_none_or(|until| version < until)
+    range.span().contains(version)
 }
 
 /// The deepest nesting of struct members that [`same_on_the_wire`]
@@ -1063,7 +765,7 @@ fn same_on_the_wire(
         classify_type(&UnifiedType::Struct(value.clone()))
             == TypeCategory::DataType
             && value.attr_versions.is_empty()
-            && !value.ir.fields.iter().any(flattened)
+            && !value.ir.fields.iter().any(Member::flattened)
     };
     if depth == 0
         || !plain(left_type)
@@ -1076,31 +778,18 @@ fn same_on_the_wire(
     fn members(
         value: &UnifiedStruct,
         at: Version,
-    ) -> BTreeMap<String, &StructField> {
+    ) -> BTreeMap<&str, &StructField> {
         value
             .ir
             .fields
             .iter()
             .filter(|field| {
-                value.field_versions.get(&field.name).is_some_and(|range| {
-                    range.since <= at
-                        && range.until.is_none_or(|until| at < until)
-                })
+                value
+                    .field_versions
+                    .get(&field.name)
+                    .is_some_and(|range| range.span().contains(at))
             })
-            .map(|field| {
-                let wire = field
-                    .meta
-                    .attributes
-                    .iter()
-                    .find_map(|attr| match attr {
-                        Attribute::Item { name, value } if name == "name" => {
-                            Some(value.clone())
-                        }
-                        _ => None,
-                    })
-                    .unwrap_or_else(|| field.name.clone());
-                (wire, field)
-            })
+            .map(|field| (field.wire_name(), field))
             .collect()
     }
     let (left_members, right_members) =
@@ -1110,8 +799,8 @@ fn same_on_the_wire(
             right_members.get(wire).is_some_and(|right| {
                 left.optional == right.optional
                     && left.array == right.array
-                    && condition(&left.meta).is_some()
-                        == condition(&right.meta).is_some()
+                    && left.meta.condition().is_some()
+                        == right.meta.condition().is_some()
                     && {
                         let (left, right) = (
                             rustify_type(&left.r#type),
@@ -1203,11 +892,7 @@ pub(super) fn coalesce_returns(
             };
             // After `b`, the alias stands for `B` until `A`'s removal.
             let later = releases.iter().filter(|release| {
-                **release >= *b
-                    && predecessor
-                        .versions
-                        .until
-                        .is_none_or(|until| **release < until)
+                *release >= b && predecessor.versions.span().contains(**release)
             });
             if !later.clone().all(|release| same(*release, *release)) {
                 continue;

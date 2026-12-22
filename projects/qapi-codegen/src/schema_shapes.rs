@@ -5,14 +5,14 @@
 //! it where, and as, the release's QEMU does, in the order of its checks.
 //! A value that QEMU uses without checking it fails there with
 //! [`Crash::UncheckedValue`]; one that it takes without checking it is
-//! [`Construct::Value`] once nothing else is wrong.
+//! [`Construct::Value`](crate::unified::Construct::Value) once nothing else
+//! is wrong.
 
 use crate::{
     parsers::common::{Malformed, Raw, RawValue},
     schema_validation::since,
     unified::{
-        Construct, Crash, SchemaError, SchemaErrorKind, SchemaResult, Shape,
-        require,
+        Crash, SchemaError, SchemaErrorKind, SchemaResult, Shape, require,
     },
 };
 
@@ -21,7 +21,10 @@ pub(crate) fn bad<'t, 'i>(
     malformed: &'t Malformed<'i>,
     key: &str,
 ) -> Option<&'t RawValue<'i>> {
-    crate::parsers::common::malformed(malformed, key)
+    malformed
+        .iter()
+        .find(|(name, _)| name.as_ref() == key)
+        .map(|(_, value)| value)
 }
 
 fn shape(expected: Shape) -> SchemaError {
@@ -32,15 +35,6 @@ fn shape(expected: Shape) -> SchemaError {
 pub(crate) fn unchecked(key: &str) -> SchemaError {
     SchemaErrorKind::Crash {
         crash: Crash::UncheckedValue { key: key.to_owned() },
-    }
-    .into()
-}
-
-/// A value that QEMU takes without checking it, which the IR cannot
-/// represent.
-pub(crate) fn unsupported(key: &str) -> SchemaError {
-    SchemaErrorKind::Unsupported {
-        construct: Construct::Value { key: key.to_owned() },
     }
     .into()
 }

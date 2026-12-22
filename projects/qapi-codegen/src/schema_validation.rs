@@ -11,15 +11,17 @@
 //! QEMU's message names, at the line and column where it starts.
 
 use crate::{
-    MembersOrRef, QapiCond, QapiFeatures, QapiMember, QapiMembers, QapiPragma,
-    QapiSchema, QapiSchemaToken, QapiTypeRef, QapiUnion, QapiVariant,
-    builtins::Builtins,
+    MembersOrRef, QapiCond, QapiFeatures, QapiHeader, QapiMember, QapiMembers,
+    QapiPragma, QapiSchema, QapiSchemaToken, QapiTypeRef, QapiUnion,
+    QapiVariant,
+    builtins::{Builtin, Builtins},
     parsers::common::{Malformed, Raw, RawValue},
+    qapi_ir::SchemaItem,
     schema_docs::{self, Pragmas},
     schema_shapes::bad,
     unified::{
-        NameRule, SchemaContext, SchemaError, SchemaErrorKind, SchemaResult,
-        Version, definition, require,
+        Construct, NameRule, SchemaContext, SchemaError, SchemaErrorKind,
+        SchemaResult, Version, definition, require, unsupported,
     },
     union_layout::{Member, Objects},
 };
@@ -57,20 +59,18 @@ impl Meta {
             Self::Event => "event",
         }
     }
+}
 
-    fn of(token: &QapiSchemaToken<'_>) -> Option<Self> {
-        Some(match token {
-            QapiSchemaToken::Enum(_) => Self::Enum,
-            QapiSchemaToken::Struct(_) => Self::Struct,
-            QapiSchemaToken::Union(value) if value.legacy_alternate => {
-                Self::Alternate
-            }
-            QapiSchemaToken::Union(_) => Self::Union,
-            QapiSchemaToken::Alternate(_) => Self::Alternate,
-            QapiSchemaToken::Command(_) => Self::Command,
-            QapiSchemaToken::Event(_) => Self::Event,
-            _ => return None,
-        })
+impl From<SchemaItem> for Meta {
+    fn from(kind: SchemaItem) -> Self {
+        match kind {
+            SchemaItem::Enum => Self::Enum,
+            SchemaItem::Struct => Self::Struct,
+            SchemaItem::Union => Self::Union,
+            SchemaItem::Alternate => Self::Alternate,
+            SchemaItem::Command => Self::Command,
+            SchemaItem::Event => Self::Event,
+        }
     }
 }
 
@@ -299,7 +299,7 @@ fn in_include_order<'a, 's>(
         .iter()
         .flat_map(|(path, schema)| {
             schema.0.iter().filter_map(move |token| match token {
-                QapiSchemaToken::Include(name) => include(path, &name.0),
+                QapiSchemaToken::Include(value) => include(path, &value.file),
                 _ => None,
             })
         })
@@ -320,8 +320,8 @@ fn in_include_order<'a, 's>(
         }
         for (position, token) in files[path].0.iter().enumerate().skip(next) {
             order.push((path, token));
-            if let QapiSchemaToken::Include(name) = token
-                && let Some(target) = include(path, &name.0)
+            if let QapiSchemaToken::Include(value) = token
+                && let Some(target) = include(path, &value.file)
             {
                 stack.push((path, position + 1));
                 stack.push((target, 0));
@@ -499,7 +499,7 @@ impl<'a, 's> Schema<'a, 's> {
             return Some(Meta::Builtin);
         }
         if let Some(token) = self.token(name) {
-            return Meta::of(token);
+            return token.kind().map(Meta::from);
         }
         self.implicit_enums.contains(name).then_some(Meta::Enum)
     }
@@ -664,7 +664,9 @@ impl<'a, 's> Schema<'a, 's> {
     /// members of a struct.
     fn build(&self, index: usize) -> SchemaResult {
         let token = self.definitions[index].token;
-        let malformed = malformed_of(token);
+        let Some(QapiHeader { malformed, .. }) = token.header() else {
+            return Ok(());
+        };
         let null = |raw: Option<&RawValue<'_>>| {
             raw.is_some_and(|raw| raw.value == Raw::Null)
         };
@@ -742,9 +744,10 @@ impl<'a, 's> Schema<'a, 's> {
     fn unchecked(&self, all: &[usize]) -> SchemaResult {
         for &index in all {
             if let Some(key) = leftover(self.definitions[index].token) {
+                let key = key.to_owned();
                 return self.located(
                     index,
-                    Err(crate::schema_shapes::unsupported(key)),
+                    Err(unsupported(Construct::Value { key })),
                 );
             }
         }
@@ -880,7 +883,9 @@ impl<'a, 's> Schema<'a, 's> {
         let definition =
             self.definitions.iter().enumerate().find_map(|(index, item)| {
                 match item.token {
-                    QapiSchemaToken::Struct(value) if value.name == name => {
+                    QapiSchemaToken::Struct(value)
+                        if value.header.name == name =>
+                    {
                         Some((index, &value.data))
                     }
                     _ => None,
@@ -1106,8 +1111,9 @@ impl<'a, 's> Schema<'a, 's> {
         else {
             return Ok(());
         };
-        let raw_discriminator = bad(&value.malformed, "discriminator");
-        let raw_base = bad(&value.malformed, "base");
+        let malformed = &value.header.malformed;
+        let raw_discriminator = bad(malformed, "discriminator");
+        let raw_base = bad(malformed, "base");
         let discriminator = value.discriminator.as_deref().unwrap_or_default();
         let fails = || {
             Err(SchemaErrorKind::Crash {
@@ -1252,8 +1258,8 @@ impl<'a, 's> Schema<'a, 's> {
     ) -> SchemaResult {
         let token = self.definitions[index].token;
         schema_docs::check_required(token, &self.docs)?;
-        self.metatypes(token)?;
-        self.keys(token)?;
+        let (kind, header) = self.metatypes(token)?;
+        self.keys(token, kind, header)?;
         crate::schema_names::validate_definition(token)?;
         self.predefined(token)?;
         self.duplicate(index, defined)?;
@@ -1317,9 +1323,7 @@ impl<'a, 's> Schema<'a, 's> {
     /// The keys of a definition's expression that the release knows, as
     /// QEMU's lists of required and optional keys, without the key that
     /// names the definition's kind.
-    fn known_keys(
-        token: &QapiSchemaToken<'_>,
-    ) -> Option<(Vec<&'static str>, Vec<&'static str>)> {
+    fn known_keys(kind: SchemaItem) -> (Vec<&'static str>, Vec<&'static str>) {
         let era = |keys: &[(&'static str, Version)]| -> Vec<&'static str> {
             keys.iter()
                 .filter(|(_, from)| since(*from))
@@ -1327,8 +1331,8 @@ impl<'a, 's> Schema<'a, 's> {
                 .collect()
         };
         const ALWAYS: Version = (2, 4, 0);
-        let (required, optional) = match token {
-            QapiSchemaToken::Enum(_) => (
+        match kind {
+            SchemaItem::Enum => (
                 vec!["data"],
                 era(&[
                     ("prefix", (2, 5, 0)),
@@ -1336,7 +1340,7 @@ impl<'a, 's> Schema<'a, 's> {
                     ("features", (5, 0, 0)),
                 ]),
             ),
-            QapiSchemaToken::Struct(_) => (
+            SchemaItem::Struct => (
                 vec!["data"],
                 era(&[
                     ("base", ALWAYS),
@@ -1345,10 +1349,10 @@ impl<'a, 's> Schema<'a, 's> {
                 ]),
             ),
             // From 6.2 every union is flat.
-            QapiSchemaToken::Union(_) if since((6, 2, 0)) => {
+            SchemaItem::Union if since((6, 2, 0)) => {
                 (vec!["base", "discriminator", "data"], vec!["if", "features"])
             }
-            QapiSchemaToken::Union(_) => (
+            SchemaItem::Union => (
                 vec!["data"],
                 era(&[
                     ("base", ALWAYS),
@@ -1357,11 +1361,11 @@ impl<'a, 's> Schema<'a, 's> {
                     ("features", (5, 0, 0)),
                 ]),
             ),
-            QapiSchemaToken::Alternate(_) => (
+            SchemaItem::Alternate => (
                 vec!["data"],
                 era(&[("if", (3, 0, 0)), ("features", (5, 0, 0))]),
             ),
-            QapiSchemaToken::Command(_) => (
+            SchemaItem::Command => (
                 vec![],
                 era(&[
                     ("data", ALWAYS),
@@ -1376,7 +1380,7 @@ impl<'a, 's> Schema<'a, 's> {
                     ("coroutine", (5, 2, 0)),
                 ]),
             ),
-            QapiSchemaToken::Event(_) => (
+            SchemaItem::Event => (
                 vec![],
                 era(&[
                     ("data", ALWAYS),
@@ -1385,26 +1389,28 @@ impl<'a, 's> Schema<'a, 's> {
                     ("features", (5, 0, 0)),
                 ]),
             ),
-            _ => return None,
-        };
-        Some((required, optional))
+        }
     }
 
-    /// The kinds of definition that an expression names, from QEMU 2.4:
-    /// until 6.1 it must name one, and the kind that QEMU looks for first
-    /// takes another kind's key as unknown; from 6.2 exactly one.
-    fn metatypes(&self, token: &QapiSchemaToken<'_>) -> SchemaResult {
+    /// The definition of an expression, from the kinds of definition that
+    /// it names, from QEMU 2.4: until 6.1 it must name one, and the kind
+    /// that QEMU looks for first takes another kind's key as unknown; from
+    /// 6.2 exactly one.
+    fn metatypes<'t>(
+        &self,
+        token: &'t QapiSchemaToken<'s>,
+    ) -> SchemaResult<(SchemaItem, &'t QapiHeader<'s>)> {
         const METAS: [&str; 6] =
             ["enum", "union", "alternate", "struct", "command", "event"];
-        if !since((6, 2, 0)) {
-            return require(
-                !matches!(token, QapiSchemaToken::NoMetatype(_)),
-                || SchemaErrorKind::MissingMetatype,
-            );
-        }
-        let keys = keys_of(token);
-        let metas = keys.iter().filter(|key| METAS.contains(&key.as_ref()));
-        require(metas.count() == 1, || SchemaErrorKind::Metatypes)
+        let one = since((6, 2, 0));
+        let (kind, header) = token.definition().ok_or(match one {
+            true => SchemaErrorKind::Metatypes,
+            false => SchemaErrorKind::MissingMetatype,
+        })?;
+        let metas =
+            header.keys.iter().filter(|key| METAS.contains(&key.as_ref()));
+        require(!one || metas.count() == 1, || SchemaErrorKind::Metatypes)?;
+        Ok((kind, header))
     }
 
     /// Check the keys of a definition's expression as QEMU does: until 3.1
@@ -1413,26 +1419,22 @@ impl<'a, 's> Schema<'a, 's> {
     /// from 4.0 the missing keys, then the unknown ones, and until 4.1 the
     /// flags and the condition key by key. From 4.2 the expression checks
     /// test the flags and the condition after the rest.
-    fn keys(&self, token: &QapiSchemaToken<'_>) -> SchemaResult {
-        let Some((required, optional)) = Self::known_keys(token) else {
-            return Ok(());
-        };
-        let meta = match token {
-            QapiSchemaToken::Enum(_) => "enum",
-            QapiSchemaToken::Struct(_) => "struct",
-            QapiSchemaToken::Union(_) => "union",
-            QapiSchemaToken::Alternate(_) => "alternate",
-            QapiSchemaToken::Command(_) => "command",
-            _ => "event",
-        };
+    fn keys(
+        &self,
+        token: &QapiSchemaToken<'_>,
+        kind: SchemaItem,
+        header: &QapiHeader<'_>,
+    ) -> SchemaResult {
+        let (required, optional) = Self::known_keys(kind);
+        let meta = kind.as_str();
         let keys: Vec<&str> =
-            keys_of(token).iter().map(|key| key.as_ref()).collect();
+            header.keys.iter().map(|key| key.as_ref()).collect();
         let known = |key: &&str| {
             *key == meta || required.contains(key) || optional.contains(key)
         };
         // Until 4.1 the keys' check starts with the name.
         if let Some(raw) =
-            bad(malformed_of(token), meta).filter(|_| !since((4, 2, 0)))
+            bad(&header.malformed, meta).filter(|_| !since((4, 2, 0)))
         {
             crate::schema_shapes::name(raw)?;
         }
@@ -1441,14 +1443,14 @@ impl<'a, 's> Schema<'a, 's> {
                 require(known(key), || SchemaErrorKind::UnknownKey {
                     key: (*key).to_owned(),
                 })?;
-                self.key_value(token, key)?;
+                self.key_value(token, header, key)?;
             }
             return missing(&required, &keys);
         }
         dictionary_keys(&keys, &required, &[&[meta], &optional[..]].concat())?;
         if !since((4, 2, 0)) {
             for key in &keys {
-                self.key_value(token, key)?;
+                self.key_value(token, header, key)?;
             }
         }
         Ok(())
@@ -1459,12 +1461,12 @@ impl<'a, 's> Schema<'a, 's> {
     fn key_value(
         &self,
         token: &QapiSchemaToken<'_>,
+        header: &QapiHeader<'_>,
         key: &str,
     ) -> SchemaResult {
         match key {
-            "if" => {
-                self.condition(condition(token), bad(malformed_of(token), "if"))
-            }
+            "if" => self
+                .condition(header.r#if.as_ref(), bad(&header.malformed, "if")),
             _ => self.flag(token, key),
         }
     }
@@ -1510,8 +1512,12 @@ impl<'a, 's> Schema<'a, 's> {
 
     /// The values of command and event flags, and the flags that exclude
     /// each other.
-    fn flags(&self, token: &QapiSchemaToken<'_>) -> SchemaResult {
-        for key in keys_of(token) {
+    fn flags(
+        &self,
+        token: &QapiSchemaToken<'_>,
+        header: &QapiHeader<'_>,
+    ) -> SchemaResult {
+        for key in &header.keys {
             self.flag(token, key)?;
         }
         require(
@@ -1524,31 +1530,31 @@ impl<'a, 's> Schema<'a, 's> {
     /// The value of the flag `key` of a command or event: `gen` and
     /// `success-response` only false, the others only true.
     fn flag(&self, token: &QapiSchemaToken<'_>, key: &str) -> SchemaResult {
-        let malformed = bad(malformed_of(token), key).is_some();
-        let setting = match token {
-            QapiSchemaToken::Command(value) => match key {
-                "gen" => value.r#gen.as_deref(),
-                "success-response" => value.success_response.as_deref(),
-                "boxed" => value.boxed,
-                "allow-oob" => value.allow_oob,
-                "allow-preconfig" => value.allow_preconfig,
-                "coroutine" => value.coroutine,
-                _ => return Ok(()),
-            },
-            QapiSchemaToken::Event(value) if key == "boxed" => value.boxed,
+        let (header, (flag, setting, value)) = match token {
+            QapiSchemaToken::Command(command) => {
+                let setting = match key {
+                    "gen" => ("gen", command.r#gen, false),
+                    "success-response" => {
+                        ("success-response", command.success_response, false)
+                    }
+                    "boxed" => ("boxed", command.boxed, true),
+                    "allow-oob" => ("allow-oob", command.allow_oob, true),
+                    "allow-preconfig" => {
+                        ("allow-preconfig", command.allow_preconfig, true)
+                    }
+                    "coroutine" => ("coroutine", command.coroutine, true),
+                    _ => return Ok(()),
+                };
+                (&command.header, setting)
+            }
+            QapiSchemaToken::Event(event) if key == "boxed" => {
+                (&event.header, ("boxed", event.boxed, true))
+            }
             _ => return Ok(()),
         };
-        let (flag, value) = match key {
-            "gen" => ("gen", false),
-            "success-response" => ("success-response", false),
-            "boxed" => ("boxed", true),
-            "allow-oob" => ("allow-oob", true),
-            "allow-preconfig" => ("allow-preconfig", true),
-            _ => ("coroutine", true),
-        };
-        let expected = if value { "true" } else { "false" };
         require(
-            !malformed && setting.is_none_or(|setting| setting == expected),
+            bad(&header.malformed, key).is_none()
+                && setting.is_none_or(|setting| setting == value),
             || SchemaErrorKind::FlagValue { flag, value },
         )
     }
@@ -1736,8 +1742,9 @@ impl<'a, 's> Schema<'a, 's> {
     /// The expression checks of QEMU 2.4 to 4.1.
     fn expression_classic(&self, index: usize) -> SchemaResult {
         let token = self.definitions[index].token;
-        let name = token.definition_name().unwrap_or_default();
-        let malformed = malformed_of(token);
+        let Some(QapiHeader { name, malformed, .. }) = token.header() else {
+            return Ok(());
+        };
         match token {
             QapiSchemaToken::Enum(value) => {
                 if let Some(raw) = bad(malformed, "data") {
@@ -1821,8 +1828,11 @@ impl<'a, 's> Schema<'a, 's> {
                 {
                     crate::schema_shapes::array(raw)?;
                 }
-                for feature in
-                    value.features.iter().flat_map(|features| features.iter())
+                for feature in value
+                    .header
+                    .features
+                    .iter()
+                    .flat_map(|features| features.iter())
                 {
                     let check = || -> SchemaResult {
                         self.feature_keys(feature)?;
@@ -1922,7 +1932,7 @@ impl<'a, 's> Schema<'a, 's> {
             QapiSchemaToken::Event(value) => {
                 require(
                     since((2, 6, 0)) || name.to_uppercase() != "MAX",
-                    || SchemaErrorKind::ReservedName { name: name.to_owned() },
+                    || SchemaErrorKind::ReservedName { name: name.to_string() },
                 )?;
                 self.arguments_classic(
                     value.data.as_ref(),
@@ -1942,12 +1952,12 @@ impl<'a, 's> Schema<'a, 's> {
         &self,
         data: Option<&MembersOrRef<'_>>,
         raw: Option<&RawValue<'_>>,
-        boxed: Option<&str>,
+        boxed: Option<bool>,
         untyped: bool,
     ) -> SchemaResult {
         // Boxed arguments without a type are refused with the schema's
         // entities.
-        let boxed = boxed == Some("true");
+        let boxed = boxed == Some(true);
         if let Some(raw) = raw {
             return crate::schema_shapes::type_value(raw, false, !boxed)
                 .within(|| "'data'".into());
@@ -1981,7 +1991,7 @@ impl<'a, 's> Schema<'a, 's> {
     /// A union, from QEMU 2.4 to 4.1. Any value but `null` of a base or a
     /// discriminator is one, which the checks of its shape refuse.
     fn union_classic(&self, value: &QapiUnion<'_>) -> SchemaResult {
-        let malformed = &value.malformed;
+        let malformed = &value.header.malformed;
         let raw_base = bad(malformed, "base");
         let raw_discriminator = bad(malformed, "discriminator");
         let raw_data = bad(malformed, "data");
@@ -2164,19 +2174,18 @@ impl<'a, 's> Schema<'a, 's> {
         let (json, values) = match &branch.r#type {
             QapiTypeRef::ArrayRef(_) => (Some(Json::Array), None),
             QapiTypeRef::Ref(name) => {
-                let builtin = match name.as_ref() {
-                    "str" => Some(Json::String),
-                    "bool" => Some(Json::Bool),
-                    "null" => Some(Json::Null),
-                    "number" if numbers => Some(Json::Number),
-                    "number" => Some(Json::Float),
-                    "int" | "int8" | "int16" | "int32" | "int64" | "uint8"
-                    | "uint16" | "uint32" | "uint64" | "size" => {
-                        Some(if numbers { Json::Number } else { Json::Integer })
+                let json =
+                    Builtin::named(name).and_then(|builtin| builtin.json);
+                let builtin = match json {
+                    // From 2.10 all numbers are one JSON type.
+                    Some(Json::Integer | Json::Float) if numbers => {
+                        Some(Json::Number)
                     }
                     // Until 4.2, QType is a builtin string type.
-                    "QType" if !since((4, 2, 0)) => Some(Json::String),
-                    _ => None,
+                    None if name == "QType" && !since((4, 2, 0)) => {
+                        Some(Json::String)
+                    }
+                    json => json,
                 };
                 match (builtin, self.meta(name)) {
                     (Some(json), Some(Meta::Builtin | Meta::Enum)) => {
@@ -2270,11 +2279,9 @@ impl<'a, 's> Schema<'a, 's> {
     fn expression(&self, index: usize) -> SchemaResult {
         let item = &self.definitions[index];
         let token = item.token;
-        let name = token.definition_name().unwrap_or_default();
-        let malformed = malformed_of(token);
-        self.metatypes(token)?;
-        if let Some(raw) = meta_key(token).and_then(|meta| bad(malformed, meta))
-        {
+        let (kind, header) = self.metatypes(token)?;
+        let QapiHeader { name, malformed, .. } = header;
+        if let Some(raw) = bad(malformed, kind.as_str()) {
             crate::schema_shapes::name(raw)?;
         }
         // The name, from 6.0 its case, then its suffix.
@@ -2282,7 +2289,7 @@ impl<'a, 's> Schema<'a, 's> {
         self.definition_case(token, name)?;
         crate::schema_names::reserved_suffix(token)?;
         schema_docs::check_expression(token, item.content, &self.docs)?;
-        self.keys(token)?;
+        self.keys(token, kind, header)?;
         match token {
             QapiSchemaToken::Enum(value) => {
                 if let Some(raw) = bad(malformed, "data") {
@@ -2380,40 +2387,36 @@ impl<'a, 's> Schema<'a, 's> {
                 }
             }
             QapiSchemaToken::Command(value) => {
-                self.arguments(token, value.data.as_ref(), value.boxed)?;
+                self.arguments(malformed, value.data.as_ref(), value.boxed)?;
                 if let Some(raw) = bad(malformed, "returns") {
                     crate::schema_shapes::type_value(raw, true, false)
                         .within(|| "'returns'".into())?;
                 }
             }
             QapiSchemaToken::Event(value) => {
-                self.arguments(token, value.data.as_ref(), value.boxed)?
+                self.arguments(malformed, value.data.as_ref(), value.boxed)?
             }
             _ => {}
         }
         // From 5.0 QEMU checks the definition's condition before its
         // features.
+        let condition =
+            || self.condition(header.r#if.as_ref(), bad(malformed, "if"));
         if since((5, 0, 0)) {
-            self.condition(condition(token), bad(malformed, "if"))?;
-            self.features(
-                features(token).as_ref(),
-                bad(malformed, "features"),
-            )?;
-        } else {
-            self.features(
-                features(token).as_ref(),
-                bad(malformed, "features"),
-            )?;
-            self.condition(condition(token), bad(malformed, "if"))?;
+            condition()?;
         }
-        self.flags(token)
+        self.features(header.features.as_ref(), bad(malformed, "features"))?;
+        if !since((5, 0, 0)) {
+            condition()?;
+        }
+        self.flags(token, header)
     }
 
     /// A union's expression, from QEMU 4.2. Any value but `null` of a
     /// union's base or discriminator is one, which the checks of its shape
     /// refuse; the base first.
     fn union(&self, name: &str, value: &QapiUnion<'_>) -> SchemaResult {
-        let malformed = &value.malformed;
+        let malformed = &value.header.malformed;
         let raw_base = bad(malformed, "base");
         let raw_discriminator = bad(malformed, "discriminator");
         let base = value.base != MembersOrRef::Unset || raw_base.is_some();
@@ -2597,14 +2600,14 @@ impl<'a, 's> Schema<'a, 's> {
     /// takes any true value for `boxed`, which the flags refuse later.
     fn arguments(
         &self,
-        token: &QapiSchemaToken<'_>,
+        malformed: &Malformed<'_>,
         data: Option<&MembersOrRef<'_>>,
-        boxed: Option<&str>,
+        boxed: Option<bool>,
     ) -> SchemaResult {
-        let raw_boxed = bad(malformed_of(token), "boxed");
+        let raw_boxed = bad(malformed, "boxed");
         let boxed =
-            boxed == Some("true") || raw_boxed.is_some_and(RawValue::truthy);
-        if let Some(raw) = bad(malformed_of(token), "data") {
+            boxed == Some(true) || raw_boxed.is_some_and(RawValue::truthy);
+        if let Some(raw) = bad(malformed, "data") {
             return crate::schema_shapes::type_value(raw, false, !boxed)
                 .within(|| "'data'".into());
         }
@@ -2665,7 +2668,8 @@ impl<'a, 's> Schema<'a, 's> {
                 let QapiSchemaToken::Union(value) = token else {
                     return Ok(());
                 };
-                let owner = crate::symbols::implicit_tag(value.name.as_ref());
+                let owner =
+                    crate::symbols::implicit_tag(value.header.name.as_ref());
                 let mut seen = HashMap::new();
                 let clashes = value.data.0.iter().try_for_each(|branch| {
                     crate::union_layout::clash(
@@ -2740,7 +2744,7 @@ impl<'a, 's> Schema<'a, 's> {
                     objects,
                     name,
                     value.data.as_ref(),
-                    value.boxed == Some("true"),
+                    value.boxed == Some(true),
                 )?;
                 if let Some(QapiTypeRef::Ref(returns)) = &value.returns {
                     self.alternate_tag(returns)?;
@@ -2769,7 +2773,7 @@ impl<'a, 's> Schema<'a, 's> {
                     objects,
                     name,
                     value.data.as_ref(),
-                    value.boxed == Some("true"),
+                    value.boxed == Some(true),
                 )
             }
             _ => Ok(()),
@@ -2808,8 +2812,10 @@ impl<'a, 's> Schema<'a, 's> {
         &self,
         token: &QapiSchemaToken<'_>,
     ) -> SchemaResult {
-        let features = features(token);
-        let owner = token.definition_name().unwrap_or_default();
+        let Some(QapiHeader { name: owner, features, .. }) = token.header()
+        else {
+            return Ok(());
+        };
         let mut seen = HashMap::new();
         for feature in features.iter().flat_map(|features| features.iter()) {
             self.feature_clash(&mut seen, &feature.name, owner)?;
@@ -2998,9 +3004,9 @@ fn leftover<'t>(token: &'t QapiSchemaToken<'_>) -> Option<&'t str> {
             _ => None,
         }
     }
-    first(malformed_of(token))
-        .or_else(|| feature_list(features(token)))
-        .or_else(|| match token {
+    let header = token.header()?;
+    first(&header.malformed).or_else(|| feature_list(&header.features)).or_else(
+        || match token {
             QapiSchemaToken::Enum(value) => {
                 value.data.iter().find_map(|value| {
                     first(&value.malformed)
@@ -3026,7 +3032,8 @@ fn leftover<'t>(token: &'t QapiSchemaToken<'_>) -> Option<&'t str> {
             }
             QapiSchemaToken::Event(value) => arguments(&value.data),
             _ => None,
-        })
+        },
+    )
 }
 
 /// From 2.6 QEMU looks at the first character of an enum value's name,
@@ -3035,80 +3042,6 @@ fn empty_enum_value(name: &str) -> SchemaResult {
     require(!name.is_empty() || !since((2, 6, 0)), || SchemaErrorKind::Crash {
         crash: crate::unified::Crash::UncheckedValue { key: "name".into() },
     })
-}
-
-/// The key that names a definition's kind.
-fn meta_key(token: &QapiSchemaToken<'_>) -> Option<&'static str> {
-    Some(match token {
-        QapiSchemaToken::Enum(_) => "enum",
-        QapiSchemaToken::Struct(_) if !since((2, 4, 0)) => "type",
-        QapiSchemaToken::Struct(_) => "struct",
-        QapiSchemaToken::Union(_) => "union",
-        QapiSchemaToken::Alternate(_) => "alternate",
-        QapiSchemaToken::Command(_) => "command",
-        QapiSchemaToken::Event(_) => "event",
-        _ => return None,
-    })
-}
-
-/// The values of a definition's keys that the grammar refused.
-pub(crate) fn malformed_of<'t, 's>(
-    token: &'t QapiSchemaToken<'s>,
-) -> &'t Malformed<'s> {
-    static NONE: Malformed<'static> = Vec::new();
-    match token {
-        QapiSchemaToken::Enum(value) => &value.malformed,
-        QapiSchemaToken::Struct(value) => &value.malformed,
-        QapiSchemaToken::Union(value) => &value.malformed,
-        QapiSchemaToken::Alternate(value) => &value.malformed,
-        QapiSchemaToken::Command(value) => &value.malformed,
-        QapiSchemaToken::Event(value) => &value.malformed,
-        _ => &NONE,
-    }
-}
-
-/// A definition's own features.
-fn features<'t, 's>(
-    token: &'t QapiSchemaToken<'s>,
-) -> &'t Option<QapiFeatures<'s>> {
-    match token {
-        QapiSchemaToken::Enum(value) => &value.features,
-        QapiSchemaToken::Struct(value) => &value.features,
-        QapiSchemaToken::Union(value) => &value.features,
-        QapiSchemaToken::Alternate(value) => &value.features,
-        QapiSchemaToken::Command(value) => &value.features,
-        QapiSchemaToken::Event(value) => &value.features,
-        _ => &None,
-    }
-}
-
-fn condition<'t, 's>(
-    token: &'t QapiSchemaToken<'s>,
-) -> Option<&'t QapiCond<'s>> {
-    match token {
-        QapiSchemaToken::Enum(value) => value.r#if.as_ref(),
-        QapiSchemaToken::Struct(value) => value.r#if.as_ref(),
-        QapiSchemaToken::Union(value) => value.r#if.as_ref(),
-        QapiSchemaToken::Alternate(value) => value.r#if.as_ref(),
-        QapiSchemaToken::Command(value) => value.r#if.as_ref(),
-        QapiSchemaToken::Event(value) => value.r#if.as_ref(),
-        _ => None,
-    }
-}
-
-/// The keys of a definition's expression, in their order in the source.
-fn keys_of<'t, 's>(
-    token: &'t QapiSchemaToken<'s>,
-) -> &'t [crate::QapiString<'s>] {
-    match token {
-        QapiSchemaToken::Enum(value) => &value.keys,
-        QapiSchemaToken::Struct(value) => &value.keys,
-        QapiSchemaToken::Union(value) => &value.keys,
-        QapiSchemaToken::Alternate(value) => &value.keys,
-        QapiSchemaToken::Command(value) => &value.keys,
-        QapiSchemaToken::Event(value) => &value.keys,
-        _ => &[],
-    }
 }
 
 /// The first of the `required` keys, in QEMU's order, that `keys` lacks.
@@ -3174,7 +3107,9 @@ fn features_in_order<'t>(token: &'t QapiSchemaToken<'_>) -> Vec<&'t str> {
         );
     }
     let mut names = Vec::new();
-    add(&mut names, features(token));
+    if let Some(header) = token.header() {
+        add(&mut names, &header.features);
+    }
     let fields = match token {
         QapiSchemaToken::Enum(value) => {
             for member in &value.data {

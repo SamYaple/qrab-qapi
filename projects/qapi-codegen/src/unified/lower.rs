@@ -1,11 +1,11 @@
 //! Per-release extraction, parsing and lowering to the Rust IR.
 
-use super::{
-    error::{SchemaResult, definition, require},
-    merge::{field_rust_name, variant_rust_name},
-    *,
+use super::{merge::Member, *};
+use crate::{
+    MembersOrRef, QapiAlternate, QapiCommand, QapiEvent, QapiStruct,
+    QapiTypeRef, QapiUnion,
+    symbols::{SYNTHESIZED, SchemaNames, implicit_tag, synthesized},
 };
-use crate::symbols::synthesized;
 use std::{collections::HashSet, path::PathBuf};
 
 /// Process a single version's schema through the IR pipeline, with symbols
@@ -25,80 +25,84 @@ pub(crate) fn process_version_schema(
 /// predefines, and the predefined types that it uses.
 fn plan_version(
     sources: &[(PathBuf, String)],
-) -> SchemaResult<(crate::symbols::SchemaNames, BTreeSet<&'static str>)> {
+) -> SchemaResult<(SchemaNames, BTreeSet<&'static str>)> {
     let schemas = crate::builtins::parse_sources(
         sources,
         &crate::builtins::PREDEFINED.into(),
     )?;
     let used = crate::builtins::used_predefined(&schemas);
-    let mut symbols = crate::symbols::SchemaNames::default();
+    let mut symbols = SchemaNames::default();
     for (_, schema) in &schemas {
         symbols.collect(schema);
     }
     Ok((symbols, used))
 }
 
-/// The name a definition's documentation block gives, with the definition's
-/// own.
-fn documented_symbol<'a>(
-    token: &'a QapiSchemaToken<'_>,
-) -> Option<(&'a str, &'a str)> {
-    let (name, doc) = match token {
-        QapiSchemaToken::Enum(value) => (value.name.as_ref(), &value.doc),
-        QapiSchemaToken::Struct(value) => (value.name.as_ref(), &value.doc),
-        QapiSchemaToken::Union(value) => (value.name.as_ref(), &value.doc),
-        QapiSchemaToken::Alternate(value) => (value.name.as_ref(), &value.doc),
-        QapiSchemaToken::Command(value) => (value.name.as_ref(), &value.doc),
-        QapiSchemaToken::Event(value) => (value.name.as_ref(), &value.doc),
-        _ => return None,
-    };
-    Some((name, doc.as_ref()?.name))
+/// The warning for documentation that names another symbol than its
+/// definition.
+fn mislabeled(token: &QapiSchemaToken<'_>) -> Option<WarningKind> {
+    let header = token.header()?;
+    let documented = header.doc.as_ref()?.name;
+    if documented.eq_ignore_ascii_case(&header.name) {
+        return None;
+    }
+    Some(WarningKind::MislabeledDocumentation {
+        definition: definition(token)?,
+        documented: documented.to_owned(),
+    })
 }
 
-/// The name of two members of one object, such as `'a'` and `'*a'`, which
-/// the IR cannot hold: in a struct, the inline base of a union, the inline
+/// Refuse two members of one object, such as `'a'` and `'*a'`, which the IR
+/// cannot hold: in a struct, the inline base of a union, the inline
 /// arguments of a command or event, or an anonymous struct among them.
-fn duplicate_member(token: &QapiSchemaToken<'_>) -> Option<String> {
-    fn members(fields: &crate::QapiMembers<'_>) -> Option<String> {
+fn distinct_members(token: &QapiSchemaToken<'_>) -> SchemaResult {
+    fn duplicate(fields: &crate::QapiMembers<'_>) -> Option<String> {
         let mut names = HashSet::new();
         fields.iter().find_map(|field| {
             if !names.insert(field.name.as_ref()) {
                 return Some(field.name.to_string());
             }
             match &field.r#type {
-                crate::QapiTypeRef::InlineStruct(inner) => members(inner),
+                QapiTypeRef::InlineStruct(inner) => duplicate(inner),
                 _ => None,
             }
         })
     }
-    let data = |data: Option<&crate::MembersOrRef<'_>>| match data {
-        Some(crate::MembersOrRef::Members(fields)) => members(fields),
+    let inline = |data: Option<&MembersOrRef<'_>>| match data {
+        Some(MembersOrRef::Members(fields)) => duplicate(fields),
         _ => None,
     };
-    match token {
-        QapiSchemaToken::Struct(value) => members(&value.data),
-        QapiSchemaToken::Union(value) => data(Some(&value.base)),
-        QapiSchemaToken::Command(value) => data(value.data.as_ref()),
-        QapiSchemaToken::Event(value) => data(value.data.as_ref()),
+    let name = match token {
+        QapiSchemaToken::Struct(value) => duplicate(&value.data),
+        QapiSchemaToken::Union(value) => inline(Some(&value.base)),
+        QapiSchemaToken::Command(value) => inline(value.data.as_ref()),
+        QapiSchemaToken::Event(value) => inline(value.data.as_ref()),
         _ => None,
-    }
+    };
+    let Some(name) = name else { return Ok(()) };
+    let version = crate::parser_version();
+    // From 2.6 the validation refuses them as clashing members.
+    debug_assert!(version < (2, 6, 0), "{name} is no clash");
+    Err(if version < (2, 5, 0) {
+        unsupported(Construct::DuplicateMember { name })
+    } else {
+        SchemaErrorKind::Crash { crash: Crash::OptionalTwin { name } }.into()
+    })
 }
 
 /// Require a union's base to name a struct, with the kind that QEMU's
 /// checks report otherwise.
 fn base_kind(
-    base: &crate::MembersOrRef<'_>,
-    kinds: &HashMap<String, &'static str>,
+    base: &MembersOrRef<'_>,
+    kinds: &HashMap<String, SchemaItem>,
 ) -> Result<(), SchemaErrorKind> {
     match base {
-        crate::MembersOrRef::Unset => Ok(()),
-        crate::MembersOrRef::Members(_) => {
-            Err(SchemaErrorKind::AnonymousStruct)
-        }
-        crate::MembersOrRef::Ref(name) => match kinds.get(name.as_ref()) {
-            Some(&"struct") => Ok(()),
-            Some(meta) => Err(SchemaErrorKind::TypeNotAllowed {
-                meta,
+        MembersOrRef::Unset => Ok(()),
+        MembersOrRef::Members(_) => Err(SchemaErrorKind::AnonymousStruct),
+        MembersOrRef::Ref(name) => match kinds.get(name.as_ref()) {
+            Some(SchemaItem::Struct) => Ok(()),
+            Some(kind) => Err(SchemaErrorKind::TypeNotAllowed {
+                meta: kind.as_str(),
                 reference: format!("'{name}'"),
             }),
             None => {
@@ -108,35 +112,72 @@ fn base_kind(
     }
 }
 
-/// Where a definition is: its file, and the file's text with the
-/// definition's.
-type Location<'a> = (Option<&'a Path>, Option<(&'a str, &'a str)>);
-
-/// The line and column at which the definition at `location` starts, found
-/// only for an error.
-fn position((_, text): Location<'_>) -> Option<(usize, usize)> {
-    let (content, text) = text?;
-    crate::locate(content, text)
+/// Where a definition is, for the errors in it.
+struct Place<'a> {
+    label: Option<String>,
+    file: &'a Path,
+    /// The file's text and the definition's, unless QEMU predefines it.
+    text: Option<(&'a str, &'a str)>,
 }
 
-/// Lower a struct and the anonymous structs of its members into `structs`.
-fn add_struct(
-    value: crate::QapiStruct<'_>,
-    location: Location<'_>,
-    structs: &mut HashMap<String, Struct>,
-    names: &mut HashSet<String>,
-) -> SchemaResult {
-    let label = format!("struct '{}'", value.name);
-    let (processed, extracted) = process_struct(value, structs, names)
-        .map_err(|error| {
-            SchemaError::from(error)
-                .located(Some(label), location.0)
-                .at(position(location))
-        })?;
-    for value in std::iter::once(processed).chain(extracted) {
-        structs.insert(value.name.clone(), value);
+impl<'a> Place<'a> {
+    fn of(
+        token: &QapiSchemaToken<'a>,
+        file: &'a Path,
+        content: Option<&'a str>,
+    ) -> Self {
+        let text = match token {
+            QapiSchemaToken::Unsupported(text) => Some(*text),
+            _ => token.definition_text(),
+        };
+        Self { label: definition(token), file, text: content.zip(text) }
     }
-    Ok(())
+
+    /// Name this place in an error, unless the error names an inner one
+    /// already. Only an error looks for the line and column.
+    fn locate<T>(
+        &self,
+        result: Result<T, impl Into<SchemaError>>,
+    ) -> SchemaResult<T> {
+        let position = || {
+            let (content, text) = self.text?;
+            crate::locate(content, text)
+        };
+        result
+            .in_definition(|| self.label.clone())
+            .in_file(self.file)
+            .at(position)
+    }
+}
+
+/// The error for structs that cannot follow their bases, which are undefined
+/// or form a cycle. QEMU accepts both before 2.4; from 2.4 the validation
+/// refuses them.
+fn unresolved_bases(structs: &[(Place<'_>, QapiStruct<'_>)]) -> SchemaResult {
+    let pairs: Vec<(String, String)> = structs
+        .iter()
+        .map(|(_, value)| {
+            let base = value.base.as_deref().unwrap_or_default();
+            (value.header.name.to_string(), base.to_owned())
+        })
+        .collect();
+    debug_assert!(crate::parser_version() < (2, 4, 0), "{pairs:?}");
+    let bases: HashMap<&str, &str> =
+        pairs.iter().map(|(name, base)| (&**name, &**base)).collect();
+    // A chain of these bases that comes back to where it started.
+    let cyclic = pairs.iter().position(|(start, _)| {
+        let mut name = start.as_str();
+        (0..bases.len()).any(|_| {
+            name = bases.get(name).copied().unwrap_or_default();
+            name == start
+        })
+    });
+    let construct = match cyclic {
+        Some(index) => Construct::BaseCycle { name: pairs[index].0.clone() },
+        None => Construct::UndefinedBases { pending: pairs },
+    };
+    let (place, _) = &structs[cyclic.unwrap_or(0)];
+    place.locate(Err(unsupported(construct)))
 }
 
 /// Before 2.4 QEMU checks no type reference but a union's base (from 2.0)
@@ -147,789 +188,533 @@ fn add_struct(
 /// [`Construct::UndefinedType`]; bases that are no struct are
 /// [`Construct::UndefinedBases`] and [`Construct::UnionBase`].
 fn undefined_types(
-    schemas: &[(&Path, crate::QapiSchema<'_>)],
-    contents: &HashMap<&Path, &str>,
+    definitions: &[(Place<'_>, QapiSchemaToken<'_>)],
+    kinds: &HashMap<String, SchemaItem>,
 ) -> SchemaResult {
-    use crate::{MembersOrRef, QapiMembers, QapiTypeRef};
     let builtins = crate::builtins::Builtins::current();
-    let mut types: HashSet<String> = HashSet::new();
-    for token in schemas.iter().flat_map(|(_, schema)| &schema.0) {
-        match token {
-            QapiSchemaToken::Enum(_)
-            | QapiSchemaToken::Struct(_)
-            | QapiSchemaToken::Alternate(_) => {
-                types.extend(token.definition_name().map(str::to_owned));
-            }
-            // QEMU defines a tag enum for each union.
+    // QEMU defines a tag enum for each union.
+    let tags: HashSet<_> = definitions
+        .iter()
+        .filter_map(|(_, token)| match token {
             QapiSchemaToken::Union(value) => {
-                types.insert(value.name.to_string());
-                types.insert(crate::symbols::implicit_tag(&value.name));
+                Some(implicit_tag(&value.header.name))
             }
-            _ => {}
-        }
-    }
-    let defined = |name: &str| builtins.defines(name) || types.contains(name);
-    fn members<'t>(
-        fields: &'t QapiMembers<'_>,
-        defined: &dyn Fn(&str) -> bool,
-    ) -> Option<&'t str> {
-        fields.0.iter().find_map(|field| reference(&field.r#type, defined))
-    }
-    fn reference<'t>(
-        value: &'t QapiTypeRef<'_>,
-        defined: &dyn Fn(&str) -> bool,
-    ) -> Option<&'t str> {
-        match value {
-            QapiTypeRef::Ref(name) | QapiTypeRef::ArrayRef(name) => {
-                (!defined(name)).then_some(name.as_ref())
-            }
-            QapiTypeRef::InlineStruct(fields) => members(fields, defined),
-            QapiTypeRef::Unset => None,
-        }
-    }
-    fn object<'t>(
-        value: Option<&'t MembersOrRef<'_>>,
-        defined: &dyn Fn(&str) -> bool,
-    ) -> Option<&'t str> {
-        match value? {
-            MembersOrRef::Ref(name) => {
-                (!name.is_empty() && !defined(name)).then_some(name.as_ref())
-            }
-            MembersOrRef::Members(fields) => members(fields, defined),
-            MembersOrRef::Unset => None,
-        }
-    }
-    for (path, schema) in schemas {
-        for token in &schema.0 {
-            let undefined = match token {
-                // Bases that are no struct are constructs of their own.
-                QapiSchemaToken::Struct(value) => {
-                    members(&value.data, &defined)
-                }
-                QapiSchemaToken::Union(value) => match &value.base {
-                    MembersOrRef::Members(fields) => members(fields, &defined),
-                    _ => None,
-                }
-                .or_else(|| {
-                    value
-                        .data
-                        .0
-                        .iter()
-                        .find_map(|branch| reference(&branch.r#type, &defined))
-                }),
-                QapiSchemaToken::Command(value) => {
-                    object(value.data.as_ref(), &defined).or_else(|| {
-                        value
-                            .returns
-                            .as_ref()
-                            .and_then(|returns| reference(returns, &defined))
-                    })
-                }
-                QapiSchemaToken::Event(value) => {
-                    object(value.data.as_ref(), &defined)
-                }
-                _ => None,
-            };
-            if let Some(name) = undefined {
-                let location = contents
-                    .get(path)
-                    .copied()
-                    .zip(token.definition_text())
-                    .and_then(|(content, text)| crate::locate(content, text));
-                return Err(SchemaError::from(SchemaErrorKind::Unsupported {
-                    construct: Construct::UndefinedType {
-                        name: name.to_owned(),
-                    },
-                })
-                .located(definition(token), Some(path))
-                .at(location));
-            }
+            _ => None,
+        })
+        .collect();
+    for (place, token) in definitions {
+        for name in crate::builtins::references(token) {
+            let defined = builtins.defines(name)
+                || kinds.contains_key(name)
+                || tags.contains(name);
+            place.locate(require(defined, || {
+                let name = name.to_owned();
+                unsupported(Construct::UndefinedType { name })
+            }))?;
         }
     }
     Ok(())
 }
 
-/// Lower one release with the predefined types of `predefined`, adding the
-/// quirks it tolerates to `warnings`.
-pub(super) fn process_version_schema_with_names(
-    sources: &[(PathBuf, String)],
-    symbols: &crate::symbols::SchemaNames,
-    predefined: &BTreeSet<&str>,
-    warnings: &mut Vec<WarningKind>,
-) -> SchemaResult<(HashMap<String, Enum>, HashMap<String, Struct>)> {
-    let mut enums_lookup = HashMap::new();
-    let mut structs_lookup = HashMap::new();
-    let mut unprocessed_structs = Vec::new();
-    let mut unprocessed_unions = Vec::new();
-    let mut unprocessed_commands = Vec::new();
-    let mut unprocessed_events = Vec::new();
-    let mut definitions = HashMap::new();
-    let (mut commands, mut events) = (HashSet::new(), HashSet::new());
-    let schemas = crate::builtins::parse_sources(sources, predefined)?;
-    crate::schema_validation::validate(&schemas, sources)?;
-    let declared = crate::symbols::SchemaNames::declared_names(&schemas);
-    // Deferred definitions are lowered after the loop over their files.
-    let contents: &HashMap<_, _> = &sources
-        .iter()
-        .map(|(path, content)| (path.as_path(), content.as_str()))
-        .collect();
-    fn place<'a>(
-        contents: &HashMap<&Path, &'a str>,
-        path: &'a Path,
-        token: &QapiSchemaToken<'a>,
-    ) -> Location<'a> {
-        let content = contents.get(path).copied();
-        (Some(path), content.zip(token.definition_text()))
-    }
-    let locations: HashMap<_, _> = schemas
-        .iter()
-        .flat_map(|(path, schema)| {
-            schema.0.iter().filter_map(move |token| {
-                Some((definition(token)?, place(contents, path, token)))
-            })
-        })
-        .collect();
-    if crate::parser_version() < (2, 4, 0) {
-        undefined_types(&schemas, contents)?;
-    }
-    let location =
-        |label: &String| locations.get(label).copied().unwrap_or_default();
-    let locate = |label: String| {
-        let location = location(&label);
-        move |error: SchemaError| {
-            error
-                .located(Some(label.clone()), location.0)
-                .at(position(location))
-        }
-    };
-    let mut names = symbols.names.clone();
-    let mut union_names = HashMap::new();
-    let mut event_names = HashMap::new();
-    let mut command_names = HashMap::new();
-    for (_, schema) in &schemas {
-        for token in &schema.0 {
-            match token {
-                QapiSchemaToken::Union(value) if !value.legacy_alternate => {
-                    let root = symbols.type_name(&value.name);
-                    let branch =
-                        synthesized(&symbols.role(&format!("{root}Branch")));
-                    let discriminator =
-                        synthesized(&symbols.type_name(
-                            &crate::symbols::implicit_tag(&value.name),
-                        ));
-                    union_names.insert(
-                        value.name.to_string(),
-                        (branch, discriminator),
-                    );
-                }
-                QapiSchemaToken::Event(value) => {
-                    let name = synthesized(&symbols.event_name(&value.name));
-                    event_names.insert(value.name.to_string(), name);
-                }
-                QapiSchemaToken::Command(value) => {
-                    let name = symbols.role(&format!(
-                        "{}Command",
-                        symbols.command_root(&value.name)
-                    ));
-                    command_names.insert(value.name.to_string(), name);
-                }
-                _ => {}
-            }
-        }
-    }
+/// The names that the definitions so far have taken.
+#[derive(Default)]
+struct Namespace {
+    commands: HashSet<String>,
+    events: HashSet<String>,
+    /// The type names, each with the definition that takes it: a simple
+    /// union takes that of its tag enum as well.
+    types: HashMap<String, String>,
+}
 
-    let alternates: HashSet<String> = schemas
-        .iter()
-        .flat_map(|(_, schema)| &schema.0)
-        .filter_map(|token| match token {
-            QapiSchemaToken::Alternate(value) => Some(value.name.to_string()),
+impl Namespace {
+    /// Take the names of a definition, unless the IR could not tell it apart
+    /// from another one or from a builtin. QEMU accepts that before 2.4,
+    /// when it has no namespace of definitions; from 2.4 the validation
+    /// refuses it.
+    fn take(&mut self, token: &QapiSchemaToken<'_>) -> SchemaResult {
+        let Some(name) = token.definition_name().map(str::to_owned) else {
+            return Ok(());
+        };
+        let before_2_4 = crate::parser_version() < (2, 4, 0);
+        // Commands and events whose C names clash are valid: the symbol plan
+        // gives each its own Rust name. Two of one name are not.
+        let names = match token {
+            QapiSchemaToken::Command(_) => Some(&mut self.commands),
+            QapiSchemaToken::Event(_) => Some(&mut self.events),
             _ => None,
-        })
-        .collect();
-    // What each definition is, for the bases of unions.
-    let kinds: HashMap<String, &'static str> = schemas
-        .iter()
-        .flat_map(|(_, schema)| &schema.0)
-        .filter_map(|token| {
-            let word = match token {
-                QapiSchemaToken::Struct(_) => "struct",
-                QapiSchemaToken::Enum(_) => "enum",
-                QapiSchemaToken::Union(value) if value.legacy_alternate => {
-                    "alternate"
-                }
-                QapiSchemaToken::Union(_) => "union",
-                QapiSchemaToken::Alternate(_) => "alternate",
-                _ => return None,
-            };
-            Some((token.definition_name()?.to_owned(), word))
-        })
-        .collect();
-    // The tag enums that simple unions define.
-    let implicit_tags: HashSet<String> = schemas
-        .iter()
-        .flat_map(|(_, schema)| &schema.0)
-        .filter_map(|token| match token {
+        };
+        if let Some(names) = names {
+            return require(names.insert(name.clone()), || {
+                debug_assert!(before_2_4, "{name} is no duplicate");
+                unsupported(Construct::SharedName { name })
+            });
+        }
+        if before_2_4 && crate::builtins::Builtins::current().reserves(&name) {
+            return Err(unsupported(Construct::BuiltinName { name }));
+        }
+        let tag = match token {
             QapiSchemaToken::Union(value)
                 if !value.legacy_alternate && value.discriminator.is_none() =>
             {
-                Some(crate::symbols::implicit_tag(&value.name))
+                Some(implicit_tag(&name))
             }
             _ => None,
-        })
-        .collect();
-    // Resolve exact QAPI names before assigning Rust identities for merging.
-    for (path, schema) in schemas {
-        for token in schema.0 {
-            let label = definition(&token);
-            let location = place(contents, path, &token);
-            let at = |error: SchemaError| {
-                error.located(label.clone(), Some(path)).at(position(location))
-            };
-            if let (Some((name, documented)), Some(label)) =
-                (documented_symbol(&token), &label)
-                && !documented.eq_ignore_ascii_case(name)
+        };
+        for symbol in std::iter::once(name.clone()).chain(tag) {
+            if let Some(previous) =
+                self.types.insert(symbol.clone(), name.clone())
             {
-                warnings.push(WarningKind::MislabeledDocumentation {
-                    definition: label.clone(),
-                    documented: documented.to_owned(),
-                });
-            }
-            // Commands and events whose C names clash are valid: the symbol
-            // plan gives each its own Rust name. Two of one name are not, and
-            // before 2.4 QEMU accepts them; from 2.4 the validation refuses
-            // them.
-            let shared = match &token {
-                QapiSchemaToken::Command(value) => {
-                    !commands.insert(value.name.to_string())
-                }
-                QapiSchemaToken::Event(value) => {
-                    !events.insert(value.name.to_string())
-                }
-                _ => false,
-            };
-            if let Some(name) = token.definition_name().filter(|_| shared) {
-                debug_assert!(
-                    crate::parser_version() < (2, 4, 0),
-                    "{name} is no duplicate"
-                );
-                return Err(at(SchemaErrorKind::Unsupported {
-                    construct: Construct::SharedName { name: name.to_owned() },
-                }
-                .into()));
-            }
-            let mut defined = Vec::new();
-            if let Some(name) = token.definition_name()
-                && !matches!(
-                    &token,
-                    QapiSchemaToken::Command(_) | QapiSchemaToken::Event(_)
-                )
-            {
-                defined.push((name.to_owned(), name));
-                // A simple union defines its tag enum as well.
-                if let QapiSchemaToken::Union(value) = &token
-                    && !value.legacy_alternate
-                    && value.discriminator.is_none()
-                {
-                    defined.push((crate::symbols::implicit_tag(name), name));
-                }
-            }
-            // Before 2.4 QEMU accepts a type of a builtin's name, which the
-            // IR could not tell apart from the builtin.
-            if let Some((name, _)) = defined.first()
-                && crate::parser_version() < (2, 4, 0)
-                && crate::builtins::Builtins::current().reserves(name)
-            {
-                let construct = Construct::BuiltinName { name: name.clone() };
-                return Err(at(
-                    SchemaErrorKind::Unsupported { construct }.into()
-                ));
-            }
-            for (symbol, name) in defined {
-                if let Some((previous, _)) =
-                    definitions.insert(symbol.clone(), (name.to_owned(), path))
-                {
-                    // From 2.4 the validation refuses them in QEMU's one
-                    // namespace.
-                    debug_assert!(
-                        crate::parser_version() < (2, 4, 0),
-                        "{symbol} is no duplicate"
-                    );
-                    return Err(at(SchemaErrorKind::Unsupported {
-                        construct: Construct::SharedTypeName {
-                            symbol,
-                            previous,
-                            name: name.to_owned(),
-                        },
-                    }
-                    .into()));
-                }
-            }
-            // From 2.6 the validation refuses them as clashing members.
-            if let Some(name) = duplicate_member(&token) {
-                let version = crate::parser_version();
-                debug_assert!(version < (2, 6, 0), "{name} is no clash");
-                return Err(at(if version < (2, 5, 0) {
-                    SchemaErrorKind::Unsupported {
-                        construct: Construct::DuplicateMember { name },
-                    }
-                } else {
-                    SchemaErrorKind::Crash {
-                        crash: Crash::OptionalTwin { name },
-                    }
-                }
-                .into()));
-            }
-            match token {
-                // Before 2.4 the generators read an enum value written as an
-                // object loosely.
-                QapiSchemaToken::Enum(v)
-                    if crate::parser_version() < (2, 4, 0)
-                        && v.data.iter().any(|value| value.dictionary) =>
-                {
-                    let construct = Construct::Expression;
-                    return Err(at(
-                        SchemaErrorKind::Unsupported { construct }.into()
-                    ));
-                }
-                QapiSchemaToken::Enum(v) => {
-                    let processed = process_enum(v);
-                    enums_lookup.insert(processed.name.clone(), processed);
-                }
-                // 2.5 checks an alternate's branches against its implicit
-                // tag member, `type`.
-                QapiSchemaToken::Alternate(v)
-                    if ((2, 5, 0)..(2, 6, 0))
-                        .contains(&crate::parser_version())
-                        && v.data
-                            .0
-                            .iter()
-                            .any(|branch| branch.name == "type") =>
-                {
-                    let crash = Crash::AlternateTypeBranch;
-                    return Err(at(SchemaErrorKind::Crash { crash }.into()));
-                }
-                QapiSchemaToken::Alternate(v) => {
-                    let processed =
-                        process_alternate(v).map_err(|e| at(e.into()))?;
-                    enums_lookup.insert(processed.name.clone(), processed);
-                }
-                QapiSchemaToken::Struct(v) => {
-                    if let Some(base) = v.base.clone() {
-                        unprocessed_structs.push((v, base));
-                        continue;
-                    }
-                    add_struct(v, location, &mut structs_lookup, &mut names)?;
-                }
-                QapiSchemaToken::Union(mut value) if value.legacy_alternate => {
-                    // Its generators ignore its base, which QEMU checks
-                    // from 2.0 like any union's.
-                    let base = std::mem::take(&mut value.base);
-                    if crate::parser_version() >= (2, 0, 0) {
-                        base_kind(&base, &kinds)
-                            .map_err(|kind| at(kind.into()))?;
-                    }
-                    let processed = process_legacy_alternate(value)
-                        .map_err(|e| at(e.into()))?;
-                    enums_lookup.insert(processed.name.clone(), processed);
-                }
-                QapiSchemaToken::Union(v) => {
-                    unprocessed_unions.push(v);
-                }
-                QapiSchemaToken::Command(v) => {
-                    unprocessed_commands.push(v);
-                }
-                QapiSchemaToken::Event(v) => {
-                    unprocessed_events.push(v);
-                }
-                QapiSchemaToken::Unsupported(text) => {
-                    let position = contents
-                        .get(path)
-                        .and_then(|content| crate::locate(content, text));
-                    let error =
-                        SchemaError::from(SchemaErrorKind::Unsupported {
-                            construct: Construct::Expression,
-                        });
-                    return Err(error.located(None, Some(path)).at(position));
-                }
-                _ => continue,
+                debug_assert!(before_2_4, "{symbol} is no duplicate");
+                return Err(unsupported(Construct::SharedTypeName {
+                    symbol,
+                    previous,
+                    name,
+                }));
             }
         }
+        Ok(())
     }
 
-    // A derived struct may precede its base, including across include files.
-    while !unprocessed_structs.is_empty() {
-        let count = unprocessed_structs.len();
-        let mut pending = Vec::new();
-        for (value, base) in unprocessed_structs {
-            if !structs_lookup.contains_key::<str>(base.as_ref()) {
-                pending.push((value, base));
-                continue;
+    /// Whether a type is the tag enum of a simple union.
+    fn is_implicit_tag(&self, name: &str) -> bool {
+        self.types.get(name).is_some_and(|definition| definition != name)
+    }
+}
+
+/// The lowering of one release. References resolve by exact QAPI names before
+/// the items get the Rust names by which the releases are merged.
+struct Lowering<'a> {
+    symbols: &'a SchemaNames,
+    /// What each declared type is.
+    kinds: HashMap<String, SchemaItem>,
+    namespace: Namespace,
+    /// The Rust names that are taken, for the anonymous structs.
+    names: HashSet<String>,
+    /// The items lowered so far, by their names in the IR: a QAPI name, or
+    /// one that is [`synthesized`].
+    enums: HashMap<String, Enum>,
+    structs: HashMap<String, Struct>,
+    warnings: &'a mut Vec<WarningKind>,
+}
+
+impl Lowering<'_> {
+    /// The planned Rust name of a type that the schema declares.
+    fn type_name(&self, name: &str) -> Option<String> {
+        self.kinds.contains_key(name).then(|| self.symbols.type_name(name))
+    }
+
+    /// Lower a definition that needs no other one lowered before it.
+    fn independent(&mut self, token: QapiSchemaToken<'_>) -> SchemaResult {
+        let version = crate::parser_version();
+        let value = match token {
+            QapiSchemaToken::Struct(value) => return self.add_struct(value),
+            // Before 2.4 the generators read an enum value written as an
+            // object loosely.
+            QapiSchemaToken::Enum(value)
+                if version < (2, 4, 0)
+                    && value.data.iter().any(|value| value.dictionary) =>
+            {
+                return Err(unsupported(Construct::Expression));
             }
-            let location = location(&format!("struct '{}'", value.name));
-            add_struct(value, location, &mut structs_lookup, &mut names)?;
+            QapiSchemaToken::Enum(value) => process_enum(value),
+            // 2.5 checks an alternate's branches against its implicit tag
+            // member, `type`.
+            QapiSchemaToken::Alternate(value)
+                if ((2, 5, 0)..(2, 6, 0)).contains(&version)
+                    && value.data.0.iter().any(|b| b.name == "type") =>
+            {
+                let crash = Crash::AlternateTypeBranch;
+                return Err(SchemaErrorKind::Crash { crash }.into());
+            }
+            QapiSchemaToken::Alternate(value) => process_alternate(value)?,
+            // A legacy alternate's generators ignore its base, which QEMU
+            // checks from 2.0 like any union's.
+            QapiSchemaToken::Union(mut value) => {
+                let base = std::mem::take(&mut value.base);
+                if version >= (2, 0, 0) {
+                    base_kind(&base, &self.kinds)?;
+                }
+                process_alternate(QapiAlternate::try_from(value)?)?
+            }
+            QapiSchemaToken::Unsupported(_) => {
+                return Err(unsupported(Construct::Expression));
+            }
+            _ => return Ok(()),
+        };
+        self.enums.insert(value.name.clone(), value);
+        Ok(())
+    }
+
+    /// Lower a struct whose base is lowered, and the anonymous structs of
+    /// its members.
+    fn add_struct(&mut self, value: QapiStruct<'_>) -> SchemaResult {
+        let (processed, extracted) =
+            process_struct(value, &self.structs, &mut self.names)?;
+        for value in std::iter::once(processed).chain(extracted) {
+            self.structs.insert(value.name.clone(), value);
         }
-        if pending.len() == count {
-            let bases: HashMap<&str, &str> = pending
-                .iter()
-                .map(|(value, base)| (value.name.as_ref(), base.as_ref()))
-                .collect();
-            // A chain of pending bases that comes back to where it started.
-            let cyclic = pending.iter().find(|(value, _)| {
-                let mut name: &str = value.name.as_ref();
-                (0..bases.len()).any(|_| {
-                    name = bases.get(name).copied().unwrap_or_default();
-                    name == value.name.as_ref()
+        Ok(())
+    }
+
+    /// Lower the structs that have a base, each after its base, which may
+    /// follow it, including across include files.
+    fn derived_structs(
+        &mut self,
+        mut pending: Vec<(Place<'_>, QapiStruct<'_>)>,
+    ) -> SchemaResult {
+        while !pending.is_empty() {
+            let count = pending.len();
+            let mut waiting = Vec::new();
+            for (place, value) in pending {
+                let base = value.base.as_deref().unwrap_or_default();
+                if self.structs.contains_key(base) {
+                    place.locate(self.add_struct(value))?;
+                } else {
+                    waiting.push((place, value));
+                }
+            }
+            if waiting.len() == count {
+                return unresolved_bases(&waiting);
+            }
+            pending = waiting;
+        }
+        Ok(())
+    }
+
+    /// Lower a flat or simple union.
+    fn union(&mut self, value: QapiUnion<'_>) -> SchemaResult {
+        // Before 2.0 QEMU does not resolve a union's base, which the IR takes
+        // only from a struct.
+        if crate::parser_version() < (2, 0, 0)
+            && let MembersOrRef::Ref(base) = &value.base
+            && self.kinds.get::<str>(base) != Some(&SchemaItem::Struct)
+        {
+            let base = base.to_string();
+            return Err(unsupported(Construct::UnionBase { base }));
+        }
+        if let Some(discriminator) = value.discriminator.as_deref() {
+            self.check_discriminator(&value, discriminator)?;
+        }
+        let name = &value.header.name;
+        let root = self.symbols.type_name(name);
+        let branch = synthesized(&self.symbols.role(&format!("{root}Branch")));
+        let tag = synthesized(&self.symbols.type_name(&implicit_tag(name)));
+        let (mut union, branches, tags) =
+            process_union(value, &self.structs, &self.enums)?;
+        for field in &mut union.fields {
+            if field.meta.has(Flag::Flatten) {
+                field.r#type.clone_from(&branch);
+            } else if tags.is_some() && field.meta.has(Flag::Discriminator) {
+                field.r#type.clone_from(&tag);
+            }
+        }
+        if let Some(tags) = tags {
+            self.enums.insert(tag.clone(), Enum { name: tag, ..tags });
+        }
+        self.enums.insert(branch.clone(), Enum { name: branch, ..branches });
+        self.structs.insert(union.name.clone(), union);
+        Ok(())
+    }
+
+    /// Check that a flat union's discriminator is one that the IR can
+    /// represent, and that its branches are values of it.
+    fn check_discriminator(
+        &mut self,
+        union: &QapiUnion<'_>,
+        discriminator: &str,
+    ) -> SchemaResult {
+        let version = crate::parser_version();
+        let field = self.discriminator(union, discriminator)?;
+        let discriminator = discriminator.to_owned();
+        // QEMU accepts them before 2.0; from 2.0 the validation refuses them.
+        if field.optional || field.array {
+            debug_assert!(version < (2, 0, 0), "{discriminator}");
+            return Err(unsupported(Construct::DiscriminatorShape {
+                discriminator,
+            }));
+        }
+        let discriminator_type = field.r#type;
+        // A simple union's tag enum, which the IR does not name for other
+        // definitions: QEMU fails on it from 2.0 to 4.1 and accepts it from
+        // 4.2.
+        if version >= (2, 0, 0)
+            && self.namespace.is_implicit_tag(&discriminator_type)
+        {
+            return Err(if version < (4, 2, 0) {
+                let crash = Crash::ImplicitTagDiscriminator { discriminator };
+                SchemaErrorKind::Crash { crash }.into()
+            } else {
+                unsupported(Construct::ImplicitTagDiscriminator {
+                    discriminator,
+                    discriminator_type,
                 })
             });
-            // QEMU accepts undefined bases and cycles before 2.4; from 2.4
-            // the validation refuses both.
-            let (name, kind) = match cyclic {
-                Some((value, _)) if crate::parser_version() < (2, 4, 0) => (
-                    value.name.to_string(),
-                    SchemaErrorKind::Unsupported {
-                        construct: Construct::BaseCycle {
-                            name: value.name.to_string(),
-                        },
-                    },
-                ),
-                _ if crate::parser_version() < (2, 4, 0) => (
-                    pending[0].0.name.to_string(),
-                    SchemaErrorKind::Unsupported {
-                        construct: Construct::UndefinedBases {
-                            pending: pending
-                                .iter()
-                                .map(|(value, base)| {
-                                    (value.name.to_string(), base.to_string())
-                                })
-                                .collect(),
-                        },
-                    },
-                ),
-                _ => (
-                    pending[0].0.name.to_string(),
-                    SchemaErrorKind::Lower(LowerError::UnknownType {
-                        definition: pending[0].0.name.to_string(),
-                        name: pending[0].1.to_string(),
-                    }),
-                ),
-            };
-            return Err(locate(format!("struct '{name}'"))(kind.into()));
         }
-        unprocessed_structs = pending;
-    }
-    for v in unprocessed_unions {
-        let at = locate(format!("union '{}'", v.name));
-        // Before 2.0 QEMU does not resolve a union's base, which the IR
-        // takes only from a struct.
-        if crate::parser_version() < (2, 0, 0)
-            && base_kind(&v.base, &kinds).is_err()
-            && let crate::MembersOrRef::Ref(base) = &v.base
-        {
-            return Err(at(SchemaErrorKind::Unsupported {
-                construct: Construct::UnionBase { base: base.to_string() },
-            }
-            .into()));
-        }
-        if let Some(discriminator) = v.discriminator.as_deref() {
-            let (discriminator_type, optional, array) = match &v.base {
-                crate::MembersOrRef::Ref(base) => structs_lookup
-                    .get::<str>(base.as_ref())
-                    .ok_or_else(|| LowerError::UnknownType {
-                        definition: v.name.to_string(),
-                        name: base.to_string(),
-                    })
-                    .map_err(|e| at(e.into()))?
-                    .fields
-                    .iter()
-                    .find(|field| field.name == discriminator)
-                    .map(|field| {
-                        (field.r#type.clone(), field.optional, field.array)
-                    }),
-                crate::MembersOrRef::Members(members) => members
-                    .iter()
-                    .find(|field| field.name == discriminator)
-                    .map(|field| {
-                        let field = process_member(field.clone(), &v.name)?;
-                        Ok::<_, LowerError>((
-                            field.r#type,
-                            field.optional,
-                            field.array,
-                        ))
-                    })
-                    .transpose()
-                    .map_err(|e| at(e.into()))?,
-                crate::MembersOrRef::Unset => None,
-            }
-            .ok_or_else(|| {
-                at(LowerError::MissingDiscriminator {
-                    union: v.name.to_string(),
-                    discriminator: discriminator.to_owned(),
-                }
-                .into())
-            })?;
-            // QEMU accepts them before 2.0; from 2.0 the validation refuses
-            // them.
-            if optional || array {
-                debug_assert!(
-                    crate::parser_version() < (2, 0, 0),
-                    "{discriminator}"
-                );
-                return Err(at(SchemaErrorKind::Unsupported {
-                    construct: Construct::DiscriminatorShape {
-                        discriminator: discriminator.to_owned(),
-                    },
-                }
-                .into()));
-            }
-            // A simple union's tag enum, which the IR does not name for
-            // other definitions: QEMU fails on it from 2.0 to 4.1 and
-            // accepts it from 4.2.
-            let version = crate::parser_version();
-            if implicit_tags.contains(&discriminator_type)
-                && !enums_lookup.contains_key(&discriminator_type)
-                && version >= (2, 0, 0)
-            {
-                let discriminator = discriminator.to_owned();
-                return Err(at(if version < (4, 2, 0) {
-                    SchemaErrorKind::Crash {
-                        crash: Crash::ImplicitTagDiscriminator {
-                            discriminator,
-                        },
-                    }
-                } else {
-                    SchemaErrorKind::Unsupported {
-                        construct: Construct::ImplicitTagDiscriminator {
-                            discriminator,
-                            discriminator_type,
-                        },
-                    }
-                }
-                .into()));
-            }
-            if let Some(tags) = enums_lookup.get(&discriminator_type) {
-                let tags: Vec<_> =
-                    tags.variants.iter().map(|tag| &tag.name).collect();
-                for branch in &v.data.0 {
-                    require(
-                        tags.iter().any(|tag| **tag == branch.name)
-                            || crate::parser_version() < (2, 0, 0),
-                        || SchemaErrorKind::UnknownBranch {
-                            branch: branch.name.to_string(),
-                            discriminator_type: discriminator_type.clone(),
-                        },
-                    )
-                    .map_err(&at)?;
-                }
-            } else {
-                require(crate::parser_version() < (2, 0, 0), || {
-                    SchemaErrorKind::DiscriminatorNotEnum {
-                        discriminator: discriminator.to_owned(),
+        if let Some(tags) = self.enums.get(&discriminator_type) {
+            for branch in &union.data.0 {
+                let known =
+                    tags.variants.iter().any(|tag| tag.name == branch.name);
+                require(known || version < (2, 0, 0), || {
+                    SchemaErrorKind::UnknownBranch {
+                        branch: branch.name.to_string(),
                         discriminator_type: discriminator_type.clone(),
                     }
-                })
-                .map_err(&at)?;
-                warnings.push(WarningKind::NonEnumDiscriminator {
-                    union: v.name.to_string(),
-                    discriminator: discriminator.to_owned(),
-                    discriminator_type: discriminator_type.clone(),
-                });
+                })?;
             }
-        }
-        let (branch_name, discriminator_name) = &union_names[v.name.as_ref()];
-        let (mut s, mut e, disc_enum) =
-            process_union(v, &structs_lookup, &enums_lookup)
-                .map_err(|e| at(e.into()))?;
-        e.name.clone_from(branch_name);
-        for field in &mut s.fields {
-            if field.meta.attributes.contains(&Attribute::new("flatten")) {
-                field.r#type.clone_from(branch_name);
-            }
-        }
-        if let Some(mut de) = disc_enum {
-            for field in &mut s.fields {
-                if field
-                    .meta
-                    .attributes
-                    .contains(&Attribute::new("discriminator"))
-                {
-                    field.r#type.clone_from(discriminator_name);
-                }
-            }
-            de.name.clone_from(discriminator_name);
-            enums_lookup.insert(de.name.clone(), de);
-        }
-        enums_lookup.insert(e.name.clone(), e);
-        structs_lookup.insert(s.name.clone(), s);
-    }
-    // QEMU takes an alternate as boxed arguments until 4.1 (boxed arrives
-    // in 2.7); from 4.2 the validation refuses them.
-    let boxed_alternate =
-        |boxed: Option<&str>, data: &Option<crate::MembersOrRef<'_>>| match data
-        {
-            Some(crate::MembersOrRef::Ref(name))
-                if boxed == Some("true")
-                    && alternates.contains(name.as_ref()) =>
-            {
-                debug_assert!(
-                    crate::parser_version() < (4, 2, 0),
-                    "{name} is boxed"
-                );
-                Err(SchemaError::from(SchemaErrorKind::Unsupported {
-                    construct: Construct::BoxedAlternate {
-                        name: name.to_string(),
-                    },
-                }))
-            }
-            _ => Ok(()),
-        };
-    for v in unprocessed_events {
-        let at = locate(format!("event '{}'", v.name));
-        boxed_alternate(v.boxed, &v.data).map_err(&at)?;
-        let event_name = &event_names[v.name.as_ref()];
-        let mut processed =
-            process_event(v, &structs_lookup).map_err(|e| at(e.into()))?;
-        processed.name.clone_from(event_name);
-        structs_lookup.insert(processed.name.clone(), processed);
-    }
-    let symbol_name = |name: &str| {
-        if let Some(name) = name.strip_prefix(crate::symbols::SYNTHESIZED) {
-            name.to_owned()
-        } else if declared.contains::<str>(name.as_ref()) {
-            symbols.type_name(name.as_ref())
+        } else if version < (2, 0, 0) {
+            self.warnings.push(WarningKind::NonEnumDiscriminator {
+                union: union.header.name.to_string(),
+                discriminator,
+                discriminator_type,
+            });
         } else {
-            rustify_name(name)
+            return Err(SchemaErrorKind::DiscriminatorNotEnum {
+                discriminator,
+                discriminator_type,
+            }
+            .into());
         }
-    };
-    let mut occupied = symbols.data_symbols();
-    occupied
-        .extend(structs_lookup.values().map(|value| symbol_name(&value.name)));
-    occupied
-        .extend(enums_lookup.values().map(|value| symbol_name(&value.name)));
-    for v in unprocessed_commands {
-        let at = locate(format!("command '{}'", v.name));
-        boxed_alternate(v.boxed, &v.data).map_err(&at)?;
+        Ok(())
+    }
+
+    /// The member of a flat union's base that its discriminator names.
+    fn discriminator(
+        &self,
+        union: &QapiUnion<'_>,
+        discriminator: &str,
+    ) -> Result<StructField, LowerError> {
+        let name = &union.header.name;
+        let field = match &union.base {
+            MembersOrRef::Ref(base) => {
+                let base = lookup_struct(&self.structs, name, base)?;
+                let mut fields = base.fields.iter();
+                fields.find(|field| field.name == discriminator).cloned()
+            }
+            MembersOrRef::Members(members) => members
+                .iter()
+                .find(|member| member.name == discriminator)
+                .map(|member| process_member(member.clone(), name))
+                .transpose()?,
+            MembersOrRef::Unset => None,
+        };
+        field.ok_or_else(|| LowerError::MissingDiscriminator {
+            union: name.to_string(),
+            discriminator: discriminator.to_owned(),
+        })
+    }
+
+    /// QEMU takes an alternate as boxed arguments until 4.1 (boxed arrives
+    /// in 2.7); from 4.2 the validation refuses them.
+    fn refuse_boxed_alternate(
+        &self,
+        boxed: Option<bool>,
+        data: &Option<MembersOrRef<'_>>,
+    ) -> SchemaResult {
+        if boxed == Some(true)
+            && let Some(MembersOrRef::Ref(name)) = data
+            && self.kinds.get::<str>(name) == Some(&SchemaItem::Alternate)
+        {
+            debug_assert!(
+                crate::parser_version() < (4, 2, 0),
+                "{name} is boxed"
+            );
+            let name = name.to_string();
+            return Err(unsupported(Construct::BoxedAlternate { name }));
+        }
+        Ok(())
+    }
+
+    fn event(&mut self, value: QapiEvent<'_>) -> SchemaResult {
+        self.refuse_boxed_alternate(value.boxed, &value.data)?;
+        let name = synthesized(&self.symbols.event_name(&value.header.name));
+        let event = process_event(value, &self.structs)?;
+        self.structs.insert(name.clone(), Struct { name, ..event });
+        Ok(())
+    }
+
+    /// The Rust names that the plan or an item so far has taken for data.
+    fn occupied(&self) -> HashSet<String> {
+        let items = self.structs.keys().chain(self.enums.keys());
+        let items = items.map(|name| match name.strip_prefix(SYNTHESIZED) {
+            Some(name) => name.to_owned(),
+            None => self.type_name(name).unwrap_or_else(|| rustify_name(name)),
+        });
+        self.symbols.data_symbols().into_iter().chain(items).collect()
+    }
+
+    /// Lower a command, whose Rust name joins those in `occupied`.
+    fn command(
+        &mut self,
+        value: QapiCommand<'_>,
+        occupied: &mut HashSet<String>,
+    ) -> SchemaResult {
+        self.refuse_boxed_alternate(value.boxed, &value.data)?;
         // 2.4 accepts an anonymous struct as the return type alone.
         if ((2, 4, 0)..(2, 5, 0)).contains(&crate::parser_version())
-            && matches!(v.returns, Some(crate::QapiTypeRef::InlineStruct(_)))
+            && matches!(value.returns, Some(QapiTypeRef::InlineStruct(_)))
         {
-            return Err(at(SchemaErrorKind::Unsupported {
-                construct: Construct::AnonymousStruct {
-                    member: "returns".into(),
-                },
-            }
-            .into()));
+            let member = "returns".into();
+            return Err(unsupported(Construct::AnonymousStruct { member }));
         }
-        let split = symbols.separate_request(&v.name);
-        let request_name = symbols
-            .historical_command(&v.name)
-            .unwrap_or_else(|| symbols.command_root(&v.name));
-        // Check if this command references an existing struct via data
-        let data_ref_name = match &v.data {
-            Some(crate::MembersOrRef::Ref(name)) => Some(name.to_string()),
+        let data = match &value.data {
+            Some(MembersOrRef::Ref(name)) => Some(name.to_string()),
             _ => None,
         };
-
-        let command_name = &command_names[v.name.as_ref()];
-        let returns = v.returns.as_ref().and_then(|value| {
-            let (name, array) = match value {
-                crate::QapiTypeRef::Ref(name) => (name.as_ref(), false),
-                crate::QapiTypeRef::ArrayRef(name) => (name.as_ref(), true),
-                _ => return None,
-            };
-            let name = if declared.contains::<str>(name.as_ref()) {
-                symbols.type_name(name.as_ref())
-            } else {
-                rustify_type(name)
-            };
-            Some(if array { format!("Vec<{name}>") } else { name })
-        });
-        let mut processed =
-            process_command(v, &structs_lookup).map_err(|e| at(e.into()))?;
-        if request_name != rustify_name(&processed.name) {
-            processed
-                .meta
-                .attributes
-                .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"));
-            processed
-                .meta
-                .attributes
-                .push(Attribute::with_value("name", processed.name.clone()));
-            processed.name = request_name;
+        let returns = match &value.returns {
+            Some(QapiTypeRef::Ref(name)) => self.type_name(name),
+            Some(QapiTypeRef::ArrayRef(name)) => {
+                self.type_name(name).map(|name| format!("Vec<{name}>"))
+            }
+            _ => None,
+        };
+        let name = value.header.name.to_string();
+        let mut command = process_command(value, &self.structs)?;
+        let request = self.symbols.command_name(&name);
+        if request != rustify_name(&name) {
+            command.meta.set_wire_name(&name);
+            command.name = request;
         }
         if let Some(returns) = returns {
-            for attr in &mut processed.meta.attributes {
-                if let Attribute::Item { name, value } = attr
-                    && name == "returns"
-                {
-                    value.clone_from(&returns);
-                }
-            }
+            command.meta.set_returns(&returns);
         }
-        let mut cmd_key = rustify_name(&processed.name);
-
-        if let Some(ref ref_name) = data_ref_name {
-            let ref_key = rustify_name(ref_name);
-            if !split && cmd_key == ref_key {
-                // Command and its data ref share the same rustified name
-                // (e.g. command `blockdev-snapshot-sync` → struct
-                // `BlockdevSnapshotSync`). Merge command attributes onto the
-                // existing data struct -- a single entry represents both.
-                if let Some(existing) = structs_lookup.get_mut(ref_name) {
-                    merge_command_attrs_onto(&processed, existing);
-                    continue;
-                }
-            }
-            // Different rustified names (e.g. `netdev_add` → `NetdevAdd`,
-            // data ref `Netdev` → `Netdev`): the command gets its own entry
-            // under its rustified key. The data struct stays under its key.
+        let mut key = rustify_name(&command.name);
+        // A command and its data struct can rustify to one identifier
+        // (blockdev-snapshot-sync / BlockdevSnapshotSync): a single entry
+        // represents both, the struct with the command's attributes. With
+        // two (netdev_add / Netdev) the command gets an entry of its own.
+        if let Some(data) = data
+            && !self.symbols.separate_request(&name)
+            && key == rustify_name(&data)
+            && let Some(existing) = self.structs.get_mut(&data)
+        {
+            merge_command_attrs_onto(&command, existing);
+            return Ok(());
         }
-
         // A command and its *response* can rustify to the same identifier
         // (guest-file-read / GuestFileRead, guest-exec / GuestExec). Preserve
         // the data type and give the request an explicit Command suffix.
         // Otherwise Returns resolves to the request itself and decoding
         // silently loses response fields or fails on missing arguments.
-        if occupied.contains(&cmd_key) {
-            processed
-                .meta
-                .attributes
-                .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"));
-            processed
-                .meta
-                .attributes
-                .push(Attribute::with_value("name", processed.name.clone()));
-            processed.name.clone_from(command_name);
-            cmd_key = rustify_name(&processed.name);
+        if occupied.contains(&key) {
+            command.meta.set_wire_name(&command.name);
+            let root = self.symbols.command_root(&name);
+            command.name = self.symbols.role(&format!("{root}Command"));
+            key = rustify_name(&command.name);
             // The plan gives that name to nothing else, nor do the extracted
             // types take it.
             assert!(
-                !occupied.contains(&cmd_key),
-                "{cmd_key} is planned for the command alone"
+                !occupied.contains(&key),
+                "{key} is planned for the command alone"
             );
         }
-        occupied.insert(cmd_key.clone());
-        processed.name = synthesized(&cmd_key);
-        structs_lookup.insert(processed.name.clone(), processed);
+        command.name = synthesized(&key);
+        occupied.insert(key);
+        self.structs.insert(command.name.clone(), command);
+        Ok(())
     }
 
-    symbols.rewrite_types(&declared, &mut enums_lookup, &mut structs_lookup);
-    let count = enums_lookup.len() + structs_lookup.len();
-    let enums: HashMap<_, _> = enums_lookup
-        .into_values()
-        .map(|value| (rustify_name(&value.name), value))
+    /// The items by their Rust names.
+    fn finish(mut self) -> (HashMap<String, Enum>, HashMap<String, Struct>) {
+        self.symbols.rewrite_types(
+            self.kinds.keys(),
+            &mut self.enums,
+            &mut self.structs,
+        );
+        let count = self.enums.len() + self.structs.len();
+        let enums: HashMap<_, _> = self
+            .enums
+            .into_values()
+            .map(|value| (rustify_name(&value.name), value))
+            .collect();
+        let structs: HashMap<_, _> = self
+            .structs
+            .into_values()
+            .map(|value| (rustify_name(&value.name), value))
+            .collect();
+        // The plan names every item of a release apart; a clash here would
+        // drop an item, so it is a generator bug, which fails the release.
+        assert!(
+            enums.len() + structs.len() == count
+                && enums.keys().all(|name| !structs.contains_key(name)),
+            "two items of one release have one Rust name"
+        );
+        (enums, structs)
+    }
+}
+
+/// Lower one release with the predefined types of `predefined`, adding the
+/// quirks it tolerates to `warnings`. A schema with several faults fails with
+/// the first one, so the order of the steps and of their checks is behaviour.
+pub(super) fn process_version_schema_with_names(
+    sources: &[(PathBuf, String)],
+    symbols: &SchemaNames,
+    predefined: &BTreeSet<&str>,
+    warnings: &mut Vec<WarningKind>,
+) -> SchemaResult<(HashMap<String, Enum>, HashMap<String, Struct>)> {
+    let schemas = crate::builtins::parse_sources(sources, predefined)?;
+    crate::schema_validation::validate(&schemas, sources)?;
+    // The predefined types, which come last, are in no file.
+    let contents = sources.iter().map(|(_, content)| Some(content.as_str()));
+    let definitions: Vec<_> = schemas
+        .into_iter()
+        .zip(contents.chain([None]))
+        .flat_map(|((path, schema), content)| {
+            schema
+                .0
+                .into_iter()
+                .map(move |token| (Place::of(&token, path, content), token))
+        })
         .collect();
-    let structs: HashMap<_, _> = structs_lookup
-        .into_values()
-        .map(|value| (rustify_name(&value.name), value))
+    let kinds = definitions
+        .iter()
+        .filter_map(|(_, token)| match token.kind()? {
+            SchemaItem::Command | SchemaItem::Event => None,
+            kind => Some((token.definition_name()?.to_owned(), kind)),
+        })
         .collect();
-    // The plan names every item of a release apart; a clash here would
-    // drop an item, so it is a generator bug, which fails the release.
-    assert!(
-        enums.len() + structs.len() == count
-            && enums.keys().all(|name| !structs.contains_key(name)),
-        "two items of one release have one Rust name"
-    );
-    Ok((enums, structs))
+    if crate::parser_version() < (2, 4, 0) {
+        undefined_types(&definitions, &kinds)?;
+    }
+    let mut lowering = Lowering {
+        symbols,
+        kinds,
+        namespace: Namespace::default(),
+        names: symbols.names.clone(),
+        enums: HashMap::new(),
+        structs: HashMap::new(),
+        warnings,
+    };
+    // Definitions that refer to others wait for those.
+    let (mut structs, mut unions) = (Vec::new(), Vec::new());
+    let (mut events, mut commands) = (Vec::new(), Vec::new());
+    for (place, token) in definitions {
+        lowering.warnings.extend(mislabeled(&token));
+        place.locate(lowering.namespace.take(&token))?;
+        place.locate(distinct_members(&token))?;
+        match token {
+            QapiSchemaToken::Struct(value) if value.base.is_some() => {
+                structs.push((place, value));
+            }
+            QapiSchemaToken::Union(value) if !value.legacy_alternate => {
+                unions.push((place, value));
+            }
+            QapiSchemaToken::Event(value) => events.push((place, value)),
+            QapiSchemaToken::Command(value) => commands.push((place, value)),
+            token => place.locate(lowering.independent(token))?,
+        }
+    }
+    lowering.derived_structs(structs)?;
+    for (place, value) in unions {
+        place.locate(lowering.union(value))?;
+    }
+    for (place, value) in events {
+        place.locate(lowering.event(value))?;
+    }
+    let mut occupied = lowering.occupied();
+    for (place, value) in commands {
+        place.locate(lowering.command(value, &mut occupied))?;
+    }
+    Ok(lowering.finish())
 }
 
 /// Result of extracting and parsing a single version's schema.
@@ -945,145 +730,100 @@ pub(super) struct VersionResult {
     pub(super) warnings: Vec<Warning>,
 }
 
-pub(super) fn normalize_member_names(versions: &mut [VersionResult]) {
-    #[derive(Default)]
-    struct Group {
-        identities: Vec<(String, bool)>,
-        collision: bool,
-    }
-    #[derive(Default)]
-    struct Groups {
-        groups: BTreeMap<(String, String), Group>,
-        reserved: BTreeMap<String, BTreeSet<String>>,
-    }
-    impl Groups {
-        fn observe(
-            &mut self,
-            owner: &str,
-            members: impl Iterator<Item = (String, String, bool)>,
-        ) {
-            let mut local: BTreeMap<String, Vec<_>> = BTreeMap::new();
-            for (raw, preferred, virtual_field) in members {
-                local.entry(preferred).or_default().push((raw, virtual_field));
+/// A member as its type declares it: its IR name, and whether it is a
+/// flattened field, which has no name of its own on the wire.
+type MemberId = (String, bool);
+
+fn member_id(member: &impl Member) -> MemberId {
+    (member.name().to_owned(), member.flattened())
+}
+
+/// The members of a type that have one Rust name.
+#[derive(Default)]
+struct Namesakes {
+    /// Each one once, those of newer releases first.
+    members: Vec<MemberId>,
+    /// Whether one release has two of them.
+    clash: bool,
+}
+
+/// The names, by type, of the members that give up their Rust name because
+/// another member of the same release has it too. `types` has those of newer
+/// releases first. The first member of a Rust name keeps it, one on the wire
+/// before a flattened field, and each other one gets the first of its
+/// alternatives that no member of the type has.
+fn alternative_names<'a, M: Member + 'a>(
+    types: impl Iterator<Item = (&'a String, &'a Vec<M>)>,
+) -> HashMap<String, HashMap<MemberId, String>> {
+    let mut owners: BTreeMap<_, BTreeMap<String, Namesakes>> = BTreeMap::new();
+    for (owner, members) in types {
+        let namesakes = owners.entry(owner).or_default();
+        let mut release = HashSet::new();
+        for member in members {
+            let rust_name = M::rust_name(member.name());
+            let group = namesakes.entry(rust_name.clone()).or_default();
+            group.clash |= !release.insert(rust_name);
+            let id = member_id(member);
+            if !group.members.contains(&id) {
+                group.members.push(id);
             }
-            for (preferred, identities) in local {
-                self.reserved
-                    .entry(owner.to_owned())
-                    .or_default()
-                    .insert(preferred.clone());
-                let group = self
-                    .groups
-                    .entry((owner.to_owned(), preferred))
-                    .or_default();
-                group.collision |= identities.len() > 1;
-                for identity in identities {
-                    if !group.identities.contains(&identity) {
-                        group.identities.push(identity);
-                    }
-                }
+        }
+    }
+    let alternatives = |namesakes: BTreeMap<String, Namesakes>| {
+        let mut used: HashSet<_> = namesakes.keys().cloned().collect();
+        let mut names = HashMap::new();
+        for (rust_name, mut group) in namesakes {
+            if !group.clash {
+                continue;
+            }
+            group.members.sort_by_key(|(_, flattened)| *flattened);
+            let base =
+                rust_name.trim_start_matches("r#").to_owned() + M::ALTERNATIVE;
+            for id in group.members.into_iter().skip(1) {
+                let take = |name: &str| used.insert(M::rust_name(name));
+                names.insert(id, first_free(base.clone(), take));
             }
         }
-        /// Give each member of a collision after the first a name of its
-        /// own: the Rust name with `suffix` and a number from 2 if needed,
-        /// whose Rust name, by `rust`, no member of the owner has.
-        fn allocate(
-            mut self,
-            suffix: &str,
-            rust: impl Fn(&str) -> String,
-        ) -> BTreeMap<(String, (String, bool)), String> {
-            let mut aliases = BTreeMap::new();
-            for ((owner, preferred), mut group) in self.groups {
-                if !group.collision {
-                    continue;
-                }
-                // Declared wire fields keep priority over virtual flatten
-                // receivers.
-                group
-                    .identities
-                    .sort_by_key(|(_, virtual_field)| *virtual_field);
-                let used = self
-                    .reserved
-                    .get_mut(&owner)
-                    .expect("observe reserves every owner it groups");
-                let base =
-                    format!("{}{suffix}", preferred.trim_start_matches("r#"));
-                for identity in group.identities.into_iter().skip(1) {
-                    let mut name = base.clone();
-                    let mut number = 2;
-                    while !used.insert(rust(&name)) {
-                        name = format!("{base}{number}");
-                        number += 1;
-                    }
-                    aliases.insert((owner.clone(), identity), name);
-                }
-            }
-            aliases
-        }
-    }
-    let mut fields = Groups::default();
-    let mut variants = Groups::default();
-    let mut ordered: Vec<_> = versions.iter().collect();
-    ordered.sort_by_key(|version| std::cmp::Reverse(version.order));
-    for version in ordered {
-        for (owner, value) in &version.structs {
-            fields.observe(
-                owner,
-                value.fields.iter().map(|field| {
-                    (
-                        field.name.clone(),
-                        field_rust_name(field),
-                        field
-                            .meta
-                            .attributes
-                            .contains(&Attribute::new("flatten")),
-                    )
-                }),
-            );
-        }
-        for (owner, value) in &version.enums {
-            variants.observe(
-                owner,
-                value.variants.iter().map(|variant| {
-                    (variant.name.clone(), variant_rust_name(variant), false)
-                }),
-            );
-        }
-    }
-    let fields = fields.allocate("_alt", crate::qapi_ir::rustify_field);
-    let variants = variants.allocate("Alt", crate::qapi_ir::rustify_variant);
-    if fields.is_empty() && variants.is_empty() {
-        return;
-    }
-    let rename = |raw: &mut String, meta: &mut Metadata, assigned: &String| {
-        if !meta
-            .attributes
-            .iter()
-            .any(|attr| matches!(attr, Attribute::Item { name, .. } if name == "name"))
-        {
-            meta.attributes.push(Attribute::with_value("name", &*raw));
-        }
-        raw.clone_from(assigned);
+        names
     };
+    owners
+        .into_iter()
+        .map(|(owner, namesakes)| (owner.clone(), alternatives(namesakes)))
+        .collect()
+}
+
+/// Give the members of `names` those names, and keep their own ones as their
+/// wire names.
+fn rename_members<M: Member>(
+    members: &mut [M],
+    names: &HashMap<MemberId, String>,
+) {
+    for member in members {
+        if let Some(name) = names.get(&member_id(member)) {
+            let wire = member.name().to_owned();
+            member.meta_mut().keep_wire_name(&wire);
+            member.set_name(name.clone());
+        }
+    }
+}
+
+/// Give the members of a type that one Rust name would join, such as `type`
+/// and `Type`, names of their own, the same ones in every release.
+pub(super) fn normalize_member_names(versions: &mut [VersionResult]) {
+    let mut newest_first: Vec<_> = versions.iter().collect();
+    newest_first.sort_by_key(|version| std::cmp::Reverse(version.order));
+    let structs = newest_first.iter().flat_map(|version| &version.structs);
+    let fields =
+        alternative_names(structs.map(|(owner, s)| (owner, &s.fields)));
+    let enums = newest_first.iter().flat_map(|version| &version.enums);
+    let variants =
+        alternative_names(enums.map(|(owner, e)| (owner, &e.variants)));
     for version in versions {
         for (owner, value) in &mut version.structs {
-            for field in &mut value.fields {
-                let identity = (
-                    field.name.clone(),
-                    field.meta.attributes.contains(&Attribute::new("flatten")),
-                );
-                if let Some(name) = fields.get(&(owner.clone(), identity)) {
-                    rename(&mut field.name, &mut field.meta, name);
-                }
-            }
+            rename_members(&mut value.fields, &fields[owner]);
         }
         for (owner, value) in &mut version.enums {
-            for variant in &mut value.variants {
-                if let Some(name) = variants
-                    .get(&(owner.clone(), (variant.name.clone(), false)))
-                {
-                    rename(&mut variant.name, &mut variant.meta, name);
-                }
-            }
+            rename_members(&mut value.variants, &variants[owner]);
         }
     }
 }
@@ -1171,7 +911,7 @@ pub(super) fn extract_version_sources(
         use std::hash::{Hash, Hasher};
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         crate::builtins::Builtins::of(version).hash(&mut hasher);
-        crate::parsers::common::string_model(version).hash(&mut hasher);
+        crate::parsers::common::StringRules::of(version).hash(&mut hasher);
         if protocol == Protocol::Qga {
             hasher.write(b"qga");
         }
@@ -1221,7 +961,7 @@ pub(super) fn lower_versions(
             .map(Some)
             .map_err(|source| RegistryError::Schema { tag: tag.into(), source })
     })?;
-    let mut symbols = crate::symbols::SchemaNames::default();
+    let mut symbols = SchemaNames::default();
     let mut used = BTreeSet::new();
     for (plan, predefined) in plans.into_iter().flatten() {
         symbols.merge(plan);

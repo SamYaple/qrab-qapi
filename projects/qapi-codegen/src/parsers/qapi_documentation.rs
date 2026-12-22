@@ -1,21 +1,26 @@
 use super::{
-    common::{is_whitespace, line_ending, line_space0, lines, not_line_ending},
+    common::{
+        is_whitespace, line_ending, line_space0, lines, not_line_ending,
+        refused,
+    },
     parser_version,
 };
 use nom::{
     IResult, Parser,
-    bytes::complete::{tag, tag_no_case},
+    branch::alt,
+    bytes::complete::{tag, tag_no_case, take_while},
     character::complete::space0,
-    combinator::{not, opt, peek, recognize},
-    error::{Error, ErrorKind},
-    multi::{many0, many1},
-    sequence::{preceded, terminated},
+    combinator::{eof, not, opt, peek, recognize},
+    multi::{many0, many0_count},
+    sequence::{delimited, preceded, terminated},
 };
 
 // ─── Shared helpers ────────────────────────────────────────────────
 
-fn not_name_break(c: char) -> bool {
-    c.is_alphanumeric() || c == '-' || c == '_' || c == '.'
+/// Whether a comment can name a definition or a member so, after `@`.
+fn is_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.chars().all(|c| c.is_alphanumeric() || "-_.".contains(c))
 }
 
 fn take_line_start(input: &str) -> IResult<&str, &str> {
@@ -28,53 +33,43 @@ fn take_line_end(input: &str) -> IResult<&str, &str> {
     recognize((line_space0, line_ending)).parse(input)
 }
 
-fn take_empty_line(input: &str) -> IResult<&str, &str> {
-    recognize((take_line_start, take_line_end)).parse(input)
+/// Lines with a `#` alone.
+fn take_empty_lines(input: &str) -> IResult<&str, usize> {
+    many0_count((take_line_start, take_line_end)).parse(input)
 }
 
+/// Lines without a `#`.
+fn take_blank_lines(input: &str) -> IResult<&str, usize> {
+    many0_count(take_line_end).parse(input)
+}
+
+/// A line of text that starts with no tag.
 fn take_line_continuation(input: &str) -> IResult<&str, &str> {
-    preceded(
-        take_line_start,
-        terminated(
-            recognize((
-                space0,
-                not(peek(tag("@"))),
-                not(peek(tag_no_case("since"))),
-                not(peek(tag_no_case("returns"))),
-                not(peek(tag_no_case("errors"))),
-                not(peek(tag_no_case("note"))),
-                not(peek(tag_no_case("example"))),
-                not(peek(tag_no_case("todo"))),
-                not(peek(tag_no_case("features"))),
-                not_line_ending,
-            )),
-            line_ending,
-        ),
-    )
-    .parse(input)
+    let tagged = alt((
+        tag("@"),
+        tag_no_case("since"),
+        tag_no_case("returns"),
+        tag_no_case("errors"),
+        tag_no_case("note"),
+        tag_no_case("example"),
+        tag_no_case("todo"),
+        tag_no_case("features"),
+    ));
+    recognize((take_line_start, not(tagged), not_line_ending, line_ending))
+        .parse(input)
 }
 
-fn take_multiline_text(input: &str) -> IResult<&str, &str> {
-    recognize(many1(take_line_continuation)).parse(input)
-}
-
-pub(crate) fn extract_since_from_comment(desc: &Vec<&str>) -> Option<String> {
-    for line in desc.iter().rev() {
-        let trimmed = line.trim();
-        let lower = trimmed.to_lowercase();
-        if lower.starts_with("since") || lower.starts_with("since:") {
-            let rest = if lower.starts_with("since:") {
-                &trimmed[6..]
-            } else {
-                &trimmed[5..]
-            };
-            let version = rest.trim().trim_end_matches('.');
-            if !version.is_empty() {
-                return Some(version.to_string());
-            }
+/// The release in the last line of `desc` that names one after "Since".
+pub(crate) fn extract_since_from_comment(desc: &[&str]) -> Option<String> {
+    desc.iter().rev().find_map(|line| {
+        let (word, rest) = line.trim().split_at_checked(5)?;
+        if !word.eq_ignore_ascii_case("since") {
+            return None;
         }
-    }
-    None
+        let version = rest.strip_prefix(':').unwrap_or(rest);
+        let version = version.trim().trim_end_matches('.');
+        (!version.is_empty()).then(|| version.to_owned())
+    })
 }
 
 // ─── QapiDocumentation ────────────────────────────────────────────
@@ -105,33 +100,18 @@ fn documentation_line(input: &str) -> IResult<&str, &str> {
     terminated(not_line_ending, line_ending).parse(input)
 }
 
+/// The closing line of a comment: `##`, before 2.9 with more `#` and spaces
+/// allowed. There, a `##` line with text is an ordinary comment.
 fn documentation_end(input: &str) -> IResult<&str, &str> {
-    recognize((
-        line_space0,
-        tag("##"),
-        peek(nom::branch::alt((line_ending, nom::combinator::eof))),
-    ))
-    .parse(input)
-}
-
-/// The closing line of a comment before 2.9: `##`, more `#` and spaces
-/// allowed. A `##` line with text is an ordinary comment.
-fn legacy_end(input: &str) -> IResult<&str, &str> {
-    recognize((
-        line_space0,
-        tag("##"),
-        nom::bytes::complete::take_while(|c| c == '#'),
-        line_space0,
-        peek(nom::branch::alt((line_ending, nom::combinator::eof))),
-    ))
-    .parse(input)
-}
-
-/// The text of a comment that starts at `start`, after its indentation, and
-/// ends where `rest` begins.
-fn block<'i>(start: &'i str, rest: &'i str) -> &'i str {
-    let start = line_space0(start).map_or(start, |(start, _)| start);
-    &start[..start.len() - rest.len()]
+    let more = |input| {
+        if parser_version() < (2, 9, 0) {
+            recognize((take_while(|c| c == '#'), line_space0)).parse(input)
+        } else {
+            Ok((input, ""))
+        }
+    };
+    recognize((line_space0, tag("##"), more, peek(alt((line_ending, eof)))))
+        .parse(input)
 }
 
 fn documentation_start(input: &str) -> IResult<&str, &str> {
@@ -140,105 +120,136 @@ fn documentation_start(input: &str) -> IResult<&str, &str> {
     terminated(preceded(line_space0, tag("##")), ending).parse(input)
 }
 
-impl<'i> QapiDocumentation<'i> {
-    pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        if parser_version() < (2, 9, 0) {
-            Self::parse_v1(input)
-        } else if parser_version() < (5, 0, 0) {
-            Self::parse_v2(input)
-        } else {
-            Self::parse_v3(input)
-        }
-    }
+/// Where the text of a comment goes.
+#[derive(Clone, Copy)]
+enum Section {
+    Description,
+    /// The text of a member, by its index.
+    Field(usize),
+    /// The text of a feature, by its index.
+    Feature(usize),
+    Returns,
+    Errors,
+    Notes,
+    Examples,
+    Todos,
+}
 
-    /// Legacy headers permit an omitted colon and `## @Name` shorthand.
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, true)
-    }
+/// What a line starts, with the text after its colon.
+enum Tag<'i> {
+    /// `@name:`, a feature's after `Features:` and a member's otherwise.
+    Name(&'i str, &'i str),
+    /// `Returns:` and the like.
+    Section(Section, &'i str),
+    Features,
+    Since(&'i str),
+}
 
-    pub(crate) fn parse_v2(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    pub(crate) fn parse_v3(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    fn parse_common(input: &'i str, legacy: bool) -> IResult<&'i str, Self> {
-        let start = input;
-        let (input, _) = (line_space0, tag("##")).parse(input)?;
-        let (mut input, opening) =
-            terminated(not_line_ending, line_ending).parse(input)?;
-        let header = if legacy
-            && opening.trim_start_matches(is_whitespace).starts_with('@')
+impl<'i> Tag<'i> {
+    /// Before 2.9 a word matches in any case, and `Since` needs no colon.
+    fn read(line: &'i str, legacy: bool) -> Option<Self> {
+        if legacy
+            && let Some((word, text)) = line.split_at_checked(5)
+            && word.eq_ignore_ascii_case("since")
+            && text.starts_with(|c: char| c.is_ascii_whitespace())
         {
-            opening.trim_matches(is_whitespace)
+            return Some(Self::Since(text));
+        }
+        let (word, text) = line.split_once(':')?;
+        if let Some(name) = word.strip_prefix('@') {
+            return is_name(name).then_some(Self::Name(name, text));
+        }
+        // `Example::` is text that introduces a literal block.
+        if text.starts_with(':') {
+            return None;
+        }
+        let is = |tag: &str| {
+            if legacy { word.eq_ignore_ascii_case(tag) } else { word == tag }
+        };
+        let section = if is("Returns") {
+            Section::Returns
+        // QEMU reads an Errors section from 9.0.
+        } else if is("Errors") && parser_version() >= (9, 0, 0) {
+            Section::Errors
+        } else if is("Note") || is("Notes") {
+            Section::Notes
+        } else if is("Example") || is("Examples") {
+            Section::Examples
+        } else if is("TODO") {
+            Section::Todos
+        } else if is("Features") && text.trim().is_empty() {
+            return Some(Self::Features);
+        } else if is("Since") {
+            return Some(Self::Since(text));
         } else {
-            if !opening.is_empty()
-                && (!legacy || !opening.trim_matches(is_whitespace).is_empty())
-            {
-                return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
-            }
+            return None;
+        };
+        Some(Self::Section(section, text))
+    }
+}
+
+impl<'i> QapiDocumentation<'i> {
+    /// Before 2.9 headers permit an omitted colon and `## @Name` shorthand.
+    pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
+        let legacy = parser_version() < (2, 9, 0);
+        let (start, _) = line_space0(input)?;
+        let (mut rest, opening) =
+            delimited(tag("##"), not_line_ending, line_ending).parse(start)?;
+        let next_line = |input: &'i str| {
+            preceded(take_blank_lines, documentation_line).parse(input)
+        };
+        let is_blank = |line: &str| line.trim_matches(is_whitespace).is_empty();
+        let header = if legacy && !is_blank(opening) {
+            opening
+        } else if legacy || opening.is_empty() {
             loop {
-                let (next, _) =
-                    many0((line_space0, line_ending)).parse(input)?;
-                input = next;
-                let (next, line) = documentation_line(input)?;
-                input = next;
-                if !line.trim_matches(is_whitespace).is_empty() {
-                    break line.trim_matches(is_whitespace);
+                let (after, line) = next_line(rest)?;
+                rest = after;
+                if !is_blank(line) {
+                    break line;
                 }
             }
+        } else {
+            return Err(refused(input));
         };
         let name = header
+            .trim_matches(is_whitespace)
             .strip_prefix('@')
             .and_then(|name| {
                 name.strip_suffix(':').or_else(|| legacy.then_some(name))
             })
-            .filter(|name| !name.is_empty() && name.chars().all(not_name_break))
-            .ok_or_else(|| {
-                nom::Err::Error(Error::new(start, ErrorKind::Tag))
-            })?;
-        let mut lines = Vec::new();
-        loop {
-            let end = if legacy {
-                legacy_end(input)
-            } else {
-                documentation_end(input)
-            };
-            if let Ok((next, _)) = end {
-                let mut doc =
-                    Self { name, text: block(start, next), ..Self::default() };
-                doc.parse_lines(&lines, legacy);
-                return Ok((next, doc));
-            }
-            if let Ok((next, _)) = (line_space0, line_ending).parse(input) {
-                input = next;
-                continue;
-            }
-            match documentation_line(input) {
-                Ok((next, line)) => {
-                    lines.push(line);
-                    input = next;
-                }
-                Err(nom::Err::Error(_)) if legacy => {
-                    let mut doc = Self {
-                        name,
-                        text: block(start, input),
-                        ..Self::default()
-                    };
-                    doc.parse_lines(&lines, legacy);
-                    return Ok((input, doc));
-                }
-                Err(error) => return Err(error),
-            }
+            .filter(|name| is_name(name))
+            .ok_or_else(|| refused(input))?;
+        let (rest, (lines, _)) =
+            (many0(next_line), take_blank_lines).parse(rest)?;
+        let rest = match documentation_end(rest) {
+            Ok((rest, _)) => rest,
+            // Before 2.9 any other line ends the comment too.
+            Err(_) if legacy => rest,
+            Err(error) => return Err(error),
+        };
+        let text = &start[..start.len() - rest.len()];
+        let mut doc = Self { name, text, ..Self::default() };
+        doc.parse_lines(&lines, legacy);
+        Ok((rest, doc))
+    }
+
+    fn lines(&mut self, section: Section) -> &mut Vec<&'i str> {
+        match section {
+            Section::Description => &mut self.description,
+            Section::Field(index) => &mut self.fields[index].1,
+            Section::Feature(index) => &mut self.features[index].1,
+            Section::Returns => &mut self.returns,
+            Section::Errors => &mut self.errors,
+            Section::Notes => &mut self.notes,
+            Section::Examples => &mut self.examples,
+            Section::Todos => &mut self.todos,
         }
     }
 
     /// Sort the comment's lines into its sections. The rules they must
     /// follow are checked as QEMU's parser reads them, in
-    /// [`doc_comment`](super::doc_comment); before 2.9, tags are matched
-    /// regardless of case.
+    /// [`doc_comment`](super::doc_comment).
     fn parse_lines(&mut self, lines: &[&'i str], legacy: bool) {
         let dedented;
         let lines = if !legacy && parser_version() >= (11, 1, 0) {
@@ -247,159 +258,67 @@ impl<'i> QapiDocumentation<'i> {
         } else {
             lines
         };
-        #[derive(Clone, Copy)]
-        enum Section {
-            Description,
-            Field(usize),
-            Feature(usize),
-            Returns,
-            Errors,
-            Notes,
-            Examples,
-            Todos,
-        }
-        fn section_lines<'a, 'i>(
-            doc: &'a mut QapiDocumentation<'i>,
-            section: Section,
-        ) -> &'a mut Vec<&'i str> {
-            match section {
-                Section::Description => &mut doc.description,
-                Section::Field(index) => &mut doc.fields[index].1,
-                Section::Feature(index) => &mut doc.features[index].1,
-                Section::Returns => &mut doc.returns,
-                Section::Errors => &mut doc.errors,
-                Section::Notes => &mut doc.notes,
-                Section::Examples => &mut doc.examples,
-                Section::Todos => &mut doc.todos,
-            }
-        }
         let mut section = Section::Description;
+        // Whether a name is a feature's.
         let mut features = false;
         let mut previous_blank = true;
         for &line in lines {
             let indented = line.starts_with([' ', '\t']);
-            if !indented {
-                if let Some((name, value)) = line
-                    .strip_prefix('@')
-                    .and_then(|text| text.split_once(':'))
-                    .filter(|(name, _)| {
-                        !name.is_empty() && name.chars().all(not_name_break)
-                    })
-                {
-                    let target = if features {
-                        &mut self.features
-                    } else {
-                        &mut self.fields
-                    };
-                    target.push((name, vec![value.trim_start()]));
+            let tag = if indented { None } else { Tag::read(line, legacy) };
+            match tag {
+                Some(Tag::Name(name, text)) => {
+                    let text = vec![text.trim_start()];
                     if features {
+                        section = Section::Feature(self.features.len());
+                        self.features.push((name, text));
                         self.body.push(line);
-                    }
-                    section = if features {
-                        Section::Feature(target.len() - 1)
                     } else {
-                        Section::Field(target.len() - 1)
-                    };
+                        section = Section::Field(self.fields.len());
+                        self.fields.push((name, text));
+                    }
                     previous_blank = false;
-                    continue;
                 }
-                if let Some((name, value)) = line
-                    .split_once(':')
-                    .filter(|(_, value)| !value.starts_with(':'))
-                {
-                    let name = if legacy {
-                        name.to_ascii_lowercase()
-                    } else {
-                        match name {
-                            "Returns" | "Errors" | "Note" | "Notes"
-                            | "Example" | "Examples" | "Features" | "Since" => {
-                                name.to_ascii_lowercase()
-                            }
-                            "TODO" => "todo".into(),
-                            _ => String::new(),
-                        }
-                    };
-                    let next = match name.as_str() {
-                        "returns" => Some(Section::Returns),
-                        // QEMU reads an Errors section from 9.0.
-                        "errors" if parser_version() >= (9, 0, 0) => {
-                            Some(Section::Errors)
-                        }
-                        "note" | "notes" => Some(Section::Notes),
-                        "example" | "examples" => Some(Section::Examples),
-                        "todo" => Some(Section::Todos),
-                        "features" if value.trim().is_empty() => {
-                            self.body.push(line);
-                            features = true;
-                            section = Section::Description;
-                            previous_blank = true;
-                            continue;
-                        }
-                        "since" => {
-                            self.since =
-                                Some(value.trim().trim_end_matches('.'));
-                            features = false;
-                            section = Section::Description;
-                            previous_blank = true;
-                            continue;
-                        }
-                        _ => None,
-                    };
-                    if let Some(next) = next {
-                        self.body.push(line);
-                        section = next;
-                        features = false;
-                        section_lines(self, section).push(value.trim_start());
-                        previous_blank = false;
-                        continue;
-                    }
-                }
-                if legacy
-                    && line
-                        .get(..5)
-                        .is_some_and(|word| word.eq_ignore_ascii_case("since"))
-                    && line
-                        .as_bytes()
-                        .get(5)
-                        .is_some_and(u8::is_ascii_whitespace)
-                {
-                    self.since = Some(line[5..].trim().trim_end_matches('.'));
-                    section = Section::Description;
+                Some(Tag::Section(next, text)) => {
+                    section = next;
                     features = false;
+                    self.lines(section).push(text.trim_start());
+                    self.body.push(line);
+                    previous_blank = false;
+                }
+                Some(Tag::Features) => {
+                    section = Section::Description;
+                    features = true;
+                    self.body.push(line);
                     previous_blank = true;
-                    continue;
                 }
-                if previous_blank
-                    && !line.is_empty()
-                    && (matches!(
-                        section,
-                        Section::Field(_) | Section::Feature(_)
-                    ) || (!legacy
-                        && !matches!(section, Section::Description)))
-                {
+                Some(Tag::Since(text)) => {
                     section = Section::Description;
                     features = false;
+                    self.since = Some(text.trim().trim_end_matches('.'));
+                    previous_blank = true;
+                }
+                None => {
+                    // After a blank line, text that is not indented goes on
+                    // with the description; before 2.9 not from a section
+                    // such as `Returns:`.
+                    let ends = match section {
+                        Section::Description => false,
+                        Section::Field(_) | Section::Feature(_) => true,
+                        _ => !legacy,
+                    };
+                    if ends && previous_blank && !indented && !line.is_empty() {
+                        section = Section::Description;
+                        features = false;
+                    }
+                    if !matches!(section, Section::Field(_)) {
+                        self.body.push(line);
+                    }
+                    self.lines(section).push(line);
+                    previous_blank = line.trim().is_empty();
                 }
             }
-            if !matches!(section, Section::Field(_)) {
-                self.body.push(line);
-            }
-            match section {
-                Section::Description => self.description.push(line),
-                Section::Field(index) => self.fields[index].1.push(line),
-                Section::Feature(index) => self.features[index].1.push(line),
-                _ => section_lines(self, section).push(line),
-            }
-            previous_blank = line.trim().is_empty();
         }
-        fn trim_lines(lines: &mut Vec<&str>) {
-            while lines.first().is_some_and(|line| line.trim().is_empty()) {
-                lines.remove(0);
-            }
-            while lines.last().is_some_and(|line| line.trim().is_empty()) {
-                lines.pop();
-            }
-        }
+        let members = self.fields.iter_mut().chain(&mut self.features);
         for lines in [
             &mut self.body,
             &mut self.description,
@@ -408,12 +327,16 @@ impl<'i> QapiDocumentation<'i> {
             &mut self.notes,
             &mut self.examples,
             &mut self.todos,
-        ] {
-            trim_lines(lines);
-        }
-        for (_, lines) in self.fields.iter_mut().chain(self.features.iter_mut())
+        ]
+        .into_iter()
+        .chain(members.map(|(_, lines)| lines))
         {
-            trim_lines(lines);
+            let is_blank = |line: &&str| line.trim().is_empty();
+            while lines.last().is_some_and(is_blank) {
+                lines.pop();
+            }
+            let leading = lines.iter().take_while(|line| is_blank(line));
+            lines.drain(..leading.count());
         }
     }
 }
@@ -458,59 +381,21 @@ pub struct QapiSectionDocumentation<'i> {
 
 impl<'i> QapiSectionDocumentation<'i> {
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        let v = parser_version();
-        if v < (2, 9, 0) {
-            Self::parse_v1(input)
-        } else if v < (5, 0, 0) {
-            Self::parse_v2(input)
-        } else {
-            Self::parse_v3(input)
-        }
-    }
-
-    /// v1 (QEMU v1.0–v2.8.0)
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    /// v2 (QEMU v2.9.0–v4.2.0)
-    pub(crate) fn parse_v2(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    /// v3 (QEMU v5.0.0+)
-    pub(crate) fn parse_v3(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, true)
-    }
-
-    fn parse_common(
-        input: &'i str,
-        _allow_leading_ws: bool,
-    ) -> IResult<&'i str, Self> {
-        let (input, _) = documentation_start(input)?;
-        let (input, _) = many0(take_empty_line).parse(input)?;
         // Section docs start with "= Section Name" or similar
-        let (input, name) = preceded(
-            take_line_start,
-            terminated(
-                preceded(tag("="), preceded(space0, not_line_ending)),
-                line_ending,
-            ),
+        let name = delimited(
+            (take_line_start, tag("="), space0),
+            not_line_ending,
+            line_ending,
+        );
+        let description = recognize(many0_count(take_line_continuation));
+        let (rest, (name, _, description)) = delimited(
+            (documentation_start, take_empty_lines),
+            (name, take_empty_lines, description),
+            (take_empty_lines, documentation_end),
         )
         .parse(input)?;
-        let (input, _) = many0(take_empty_line).parse(input)?;
-        let (input, desc_str) = opt(take_multiline_text).parse(input)?;
-        let (input, _) = many0(take_empty_line).parse(input)?;
-        let (input, _) = if parser_version() < (2, 9, 0) {
-            legacy_end(input)
-        } else {
-            documentation_end(input)
-        }?;
-
-        let description =
-            desc_str.map(|s| lines(s).collect()).unwrap_or_default();
-
-        Ok((input, Self { name: name.trim(), description }))
+        let description = lines(description).collect();
+        Ok((rest, Self { name: name.trim(), description }))
     }
 }
 
@@ -523,77 +408,17 @@ pub struct QapiFreeformDoc<'i> {
 
 impl<'i> QapiFreeformDoc<'i> {
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        let v = parser_version();
-        if v < (2, 9, 0) {
-            Self::parse_v1(input)
-        } else if v < (5, 0, 0) {
-            Self::parse_v2(input)
-        } else {
-            Self::parse_v3(input)
-        }
-    }
-
-    /// v1 (QEMU v1.0–v2.8.0)
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    /// v2 (QEMU v2.9.0–v4.2.0)
-    pub(crate) fn parse_v2(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    /// v3 (QEMU v5.0.0+)
-    pub(crate) fn parse_v3(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, true)
-    }
-
-    fn parse_common(
-        input: &'i str,
-        _allow_leading_ws: bool,
-    ) -> IResult<&'i str, Self> {
-        let start = input;
-        let (input, _) = documentation_start(input)?;
+        let (lines, _) = documentation_start(input)?;
         // Named documentation must reach its definition parser.
-        let check_input = {
-            let mut tmp = input;
-            while let Ok((next, _)) = take_empty_line(tmp) {
-                tmp = next;
-            }
-            tmp
-        };
-        if documentation_line(check_input).is_ok_and(|(_, line)| {
+        let (first, _) = take_empty_lines(lines)?;
+        if documentation_line(first).is_ok_and(|(_, line)| {
             line.trim_start_matches(is_whitespace).starts_with('@')
         }) {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
+            return Err(refused(input));
         }
-        // Consume lines starting with # until ##
-        let mut input = input;
-        loop {
-            let end = if parser_version() < (2, 9, 0) {
-                legacy_end(input)
-            } else {
-                documentation_end(input)
-            };
-            if let Ok((next, _)) = end {
-                let consumed = &start[..start.len() - next.len()];
-                return Ok((next, Self { text: consumed }));
-            }
-            if let Ok((next, _)) = take_empty_line(input) {
-                input = next;
-                continue;
-            }
-            if let Ok((next, _)) = preceded(
-                take_line_start,
-                terminated(not_line_ending, line_ending),
-            )
-            .parse(input)
-            {
-                input = next;
-                continue;
-            }
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
-        }
+        let line = (take_line_start, not_line_ending, line_ending);
+        let (rest, _) = (many0_count(line), documentation_end).parse(lines)?;
+        Ok((rest, Self { text: &input[..input.len() - rest.len()] }))
     }
 }
 
@@ -719,7 +544,7 @@ mod tests {
     }
 
     #[test]
-    fn test_doc_v3_basic() {
+    fn test_doc_basic() {
         set_parser_version((10, 2, 0));
         let input = "##\n# @StatusInfo:\n#\n# Status info.\n#\n# @running: whether the VM is running\n#\n# Since: 0.14\n##";
         let result = QapiDocumentation::parse(input);
@@ -734,7 +559,7 @@ mod tests {
     }
 
     #[test]
-    fn test_doc_v1_optional_colon() {
+    fn test_doc_optional_colon_before_2_9() {
         set_parser_version((2, 5, 0));
         let input =
             "##\n# @ErrorClass\n#\n# QEMU error classes\n#\n# Since: 1.2\n##";
@@ -744,12 +569,12 @@ mod tests {
                 assert_eq!(rem, "");
                 assert_eq!(doc.name, "ErrorClass");
             }
-            Err(e) => panic!("Doc v1 parse failed: {}", e),
+            Err(e) => panic!("Doc parse failed: {}", e),
         }
     }
 
     #[test]
-    fn test_doc_v1_shorthand() {
+    fn test_doc_shorthand_before_2_9() {
         set_parser_version((2, 5, 0));
         let input =
             "## @ACPISlotType\n#\n# @DIMM: memory slot\n#\n# Since: 2.1\n##";
@@ -760,7 +585,7 @@ mod tests {
                 assert_eq!(doc.name, "ACPISlotType");
                 assert!(!doc.fields.is_empty(), "Should have field @DIMM");
             }
-            Err(e) => panic!("Doc v1 shorthand parse failed: {}", e),
+            Err(e) => panic!("Doc shorthand parse failed: {}", e),
         }
     }
 
@@ -785,7 +610,7 @@ mod tests {
     }
 
     #[test]
-    fn test_doc_v2_indented_block() {
+    fn test_doc_indented_block() {
         set_parser_version((3, 0, 0));
         let input = " ##\n # @DisplayGLMode:\n #\n # Display OpenGL mode.\n #\n # @off: Disable OpenGL (default).\n #\n # Since: 3.0\n #\n ##";
         let result = QapiDocumentation::parse(input);

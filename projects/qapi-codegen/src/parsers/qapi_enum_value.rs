@@ -1,20 +1,13 @@
 use super::{
     common::{
-        Malformed, QapiString, keep, malformed_key, other_key, qstring,
-        raw_value, take_keyed_dict, take_kv,
+        Malformed, QapiString, malformed_name, other_key, qstring, refused,
+        take_keyed_dict, take_kv,
     },
+    parser_version,
     qapi_cond::{QapiCond, take_cond},
     qapi_features::{QapiFeatures, take_features},
 };
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    error::{Error, ErrorKind},
-};
-
-pub(crate) fn take_enum_value(input: &str) -> IResult<&str, QapiEnumValue<'_>> {
-    QapiEnumValue::parse(input)
-}
+use nom::{IResult, Parser, branch::alt};
 
 #[derive(Debug, Clone, Default)]
 pub struct QapiEnumValue<'i> {
@@ -37,65 +30,35 @@ impl<'i> QapiEnumValue<'i> {
     ///                '*if': COND,
     ///                '*features': FEATURES }
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let start = input;
-        let (input, (enumvalue, simple)) = alt((
-            Self::simple_parser.map(|value| (value, true)),
-            Self::complex_parser.map(|value| (value, false)),
-            Self::malformed_parser.map(|value| (value, false)),
+        let (rest, value) = alt((
+            qstring.map(|name| Self { name, ..Self::default() }),
+            Self::dictionary_form,
+            malformed_name
+                .map(|malformed| Self { malformed, ..Self::default() }),
         ))
         .parse(input)?;
         // From 2.4 the validation refuses a dictionary without 'name', and
         // from 2.6 an empty name, on which QEMU fails.
-        let unnamed = !simple && super::parser_version() < (2, 4, 0);
-        if enumvalue.name.is_empty()
-            && unnamed
-            && enumvalue.malformed.is_empty()
+        if value.dictionary
+            && value.name.is_empty()
+            && parser_version() < (2, 4, 0)
         {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
+            return Err(refused(input));
         }
-        Ok((input, enumvalue))
+        Ok((rest, value))
     }
 
-    /// STRING
-    fn simple_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let mut s = Self::default();
-        let (input, _) = qstring.map(|v| s.name = v).parse(input)?;
-        Ok((input, s))
-    }
-
-    /// From 2.4, a value that is neither a string nor an object, which the
-    /// validation refuses as its name.
-    fn malformed_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let (input, value) = raw_value(input)?;
-        if matches!(value.value, super::common::Raw::Object(_)) {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
-        }
-        let mut s = Self::default();
-        s.malformed.push(("name".into(), value));
-        Ok((input, s))
-    }
-
-    /// { 'name': STRING,
-    ///   '*if': COND,
-    ///   '*features': FEATURES }
-    fn complex_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let mut s = Self::default();
-        let (input, (_, keys)) = take_keyed_dict(alt((
+    fn dictionary_form(input: &'i str) -> IResult<&'i str, Self> {
+        let mut s = Self { dictionary: true, ..Self::default() };
+        let (rest, (_, keys)) = take_keyed_dict(alt((
             take_kv("name", qstring).map(|v| s.name = v),
+            take_cond.map(|v| s.r#if = v),
             take_features.map(|v| s.features = Some(v)),
-            take_cond.map(|v| s.r#if = Some(v)),
-            other_key(&["name", "features", "if"]),
-            malformed_key(&["name", "features", "if"])
-                .map(|entry| keep(&mut s.malformed, &["if"], entry)),
+            other_key(&mut s.malformed),
         )))
         .parse(input)?;
-        s.dictionary = true;
         s.keys = keys;
-        Ok((input, s))
+        Ok((rest, s))
     }
 }
 

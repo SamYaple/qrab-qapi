@@ -4,16 +4,22 @@
 //! so far, keyed by QAPI name.
 
 use super::{
-    ARGUMENTS_TYPE, Attribute, Enum, EnumVariant, EnumVariantKind, Metadata,
-    SchemaItem, Struct, StructField, builtin_type,
+    ARGUMENTS_TYPE, Attribute, Enum, EnumVariant, EnumVariantKind, Flag,
+    Metadata, SchemaItem, Struct, StructField,
 };
 use crate::{
-    MembersOrRef, QapiAlternate, QapiAlternative, QapiAlternatives,
-    QapiCommand, QapiEnum, QapiEnumValue, QapiEvent, QapiMember, QapiStruct,
-    QapiTypeRef, QapiUnion, extract_since_from_comment,
-    qapi_ir::{rustify_field_name, rustify_name, rustify_variant},
+    MembersOrRef, QapiAlternate, QapiCommand, QapiEnum, QapiEnumValue,
+    QapiEvent, QapiFeatures, QapiHeader, QapiMember, QapiMembers, QapiStruct,
+    QapiTypeRef, QapiUnion, QapiVariant, QapiVariants,
+    builtins::Builtin,
+    extract_since_from_comment,
+    parsers::qapi_documentation::QapiDocumentation,
+    qapi_ir::{first_free, rustify_field_name, rustify_name, rustify_variant},
 };
-use std::collections::{HashMap, HashSet};
+use std::{
+    collections::{HashMap, HashSet},
+    fmt::Display,
+};
 
 /// A definition that the IR cannot represent, in
 /// [`SchemaErrorKind::Lower`](crate::unified::SchemaErrorKind::Lower), or a
@@ -80,20 +86,30 @@ fn normalize_since_version(s: &str) -> Option<String> {
     Some(parts.join("."))
 }
 
-/// Add each feature as a list of `feature` and its own `condition`.
-macro_rules! add_feat {
-    ($meta:expr, $feat:expr) => {
-        if let Some(features) = $feat {
-            for feature in features {
-                let mut attrs = Vec::new();
-                attrs.push(("feature", Some(feature.name.to_string())));
-                if let Some(condition) = &feature.r#if {
-                    attrs.push(("condition", Some(condition.to_string())));
-                }
-                $meta.attributes.push(Attribute::with_values(attrs));
-            }
+/// The metadata of an item, field or variant: its wire name, where
+/// `rust_name` is another, its condition, and each feature as a list of
+/// `feature` and the feature's own `condition`.
+fn metadata(
+    name: &str,
+    rust_name: &str,
+    condition: Option<&impl Display>,
+    features: Option<&QapiFeatures>,
+) -> Metadata {
+    let mut attributes = Vec::new();
+    if name != rust_name {
+        attributes.push(Attribute::with_value("name", name));
+    }
+    if let Some(condition) = condition {
+        attributes.push(Attribute::with_value("condition", condition));
+    }
+    for feature in features.into_iter().flat_map(|features| features.iter()) {
+        let mut attrs = vec![("feature", Some(feature.name.to_string()))];
+        if let Some(condition) = &feature.r#if {
+            attrs.push(("condition", Some(condition.to_string())));
         }
-    };
+        attributes.push(Attribute::with_values(attrs));
+    }
+    Metadata { attributes, ..Metadata::default() }
 }
 
 /// Remove the schema indentation used for member-description continuations.
@@ -122,94 +138,111 @@ fn member_documentation(lines: &[&str]) -> String {
         .join("\n")
 }
 
-fn member_wire_name<'a>(name: &'a str, meta: &'a Metadata) -> &'a str {
-    meta.attributes
-        .iter()
-        .find_map(|attr| match attr {
-            Attribute::Item { name, value } if name == "name" => {
-                Some(value.as_str())
-            }
-            _ => None,
-        })
-        .unwrap_or(name)
+/// The metadata of a definition that the IR calls `name`, with the facts in
+/// its documentation, which also describes its `members`: the IR's name and
+/// the metadata of each.
+fn definition_metadata<'m>(
+    kind: SchemaItem,
+    header: &QapiHeader,
+    name: &str,
+    members: impl Iterator<Item = (&'m str, &'m mut Metadata)>,
+) -> Metadata {
+    let mut meta = metadata(
+        &header.name,
+        &rustify_name(name),
+        header.r#if.as_ref(),
+        header.features.as_ref(),
+    );
+    meta.schema_item = Some(kind);
+    match kind {
+        SchemaItem::Command => meta.attributes.insert(0, Flag::Command.into()),
+        SchemaItem::Event => meta.attributes.insert(0, Flag::Event.into()),
+        _ => {}
+    }
+    if let Some(doc) = &header.doc {
+        add_documentation(&mut meta, doc, members);
+    }
+    meta
 }
 
-/// Mark a schema-declared item, lift version facts from its doc comment and
-/// keep its GPL-2.0-or-later prose apart in `schema_doc`.
-macro_rules! add_schema_facts {
-    ($meta:expr, $kind:expr, $docs:expr, $variants:expr) => {
-        $meta.schema_item = Some($kind);
-        if let Some(doc) = $docs {
-            let body =
-                if doc.body.is_empty() { &doc.description } else { &doc.body };
-            if !body.is_empty() {
-                $meta.schema_doc = Some(body.join("\n"));
+/// Lift version facts from a definition's doc comment and keep its
+/// GPL-2.0-or-later prose apart in `schema_doc`.
+fn add_documentation<'m>(
+    meta: &mut Metadata,
+    doc: &QapiDocumentation,
+    members: impl Iterator<Item = (&'m str, &'m mut Metadata)>,
+) {
+    let body = if doc.body.is_empty() { &doc.description } else { &doc.body };
+    if !body.is_empty() {
+        meta.schema_doc = Some(body.join("\n"));
+    }
+    if let Some(since) = doc.since.and_then(normalize_since_version) {
+        meta.attributes.push(Attribute::with_value("added", since));
+    }
+    // The first member of a wire name has its description.
+    let mut by_name = HashMap::new();
+    for (name, meta) in members {
+        by_name.entry(meta.wire_name(name).to_owned()).or_insert(meta);
+    }
+    let mut nested = Vec::new();
+    for (name, desc) in &doc.fields {
+        if let Some(meta) = by_name.get_mut(*name) {
+            meta.schema_doc = Some(member_documentation(desc));
+            if let Some(since) = extract_since_from_comment(desc)
+                .and_then(|since| normalize_since_version(&since))
+            {
+                meta.attributes.push(Attribute::with_value("added", since));
             }
-            if let Some(since) = doc.since.and_then(normalize_since_version) {
-                $meta.attributes.push(Attribute::with_value("added", since));
-            }
-            let mut members = Vec::new();
-            for (name, desc) in &doc.fields {
-                if let Some(value) = $variants.iter_mut().find(|value| {
-                    member_wire_name(&value.name, &value.meta) == *name
-                }) {
-                    let since = extract_since_from_comment(desc)
-                        .and_then(|since| normalize_since_version(&since));
-                    value.meta.schema_doc = Some(member_documentation(desc));
-                    if let Some(since) = since {
-                        value
-                            .meta
-                            .attributes
-                            .push(Attribute::with_value("added", since));
-                    }
-                } else if let Some(member) = name.split_once('.') {
-                    members.push((member, desc));
-                }
-                // Other names, such as a command's or a member of another
-                // type, document nothing of this item.
-            }
-            // A member's member ("@bus.number") extends the member's own
-            // description, wherever it stands.
-            for ((member, field), desc) in members {
-                if let Some(doc) = $variants
-                    .iter_mut()
-                    .find(|value| {
-                        member_wire_name(&value.name, &value.meta) == member
-                    })
-                    .and_then(|value| value.meta.schema_doc.as_mut())
-                {
-                    doc.push('\n');
-                    doc.push_str(&format!("  .{}: {}", field, desc.join(" ")));
-                }
-            }
+        } else if let Some(member) = name.split_once('.') {
+            nested.push((member, desc));
         }
+        // Other names, such as a command's or a member of another
+        // type, document nothing of this item.
+    }
+    // A member's member ("@bus.number") extends the member's own
+    // description, wherever it stands.
+    for ((member, field), desc) in nested {
+        if let Some(doc) =
+            by_name.get_mut(member).and_then(|meta| meta.schema_doc.as_mut())
+        {
+            doc.push_str(&format!("\n  .{field}: {}", desc.join(" ")));
+        }
+    }
+}
+
+/// The struct that a definition becomes. An event's does not share its name
+/// with a command.
+fn define_struct(
+    kind: SchemaItem,
+    header: QapiHeader,
+    mut fields: Vec<StructField>,
+) -> Struct {
+    let name = match kind {
+        SchemaItem::Event => format!("{}Event", header.name),
+        _ => header.name.to_string(),
     };
+    let members =
+        fields.iter_mut().map(|field| (field.name.as_str(), &mut field.meta));
+    let meta = definition_metadata(kind, &header, &name, members);
+    Struct { name, fields, meta }
 }
 
-fn field_name_attr(name: &str) -> Option<Attribute> {
-    let rust_name = rustify_field_name(name);
-    if name != rust_name {
-        Some(Attribute::with_value("name", name))
-    } else {
-        None
-    }
-}
-
-fn name_attr(name: &str) -> Option<Attribute> {
-    let rust_name = rustify_name(name);
-    if name != rust_name {
-        Some(Attribute::with_value("name", name))
-    } else {
-        None
-    }
-}
-
-fn variant_name_attr(name: &str) -> Option<Attribute> {
-    (name != rustify_variant(name)).then(|| Attribute::with_value("name", name))
+/// The enum that a definition becomes.
+fn define_enum(
+    kind: SchemaItem,
+    header: QapiHeader,
+    mut variants: Vec<EnumVariant>,
+) -> Enum {
+    let name = header.name.to_string();
+    let members = variants
+        .iter_mut()
+        .map(|variant| (variant.name.as_str(), &mut variant.meta));
+    let meta = definition_metadata(kind, &header, &name, members);
+    Enum { name, variants, meta }
 }
 
 /// Resolve a named or array type reference; anonymous structs are handled
-/// by [`process_member_with_inline`], in struct members only.
+/// by [`process_members`], in struct members only.
 fn process_type_ref<'a>(
     q: &'a QapiTypeRef<'a>,
     definition: &str,
@@ -229,110 +262,63 @@ fn process_type_ref<'a>(
     }
 }
 
-fn process_alternative(
-    q: QapiAlternative,
+/// Lower the branches of a union or an alternate.
+fn process_branches(
+    branches: QapiVariants,
     definition: &str,
-) -> Result<EnumVariant, LowerError> {
-    let (r#type, array) = process_type_ref(&q.r#type, definition, &q.name)?;
-
-    let mut meta = Metadata::default();
-    if let Some(attr) = variant_name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-
-    Ok(EnumVariant {
-        name: q.name.into(),
-        kind: EnumVariantKind::Tuple(r#type.into()),
-        meta,
-        array,
-    })
+) -> Result<Vec<EnumVariant>, LowerError> {
+    let lower = |q: QapiVariant| {
+        let (r#type, array) = process_type_ref(&q.r#type, definition, &q.name)?;
+        let rust_name = rustify_variant(&q.name);
+        Ok(EnumVariant {
+            meta: metadata(&q.name, &rust_name, q.r#if.as_ref(), None),
+            name: q.name.into(),
+            kind: EnumVariantKind::Tuple(r#type.into()),
+            array,
+        })
+    };
+    branches.into_iter().map(lower).collect()
 }
 
 /// Lower an alternate into an enum with a variant for each alternative.
 pub(crate) fn process_alternate(q: QapiAlternate) -> Result<Enum, LowerError> {
-    let mut variants = Vec::new();
-    for v in q.data {
-        variants.push(process_alternative(v, &q.name)?);
-    }
-
-    let mut meta = Metadata::default();
-    if let Some(attr) = name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.features};
-    add_schema_facts! {meta, SchemaItem::Alternate, q.doc, &mut variants};
-
-    Ok(Enum { name: q.name.into(), variants, meta })
+    let variants = process_branches(q.data, &q.header.name)?;
+    Ok(define_enum(SchemaItem::Alternate, q.header, variants))
 }
 
-/// Lower a legacy alternate, the union with an empty discriminator
+/// A legacy alternate, the union with an empty discriminator
 /// (`'discriminator': {}`) of QEMU 1.7 to 2.3, as the alternate it is.
-pub(crate) fn process_legacy_alternate(
-    q: QapiUnion,
-) -> Result<Enum, LowerError> {
-    if !q.legacy_alternate
-        || q.discriminator.is_some()
-        || q.base != MembersOrRef::Unset
-    {
-        return Err(LowerError::NotLegacyAlternate {
-            union: q.name.to_string(),
-        });
-    }
-    process_alternate(QapiAlternate {
-        name: q.name,
-        data: QapiAlternatives(q.data.0),
-        r#if: q.r#if,
-        features: q.features,
-        doc: q.doc,
-        malformed: q.malformed,
-        keys: q.keys,
-        text: q.text,
-    })
-}
+impl<'i> TryFrom<QapiUnion<'i>> for QapiAlternate<'i> {
+    type Error = LowerError;
 
-fn process_enum_value(q: QapiEnumValue) -> EnumVariant {
-    let mut meta = Metadata::default();
-    if let Some(attr) = variant_name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.r#features};
-
-    EnumVariant {
-        name: q.name.into(),
-        kind: EnumVariantKind::Unit,
-        meta,
-        array: false,
+    fn try_from(q: QapiUnion<'i>) -> Result<Self, LowerError> {
+        if !q.legacy_alternate
+            || q.discriminator.is_some()
+            || q.base != MembersOrRef::Unset
+        {
+            return Err(LowerError::NotLegacyAlternate {
+                union: q.header.name.to_string(),
+            });
+        }
+        Ok(Self { header: q.header, data: q.data })
     }
 }
 
 /// Lower an enum.
 pub(crate) fn process_enum(q: QapiEnum) -> Enum {
-    let mut variants = Vec::new();
-    for v in q.data {
-        let variant = process_enum_value(v);
-        variants.push(variant);
-    }
-
-    let mut meta = Metadata::default();
-    if let Some(attr) = name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.r#features};
-    add_schema_facts! {meta, SchemaItem::Enum, q.doc, &mut variants};
-
-    Enum { name: q.name.into(), variants, meta }
+    let lower = |q: QapiEnumValue| EnumVariant {
+        meta: metadata(
+            &q.name,
+            &rustify_variant(&q.name),
+            q.r#if.as_ref(),
+            q.features.as_ref(),
+        ),
+        name: q.name.into(),
+        kind: EnumVariantKind::Unit,
+        array: false,
+    };
+    let variants = q.data.into_iter().map(lower).collect();
+    define_enum(SchemaItem::Enum, q.header, variants)
 }
 
 /// Lower a member of `definition`, which must have a named or array type.
@@ -341,100 +327,75 @@ pub(crate) fn process_member(
     definition: &str,
 ) -> Result<StructField, LowerError> {
     let (r#type, array) = process_type_ref(&q.r#type, definition, &q.name)?;
-
-    let mut meta = Metadata::default();
-    if let Some(attr) = field_name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.features};
+    let rust_name = rustify_field_name(&q.name);
     Ok(StructField {
+        meta: metadata(
+            &q.name,
+            &rust_name,
+            q.r#if.as_ref(),
+            q.features.as_ref(),
+        ),
         name: q.name.into(),
-        meta,
         r#type: r#type.into(),
         optional: q.optional,
         array,
     })
 }
 
-/// Lower a member of `definition` that may have an anonymous struct type,
+/// Take a Rust name for the anonymous struct of `member` that is not among
+/// `names`.
+fn anonymous_name(
+    prefix: &str,
+    member: &str,
+    names: &mut HashSet<String>,
+) -> String {
+    let preferred = super::escape_reserved(format!(
+        "{}{}",
+        rustify_name(prefix),
+        rustify_name(member)
+    ));
+    if names.insert(preferred.clone()) {
+        return preferred;
+    }
+    first_free(preferred + "Inline", |name| names.insert(name.to_owned()))
+}
+
+/// Lower members of `definition` that may have an anonymous struct type,
 /// which becomes a struct named after `prefix` and the member, under
-/// `condition` and the member's own condition. Return the field and the
+/// `condition` and the member's own condition. Return the fields and the
 /// extracted structs, inner ones first.
-fn process_member_with_inline(
-    q: QapiMember,
+fn process_members(
+    members: QapiMembers,
     definition: &str,
     prefix: &str,
     condition: Option<&str>,
     names: &mut HashSet<String>,
-) -> Result<(StructField, Vec<Struct>), LowerError> {
-    if let QapiTypeRef::InlineStruct(members) = q.r#type {
-        let preferred = super::escape_reserved(format!(
-            "{}{}",
-            rustify_name(prefix),
-            rustify_name(&q.name)
-        ));
-        let mut inline_name = preferred.clone();
-        let mut suffix = 0;
-        while !names.insert(inline_name.clone()) {
-            suffix += 1;
-            inline_name = if suffix == 1 {
-                format!("{preferred}Inline")
-            } else {
-                format!("{preferred}Inline{suffix}")
+) -> Result<(Vec<StructField>, Vec<Struct>), LowerError> {
+    let mut fields = Vec::new();
+    let mut extracted = Vec::new();
+    for mut member in members {
+        if let QapiTypeRef::InlineStruct(members) = member.r#type {
+            let name = anonymous_name(prefix, &member.name, names);
+            let own = member.r#if.as_ref().map(ToString::to_string);
+            let condition = match (condition, own) {
+                (Some(outer), Some(own)) => Some(format!("({outer} && {own})")),
+                (outer, own) => own.or(outer.map(str::to_owned)),
             };
-        }
-        let member_condition = q.r#if.map(|condition| condition.to_string());
-        let inline_condition = match (condition, member_condition.as_deref()) {
-            (Some(outer), Some(inner)) => Some(format!("({outer} && {inner})")),
-            (outer, inner) => outer.or(inner).map(str::to_owned),
-        };
-        let mut fields = Vec::new();
-        let mut extracted = Vec::new();
-        for member in members {
-            let (field, nested) = process_member_with_inline(
-                member,
+            let (fields, inner) = process_members(
+                members,
                 definition,
-                &inline_name,
-                inline_condition.as_deref(),
+                &name,
+                condition.as_deref(),
                 names,
             )?;
-            fields.push(field);
-            extracted.extend(nested);
+            let meta = metadata(&name, &name, condition.as_ref(), None);
+            extracted.extend(inner);
+            extracted.push(Struct { name: name.clone(), fields, meta });
+            member.r#type = QapiTypeRef::Ref(name.into());
         }
-        let mut inline_meta = Metadata::default();
-        if let Some(condition) = inline_condition {
-            inline_meta
-                .attributes
-                .push(Attribute::with_value("condition", condition));
-        }
-        extracted.push(Struct {
-            name: inline_name.clone(),
-            fields,
-            meta: inline_meta,
-        });
-
-        let mut meta = Metadata::default();
-        if let Some(attr) = field_name_attr(&q.name) {
-            meta.attributes.push(attr);
-        }
-        if let Some(condition) = member_condition {
-            meta.attributes.push(Attribute::with_value("condition", condition));
-        }
-        add_feat! {meta, q.features};
-        let field = StructField {
-            name: q.name.into(),
-            meta,
-            r#type: inline_name,
-            optional: q.optional,
-            array: false,
-        };
-        Ok((field, extracted))
-    } else {
-        Ok((process_member(q, definition)?, Vec::new()))
+        fields.push(process_member(member, definition)?);
     }
+    Ok((fields, extracted))
 }
 
 /// Lower a struct, its base's fields first, and the anonymous struct types
@@ -454,40 +415,20 @@ pub(crate) fn process_struct(
     structs_lookup: &HashMap<String, Struct>,
     names: &mut HashSet<String>,
 ) -> Result<(Struct, Vec<Struct>), LowerError> {
-    names.insert(rustify_name(&q.name));
-    let mut fields = Vec::new();
-    let mut extracted = Vec::new();
-    if let Some(base) = q.base.as_ref() {
-        fields.extend(
-            lookup_struct(structs_lookup, &q.name, base)?.fields.clone(),
-        );
-    }
-    let condition = q.r#if.as_ref().map(ToString::to_string);
-    for member in q.data {
-        let (field, inline) = process_member_with_inline(
-            member,
-            &q.name,
-            &q.name,
-            condition.as_deref(),
-            names,
-        )?;
-        fields.push(field);
-        extracted.extend(inline);
-    }
-    let mut meta = Metadata::default();
-    if let Some(attr) = name_attr(&q.name) {
-        meta.attributes.push(attr);
-    }
-    if let Some(condition) = condition {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.r#features};
-    add_schema_facts! {meta, SchemaItem::Struct, q.doc, &mut fields};
-
-    Ok((Struct { name: q.name.into(), fields, meta }, extracted))
+    let name = q.header.name.as_ref();
+    names.insert(rustify_name(name));
+    let mut fields = match &q.base {
+        Some(base) => lookup_struct(structs_lookup, name, base)?.fields.clone(),
+        None => Vec::new(),
+    };
+    let condition = q.header.r#if.as_ref().map(ToString::to_string);
+    let (own, extracted) =
+        process_members(q.data, name, name, condition.as_deref(), names)?;
+    fields.extend(own);
+    Ok((define_struct(SchemaItem::Struct, q.header, fields), extracted))
 }
 
-fn lookup_struct<'a>(
+pub(crate) fn lookup_struct<'a>(
     structs_lookup: &'a HashMap<String, Struct>,
     definition: &str,
     name: &str,
@@ -516,158 +457,133 @@ fn lookup_struct<'a>(
 ///
 /// The base is a struct of `structs_lookup` or the union's own members; the
 /// discriminator's type is an enum of `enums_lookup` or a builtin type (the
-/// `str` of QEMU 1.7's BlockdevOptions). A legacy alternate is an error:
-/// [`process_legacy_alternate`] lowers it.
+/// `str` of QEMU 1.7's BlockdevOptions). A legacy alternate is an error: it
+/// converts into the [`QapiAlternate`] that it is.
 pub(crate) fn process_union(
     q: QapiUnion,
     structs_lookup: &HashMap<String, Struct>,
     enums_lookup: &HashMap<String, Enum>,
 ) -> Result<(Struct, Enum, Option<Enum>), LowerError> {
-    let q_name = q.name.to_string();
+    let name = q.header.name.to_string();
     if q.legacy_alternate {
-        return Err(LowerError::LegacyAlternate { union: q_name });
+        return Err(LowerError::LegacyAlternate { union: name });
     }
-    let rust_name = rustify_name(&q_name);
+    let rust_name = rustify_name(&name);
     let branch_name = format!("{rust_name}Branch");
+    let tag_name = format!("{rust_name}Type");
+    let condition = q.header.r#if.as_ref();
 
-    let mut fields = process_members_or_ref(q.base, &q_name, structs_lookup)?;
-
-    let discriminator_type =
-        if let Some(discriminator) = q.discriminator.as_deref() {
-            let mut discriminator_type = None;
-            for field in &mut fields {
-                if field.name == discriminator {
-                    field.meta.attributes.push(Attribute::new("discriminator"));
-                    discriminator_type = Some(field.r#type.clone());
-                }
-            }
-            let discriminator_type = discriminator_type.ok_or_else(|| {
-                LowerError::MissingDiscriminator {
-                    union: q_name.clone(),
-                    discriminator: discriminator.to_owned(),
-                }
-            })?;
-            Some(discriminator_type)
-        } else {
-            if let Some(clash) = fields.iter().find(|field| {
-                field.name == "r-type"
-                    || member_wire_name(&field.name, &field.meta) == "type"
-            }) {
-                return Err(LowerError::DiscriminatorClash {
-                    union: q_name,
-                    member: clash.name.clone(),
-                });
-            }
-            // Its wire name is QAPI's; its IR name keeps it apart from the
-            // `type` member that a later release of the union may declare.
-            let mut meta = Metadata::default();
-            meta.attributes.push(Attribute::new("discriminator"));
-            meta.attributes.push(Attribute::with_value("name", "type"));
-            fields.push(StructField {
-                name: "r-type".into(),
-                meta,
-                r#type: format!("{rust_name}Type"),
-                optional: false,
-                array: false,
-            });
+    let mut fields = process_members_or_ref(q.base, &name, structs_lookup)?;
+    let tag_type = match q.discriminator.as_deref() {
+        Some(tag) => Some(mark_discriminator(&mut fields, &name, tag)?),
+        None => {
+            fields.push(simple_discriminator(&fields, &name, &tag_name)?);
             None
-        };
-    let is_simple = discriminator_type.is_none();
-
-    let mut variants = Vec::new();
-    for branch in q.data {
-        let (r#type, array) =
-            process_type_ref(&branch.r#type, &q_name, &branch.name)?;
-        let mut meta = Metadata::default();
-        if let Some(attr) = variant_name_attr(&branch.name) {
-            meta.attributes.push(attr);
         }
-        if let Some(condition) = branch.r#if {
-            meta.attributes.push(Attribute::with_value("condition", condition));
-        }
-        variants.push(EnumVariant {
-            name: branch.name.into(),
-            kind: EnumVariantKind::Tuple(r#type.into()),
-            meta,
-            array,
-        });
-    }
+    };
+    let mut variants = process_branches(q.data, &name)?;
     // QAPI flat unions implicitly select an empty branch for valid
     // discriminator enum values omitted from `data` (QEMU's
     // docs/devel/qapi-code-gen.rst, "Union types"). Model these explicitly
     // rather than treating valid tags such as CpuInfoFast.x86_64 as unknown.
-    if let Some(discriminator_type) = &discriminator_type {
-        if let Some(tags) = enums_lookup.get(discriminator_type) {
+    if let Some(tag_type) = &tag_type {
+        if let Some(tags) = enums_lookup.get(tag_type) {
             for tag in &tags.variants {
                 if !variants.iter().any(|branch| branch.name == tag.name) {
-                    variants.push(EnumVariant {
-                        name: tag.name.clone(),
-                        kind: EnumVariantKind::Unit,
-                        meta: tag.meta.clone(),
-                        array: false,
-                    });
+                    variants.push(unit_variant(tag));
                 }
             }
-        } else if builtin_type(discriminator_type).is_none() {
+        } else if Builtin::named(tag_type).is_none() {
             return Err(LowerError::UnknownType {
-                definition: q_name,
-                name: discriminator_type.clone(),
+                definition: name,
+                name: tag_type.clone(),
             });
         }
     }
-    // Keep the synthesized branch's peer-build condition with its union.
-    let mut branch_meta = Metadata::default();
-    branch_meta.attributes.push(Attribute::new("union_branch"));
-    if let Some(condition) = &q.r#if {
-        branch_meta
-            .attributes
-            .push(Attribute::with_value("condition", condition));
-    }
-    let e = Enum { name: branch_name.clone(), variants, meta: branch_meta };
-
-    let mut meta = Metadata::default();
-    meta.attributes.push(Attribute::new("union"));
-    meta.attributes.push(Attribute::new("flatten"));
+    // The synthesized enums keep their union's condition, and the tags also
+    // the wire names and conditions of their branches.
+    let tags = tag_type.is_none().then(|| Enum {
+        meta: metadata(&tag_name, &tag_name, condition, None),
+        name: tag_name,
+        variants: variants.iter().map(unit_variant).collect(),
+    });
+    let mut meta = metadata(&branch_name, &branch_name, condition, None);
+    meta.attributes.insert(0, Flag::UnionBranch.into());
     fields.push(StructField {
         name: "u".into(),
-        meta,
-        r#type: branch_name,
+        meta: Metadata {
+            attributes: vec![Flag::Union.into(), Flag::Flatten.into()],
+            ..Metadata::default()
+        },
+        r#type: branch_name.clone(),
         optional: true,
         array: false,
     });
-    let mut meta = Metadata::default();
-    if let Some(attr) = name_attr(&q.name) {
-        meta.attributes.push(attr);
+    let branches = Enum { name: branch_name, variants, meta };
+    let mut union = define_struct(SchemaItem::Union, q.header, fields);
+    if tags.is_some() {
+        union.meta.set(Flag::SimpleUnion);
     }
-    if let Some(condition) = &q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.r#features};
-    add_schema_facts! {meta, SchemaItem::Union, q.doc, &mut fields};
-    if is_simple {
-        meta.attributes.push(Attribute::new("simple_union"));
-    }
-    let s = Struct { name: q.name.into(), fields, meta };
-    let disc_enum = is_simple.then(|| {
-        let variants = e
-            .variants
-            .iter()
-            .map(|v| EnumVariant {
-                name: v.name.clone(),
-                kind: EnumVariantKind::Unit,
-                // The branch's wire name and condition.
-                meta: v.meta.clone(),
-                array: false,
-            })
-            .collect();
-        let mut meta = Metadata::default();
-        if let Some(condition) = &q.r#if {
-            meta.attributes.push(Attribute::with_value("condition", condition));
-        }
-        Enum { name: format!("{rust_name}Type"), variants, meta }
-    });
+    Ok((union, branches, tags))
+}
 
-    Ok((s, e, disc_enum))
+/// Mark the member that a flat union names as its discriminator, and return
+/// the member's type.
+fn mark_discriminator(
+    fields: &mut [StructField],
+    union: &str,
+    discriminator: &str,
+) -> Result<String, LowerError> {
+    let mut tag_type = None;
+    for field in fields.iter_mut().filter(|field| field.name == discriminator) {
+        field.meta.set(Flag::Discriminator);
+        tag_type = Some(field.r#type.clone());
+    }
+    tag_type.ok_or_else(|| LowerError::MissingDiscriminator {
+        union: union.to_owned(),
+        discriminator: discriminator.to_owned(),
+    })
+}
+
+/// The discriminator of a simple union, of the type `tag_name`. Its wire
+/// name is QAPI's; its IR name keeps it apart from the `type` member that a
+/// later release of the union may declare.
+fn simple_discriminator(
+    fields: &[StructField],
+    union: &str,
+    tag_name: &str,
+) -> Result<StructField, LowerError> {
+    if let Some(clash) = fields.iter().find(|field| {
+        field.name == "r-type" || field.meta.wire_name(&field.name) == "type"
+    }) {
+        return Err(LowerError::DiscriminatorClash {
+            union: union.to_owned(),
+            member: clash.name.clone(),
+        });
+    }
+    Ok(StructField {
+        name: "r-type".into(),
+        meta: Metadata {
+            attributes: vec![
+                Flag::Discriminator.into(),
+                Attribute::with_value("name", "type"),
+            ],
+            ..Metadata::default()
+        },
+        r#type: tag_name.to_owned(),
+        optional: false,
+        array: false,
+    })
+}
+
+/// The variant without a type that has the name and metadata of `variant`.
+fn unit_variant(variant: &EnumVariant) -> EnumVariant {
+    EnumVariant {
+        name: variant.name.clone(),
+        kind: EnumVariantKind::Unit,
+        meta: variant.meta.clone(),
+        array: false,
+    }
 }
 
 /// Resolve a `MembersOrRef` to a flat list of struct fields. When the source
@@ -701,21 +617,9 @@ pub(crate) fn process_event(
     q: QapiEvent,
     structs_lookup: &HashMap<String, Struct>,
 ) -> Result<Struct, LowerError> {
-    let mut fields = Vec::new();
-    if let Some(data) = q.data {
-        fields.extend(process_members_or_ref(data, &q.name, structs_lookup)?);
-    }
-    let mut meta = Metadata::default();
-    meta.attributes.push(Attribute::new("event"));
-    meta.attributes.push(Attribute::with_value("name", &q.name));
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
-    }
-    add_feat! {meta, q.r#features};
-    add_schema_facts! {meta, SchemaItem::Event, q.doc, &mut fields};
-
-    let event_name = format!("{}Event", q.name);
-    Ok(Struct { name: event_name, fields, meta })
+    let data = q.data.unwrap_or_default();
+    let fields = process_members_or_ref(data, &q.header.name, structs_lookup)?;
+    Ok(define_struct(SchemaItem::Event, q.header, fields))
 }
 
 /// Lower a command into the struct of its arguments, with the `command`
@@ -732,46 +636,35 @@ pub(crate) fn process_command(
     q: QapiCommand,
     structs_lookup: &HashMap<String, Struct>,
 ) -> Result<Struct, LowerError> {
-    let mut fields = Vec::new();
-    if let Some(data) = q.data {
-        fields.extend(process_members_or_ref(data, &q.name, structs_lookup)?);
+    let data = q.data.unwrap_or_default();
+    let fields = process_members_or_ref(data, &q.header.name, structs_lookup)?;
+    let (qapi_returns, returns) = match &q.returns {
+        Some(returns) => {
+            let (name, array) =
+                process_type_ref(returns, &q.header.name, "returns")?;
+            let rust_type = super::rustify_type(name);
+            if array {
+                (Some(format!("[{name}]")), format!("Vec<{rust_type}>"))
+            } else {
+                (Some(name.to_owned()), rust_type)
+            }
+        }
+        None => (None, "()".to_owned()),
+    };
+    let mut command = define_struct(SchemaItem::Command, q.header, fields);
+    command.meta.qapi_returns = qapi_returns;
+    command.meta.attributes.push(Attribute::with_value("returns", returns));
+    if q.allow_oob == Some(true) {
+        command.meta.set(Flag::AllowOob);
     }
-    let mut meta = Metadata::default();
-    meta.attributes.push(Attribute::new("command"));
-    if let Some(attr) = name_attr(&q.name) {
-        meta.attributes.push(attr);
+    if q.allow_preconfig == Some(true) {
+        command.meta.set(Flag::AllowPreconfig);
     }
-    if let Some(condition) = q.r#if {
-        meta.attributes.push(Attribute::with_value("condition", condition));
+    if q.success_response == Some(false) {
+        command.meta.set(Flag::NoSuccessResponse);
     }
-    add_feat! {meta, q.r#features};
-    add_schema_facts! {meta, SchemaItem::Command, q.doc, &mut fields};
-    if let Some(returns) = q.returns {
-        let (r#type, array) = process_type_ref(&returns, &q.name, "returns")?;
-        meta.qapi_returns = Some(if array {
-            format!("[{}]", r#type)
-        } else {
-            r#type.to_owned()
-        });
-        let rust_type = super::rustify_type(r#type);
-        let r#type =
-            if array { format!("Vec<{}>", rust_type) } else { rust_type };
-        meta.attributes.push(Attribute::with_value("returns", r#type));
-    } else {
-        meta.attributes.push(Attribute::with_value("returns", "()"));
-    }
-    if q.allow_oob == Some("true") {
-        meta.attributes.push(Attribute::new("allow_oob"));
-    }
-    if q.allow_preconfig == Some("true") {
-        meta.attributes.push(Attribute::new("allow_preconfig"));
-    }
-    if matches!(q.success_response.as_deref(), Some("false" | "no")) {
-        meta.attributes.push(Attribute::new("no_success_response"));
-    }
-
-    if q.r#gen.as_deref() == Some("false") || q.r#gen.as_deref() == Some("no") {
-        fields.push(StructField {
+    if q.r#gen == Some(false) {
+        command.fields.push(StructField {
             name: "arguments".into(),
             r#type: ARGUMENTS_TYPE.into(),
             optional: true,
@@ -781,23 +674,18 @@ pub(crate) fn process_command(
                     "Additional command arguments not modeled by this schema."
                         .into(),
                 ),
-                attributes: vec![Attribute::new("flatten")],
+                attributes: vec![Flag::Flatten.into()],
                 ..Metadata::default()
             },
         });
     }
-
-    Ok(Struct { name: q.name.into(), fields, meta })
+    Ok(command)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        QapiCond, QapiEnumValue, QapiFeature, QapiFeatures, QapiMembers,
-        QapiSchemaToken, QapiTypeRef,
-        parsers::qapi_documentation::QapiDocumentation,
-    };
+    use crate::{QapiCond, QapiFeature, QapiSchemaToken};
 
     fn make_enum_value(name: &str) -> QapiEnumValue<'_> {
         QapiEnumValue { name: name.into(), ..Default::default() }
@@ -1023,20 +911,19 @@ mod tests {
             missing("S", "m")
         );
         let alternate = QapiAlternate {
-            name: "A".into(),
-            data: QapiAlternatives(vec![QapiAlternative {
+            header: QapiHeader::named("A"),
+            data: QapiVariants(vec![QapiVariant {
                 malformed: Vec::new(),
                 name: "b".into(),
                 r#type: QapiTypeRef::Unset,
                 r#if: None,
                 keys: None,
             }]),
-            ..Default::default()
         };
         assert_eq!(process_alternate(alternate).map(drop), missing("A", "b"));
         // Inside an anonymous struct, the error names the QAPI definition.
         let inline = QapiStruct {
-            name: "T".into(),
+            header: QapiHeader::named("T"),
             data: QapiMembers(vec![member(
                 "m",
                 QapiTypeRef::InlineStruct(QapiMembers(vec![member(
@@ -1144,7 +1031,9 @@ mod tests {
             .map(drop),
             Err(LowerError::LegacyAlternate { union: "BlockdevRef".into() })
         );
-        let value = process_legacy_alternate(union(input, (1, 7, 0))).unwrap();
+        let value = QapiAlternate::try_from(union(input, (1, 7, 0)))
+            .and_then(process_alternate)
+            .unwrap();
         assert_eq!(value.name, "BlockdevRef");
         assert_eq!(value.meta.schema_item, Some(SchemaItem::Alternate));
         assert_eq!(
@@ -1168,14 +1057,14 @@ mod tests {
             "{ 'union': 'U', 'base': { 'kind': 'str' }, 'discriminator': 'kind', 'data': {} }",
             (6, 1, 0),
         );
-        assert_eq!(process_legacy_alternate(flat), not_legacy);
+        assert_eq!(QapiAlternate::try_from(flat).map(drop), not_legacy);
         let based = QapiUnion {
-            name: "U".into(),
+            header: QapiHeader::named("U"),
             base: MembersOrRef::Ref("Base".into()),
             legacy_alternate: true,
             ..Default::default()
         };
-        assert_eq!(process_legacy_alternate(based), not_legacy);
+        assert_eq!(QapiAlternate::try_from(based).map(drop), not_legacy);
     }
 
     #[test]
@@ -1282,16 +1171,18 @@ mod tests {
             ],
         ] {
             let value = QapiStruct {
-                name: "Device".into(),
+                header: QapiHeader {
+                    doc: Some(QapiDocumentation {
+                        name: "Device",
+                        fields: fields.clone(),
+                        ..Default::default()
+                    }),
+                    ..QapiHeader::named("Device")
+                },
                 data: QapiMembers(vec![member(
                     "bus",
                     QapiTypeRef::Ref("Bus".into()),
                 )]),
-                doc: Some(QapiDocumentation {
-                    name: "Device",
-                    fields: fields.clone(),
-                    ..Default::default()
-                }),
                 ..Default::default()
             };
             let (value, _) =
@@ -1308,15 +1199,9 @@ mod tests {
     #[test]
     fn test_process_enum_simple() {
         let q = QapiEnum {
-            name: "StatusCode".into(),
+            header: QapiHeader::named("StatusCode"),
             data: vec![make_enum_value("ok"), make_enum_value("error")],
             prefix: None,
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let e = process_enum(q);
         assert_eq!(e.name, "StatusCode");
@@ -1361,7 +1246,7 @@ mod tests {
     #[test]
     fn test_process_enum_with_features() {
         let q = QapiEnum {
-            name: "MyEnum".into(),
+            header: QapiHeader::named("MyEnum"),
             data: vec![QapiEnumValue {
                 name: "deprecated-val".into(),
                 features: Some(QapiFeatures(vec![QapiFeature {
@@ -1373,12 +1258,6 @@ mod tests {
                 ..Default::default()
             }],
             prefix: None,
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let e = process_enum(q);
         assert_eq!(e.variants.len(), 1);
@@ -1397,18 +1276,12 @@ mod tests {
     #[test]
     fn test_process_struct_simple() {
         let q = QapiStruct {
-            name: "MyStruct".into(),
+            header: QapiHeader::named("MyStruct"),
             data: QapiMembers(vec![member(
                 "field-name",
                 QapiTypeRef::Ref("str".into()),
             )]),
             base: None,
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let mut names = HashSet::new();
         let (s, extracted) =
@@ -1445,18 +1318,12 @@ mod tests {
         );
 
         let q = QapiStruct {
-            name: "Child".into(),
+            header: QapiHeader::named("Child"),
             data: QapiMembers(vec![QapiMember {
                 optional: true,
                 ..member("extra", QapiTypeRef::Ref("bool".into()))
             }]),
             base: Some("BaseStruct".into()),
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let (s, _) = process_struct(q, &lookup, &mut HashSet::new()).unwrap();
         assert_eq!(s.name, "Child");
@@ -1487,7 +1354,7 @@ mod tests {
         //     ... } }
         let int = || QapiTypeRef::Ref("int".into());
         let q = QapiStruct {
-            name: "VersionInfo".into(),
+            header: QapiHeader::named("VersionInfo"),
             data: QapiMembers(vec![
                 member(
                     "qemu",
@@ -1503,12 +1370,6 @@ mod tests {
                 },
             ]),
             base: None,
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let (s, extracted) =
             process_struct(q, &HashMap::new(), &mut HashSet::new()).unwrap();
@@ -1571,8 +1432,10 @@ mod tests {
         let config =
             |name: &'static str| Some(QapiCond::ConfigName(name.into()));
         let q = QapiStruct {
-            name: "Outer".into(),
-            r#if: config("CONFIG_A"),
+            header: QapiHeader {
+                r#if: config("CONFIG_A"),
+                ..QapiHeader::named("Outer")
+            },
             data: QapiMembers(vec![QapiMember {
                 r#if: config("CONFIG_B"),
                 ..member(
@@ -1634,7 +1497,7 @@ mod tests {
     #[test]
     fn test_process_command_simple() {
         let q = QapiCommand {
-            name: "query-status".into(),
+            header: QapiHeader::named("query-status"),
             data: Some(MembersOrRef::Members(QapiMembers(vec![]))),
             returns: Some(QapiTypeRef::Ref("StatusInfo".into())),
             ..Default::default()
@@ -1728,12 +1591,14 @@ mod tests {
 
     #[test]
     fn historical_success_response_strings_keep_their_wire_behavior() {
-        for (flag, suppressed) in
-            [("'no'", true), ("'yes'", false), ("false", true)]
-        {
+        for (version, flag, suppressed) in [
+            ((2, 3, 0), "'no'", true),
+            ((2, 3, 0), "'yes'", false),
+            ((2, 4, 0), "false", true),
+        ] {
             let input =
                 format!("{{'command':'test','success-response':{flag}}}");
-            let (_, command) = QapiCommand::parse_v1(&input).unwrap();
+            let command = command(&input, version);
             let ir = process_command(command, &HashMap::new()).unwrap();
             assert_eq!(
                 ir.meta
@@ -1748,10 +1613,10 @@ mod tests {
     #[test]
     fn test_process_command_with_flags() {
         let q = QapiCommand {
-            name: "test-cmd".into(),
-            success_response: Some("false".into()),
-            allow_oob: Some("true"),
-            allow_preconfig: Some("true"),
+            header: QapiHeader::named("test-cmd"),
+            success_response: Some(false),
+            allow_oob: Some(true),
+            allow_preconfig: Some(true),
             ..Default::default()
         };
         let s = process_command(q, &HashMap::new()).unwrap();
@@ -1821,16 +1686,16 @@ mod tests {
     #[test]
     fn test_process_alternate() {
         let q = QapiAlternate {
-            name: "StrOrInt".into(),
-            data: QapiAlternatives(vec![
-                QapiAlternative {
+            header: QapiHeader::named("StrOrInt"),
+            data: QapiVariants(vec![
+                QapiVariant {
                     malformed: Vec::new(),
                     name: "s".into(),
                     r#type: QapiTypeRef::Ref("str".into()),
                     r#if: None,
                     keys: None,
                 },
-                QapiAlternative {
+                QapiVariant {
                     malformed: Vec::new(),
                     name: "i".into(),
                     r#type: QapiTypeRef::Ref("int".into()),
@@ -1838,12 +1703,6 @@ mod tests {
                     keys: None,
                 },
             ]),
-            r#if: None,
-            features: None,
-            doc: None,
-            malformed: Vec::new(),
-            keys: Vec::new(),
-            text: "",
         };
         let e = process_alternate(q).unwrap();
         assert_eq!(e.name, "StrOrInt");
@@ -1861,7 +1720,7 @@ mod tests {
             (11, 1, 3),
         );
         let mut tags = process_enum(QapiEnum {
-            name: "Target".into(),
+            header: QapiHeader::named("Target"),
             data: vec![
                 make_enum_value("x86_64"),
                 make_enum_value("aarch64"),

@@ -38,8 +38,6 @@ pub use parsers::doc_comment::DocumentationError;
 pub(crate) use parsers::{
     common::QapiString,
     qapi_alternate::QapiAlternate,
-    qapi_alternative::QapiAlternative,
-    qapi_alternatives::QapiAlternatives,
     qapi_command::QapiCommand,
     qapi_cond::QapiCond,
     qapi_documentation::extract_since_from_comment,
@@ -48,15 +46,17 @@ pub(crate) use parsers::{
     qapi_event::QapiEvent,
     qapi_feature::QapiFeature,
     qapi_features::QapiFeatures,
+    qapi_header::QapiHeader,
     qapi_include::QapiInclude,
     qapi_member::QapiMember,
     qapi_members::{MembersOrRef, QapiMembers},
     qapi_pragma::QapiPragma,
-    qapi_schema::{QapiSchema, take_schema},
+    qapi_schema::QapiSchema,
     qapi_struct::QapiStruct,
     qapi_type_ref::QapiTypeRef,
     qapi_union::QapiUnion,
     qapi_variant::QapiVariant,
+    qapi_variants::QapiVariants,
 };
 #[doc(hidden)]
 pub use parsers::{
@@ -297,7 +297,7 @@ pub fn parse_schema(input: &str) -> Result<QapiSchema<'_>, ParseError> {
         return Err(parse_error(input, at, ParseErrorKind::Crash(crash)));
     }
     // The grammar's parsers are complete: they never ask for more input.
-    let parsed = all_consuming(take_schema).parse(input).finish();
+    let parsed = all_consuming(QapiSchema::parse).parse(input).finish();
     let documentation = parsers::doc_comment::check(input);
     let offset = |at: &str| input.len() - at.len();
     let failure = match parsed {
@@ -428,7 +428,7 @@ fn read_schema_file(
             source,
         })?;
     for token in schema_tokens.0 {
-        let QapiSchemaToken::Include(QapiInclude(name, text)) = token else {
+        let QapiSchemaToken::Include(QapiInclude { file, text }) = token else {
             continue;
         };
         // QEMU names the directive.
@@ -440,9 +440,9 @@ fn read_schema_file(
             kind,
         };
         let unreadable = |source| {
-            fail(IncludeError::Unreadable { name: name.to_string(), source })
+            fail(IncludeError::Unreadable { name: file.to_string(), source })
         };
-        let include_path = schema_file.parent().unwrap().join(name.as_ref());
+        let include_path = schema_file.parent().unwrap().join(file.as_ref());
         let target = include_path.canonicalize().map_err(unreadable)?;
         if active.contains(&target) {
             return Err(fail(IncludeError::Loop { path: target }));

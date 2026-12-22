@@ -6,6 +6,7 @@
 //! `rustify_*` functions derive the Rust identifiers from those names, and a
 //! `name` attribute keeps a wire name that differs from its identifier.
 
+use crate::builtins::Builtin;
 use heck::{ToPascalCase, ToSnakeCase};
 
 mod process_qapi;
@@ -17,29 +18,6 @@ mod rust_struct;
 pub(crate) use rust_enum::*;
 pub(crate) use rust_struct::*;
 
-/// The Rust type of a QAPI builtin type, `None` for any other name.
-fn builtin_type(qapi_type: &str) -> Option<&'static str> {
-    Some(match qapi_type {
-        "str" => "String",
-        "number" => "f64",
-        "int" | "int64" => "i64",
-        "int8" => "i8",
-        "int16" => "i16",
-        "int32" => "i32",
-        "uint8" => "u8",
-        "uint16" => "u16",
-        "uint32" => "u32",
-        "uint64" | "size" => "u64",
-        "bool" => "bool",
-        "any" => "serde_json::Value",
-        "null" => "()",
-        // The untyped values of schemas before QEMU 2.5. They are lowercase;
-        // `Visitor` and `Dict` may be types that a schema defines.
-        "visitor" | "dict" | "**" => "serde_json::Value",
-        _ => return None,
-    })
-}
-
 /// The type of the `arguments` member that the lowering gives a gen:false
 /// command, for the arguments that its schema does not declare. It is a
 /// Rust type, not a QAPI name.
@@ -48,8 +26,8 @@ const ARGUMENTS_TYPE: &str = "serde_json::Map<String, serde_json::Value>";
 /// The Rust type that a type name of the IR stands for: the Rust type of a
 /// builtin, or the [`rustify_name`] of a defined or synthesized type.
 pub(crate) fn rustify_type(qapi_type: &str) -> String {
-    if let Some(rust_type) = builtin_type(qapi_type) {
-        return rust_type.into();
+    if let Some(builtin) = Builtin::named(qapi_type) {
+        return builtin.rust_type.into();
     }
     // The `arguments` member of a gen:false command has a Rust type already.
     if qapi_type == ARGUMENTS_TYPE {
@@ -155,6 +133,21 @@ pub(crate) fn escape_reserved(name: String) -> String {
     if reserved { format!("Qapi{name}") } else { name }
 }
 
+/// The first of `base`, `{base}2`, `{base}3` and so on that is free: `take`
+/// returns whether a name was, and may take it.
+pub(crate) fn first_free(
+    base: String,
+    mut take: impl FnMut(&str) -> bool,
+) -> String {
+    let mut name = base.clone();
+    let mut number = 2;
+    while !take(&name) {
+        name = format!("{base}{number}");
+        number += 1;
+    }
+    name
+}
+
 /// The Rust variant name of a QAPI name. Variants have a namespace of their
 /// own, so only `Self` is renamed.
 pub(crate) fn rustify_variant(input: &str) -> String {
@@ -253,9 +246,96 @@ impl Attribute {
     pub(crate) fn nested<N: ToString>(name: N, inner: Vec<Attribute>) -> Self {
         Self::Nested { name: name.to_string(), inner }
     }
+
+    /// Whether the attribute is `flag`.
+    pub(crate) fn is(&self, flag: Flag) -> bool {
+        matches!(self, Self::Unit(key) if key == flag.as_str())
+    }
+
+    /// The name of the feature that the attribute stands for, if any.
+    pub(crate) fn feature(&self) -> Option<&str> {
+        match self {
+            Self::List(items) => items.first()?.value("feature"),
+            _ => None,
+        }
+    }
+
+    /// The value of the attribute if its key is `key`.
+    fn value(&self, key: &str) -> Option<&str> {
+        match self {
+            Self::Item { name, value } if name == key => Some(value),
+            _ => None,
+        }
+    }
+
+    /// Whether two attributes are one directive, if with another value: an
+    /// item has each key once. It can have several features, so two of them
+    /// are the same only with the same name and condition.
+    fn same_directive(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Item { name: a, .. }, Self::Item { name: b, .. }) => a == b,
+            _ => self == other,
+        }
+    }
 }
 
-/// The kind of QAPI definition that an item was lowered from.
+/// A key that is an attribute alone, an [`Attribute::Unit`]. Flags sort as
+/// their keys do, which is the order in which the generated code has the
+/// flags of [`UnifiedStruct::attr_versions`].
+///
+/// [`UnifiedStruct::attr_versions`]: crate::unified::UnifiedStruct::attr_versions
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Flag {
+    /// A command allows out-of-band execution.
+    AllowOob,
+    /// A command is available before the machine is configured.
+    AllowPreconfig,
+    /// A field is on a cycle of types, which its `Box` breaks.
+    Boxed,
+    /// A struct is a command's arguments.
+    Command,
+    /// A field selects its union's branch.
+    Discriminator,
+    /// A struct is an event's data.
+    Event,
+    /// The members of a field's type are members of its struct on the wire.
+    Flatten,
+    /// A command sends no response when it succeeds.
+    NoSuccessResponse,
+    /// A union has the simple layout.
+    SimpleUnion,
+    /// A flattened field is its union's branch.
+    Union,
+    /// An enum has the branches of a union.
+    UnionBranch,
+}
+
+impl Flag {
+    /// The key.
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::AllowOob => "allow_oob",
+            Self::AllowPreconfig => "allow_preconfig",
+            Self::Boxed => "boxed",
+            Self::Command => "command",
+            Self::Discriminator => "discriminator",
+            Self::Event => "event",
+            Self::Flatten => "flatten",
+            Self::NoSuccessResponse => "no_success_response",
+            Self::SimpleUnion => "simple_union",
+            Self::Union => "union",
+            Self::UnionBranch => "union_branch",
+        }
+    }
+}
+
+impl From<Flag> for Attribute {
+    fn from(flag: Flag) -> Self {
+        Self::new(flag.as_str())
+    }
+}
+
+/// A kind of QAPI definition.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum SchemaItem {
     /// A command, lowered to the struct of its arguments.
@@ -271,7 +351,8 @@ pub enum SchemaItem {
 }
 
 impl SchemaItem {
-    /// The schema keyword of the definition, such as `command`.
+    /// The schema keyword of the definition, such as `command`. Before 2.4
+    /// a struct's is `type`.
     pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::Command => "command",
@@ -295,7 +376,8 @@ pub struct Metadata {
     /// The kind of definition, for items that the schema declares; types
     /// that the lowering synthesizes have none.
     pub schema_item: Option<SchemaItem>,
-    /// The lowered facts, in schema order:
+    /// The lowered facts, in schema order, which is the order of the
+    /// generated attributes. The methods read and change them by their keys:
     ///
     /// - `name = "..."`: the wire name, where its Rust identifier differs
     ///   from it (always, for events);
@@ -303,15 +385,140 @@ pub struct Metadata {
     /// - `added = "X.Y.Z"`: the release of a `Since:` in the documentation;
     /// - a [`List`](Attribute::List) of `feature = "..."` and, for a feature
     ///   with a condition of its own, `condition = "..."`;
-    /// - on items: `command`, `returns = "..."` (a Rust type), `allow_oob`,
-    ///   `allow_preconfig`, `no_success_response`, `event`, `simple_union`
-    ///   and `union_branch`;
-    /// - on fields: `discriminator`, `union` and `flatten`.
+    /// - on commands: `returns = "..."`, a Rust type;
+    /// - each [`Flag`] that applies.
     pub attributes: Vec<Attribute>,
     /// What a command returns as the schema spells it, as fields keep their
     /// types: a builtin such as `int`, a type, or `[element]` for an array.
     /// `None` for a command without a return type, and for other items.
     pub qapi_returns: Option<String>,
+}
+
+impl Metadata {
+    /// Whether `flag` applies.
+    pub(crate) fn has(&self, flag: Flag) -> bool {
+        self.attributes.iter().any(|attr| attr.is(flag))
+    }
+
+    /// Apply `flag`, as the last attribute if it did not yet.
+    pub(crate) fn set(&mut self, flag: Flag) {
+        if !self.has(flag) {
+            self.attributes.push(flag.into());
+        }
+    }
+
+    /// Whether the schema lists the feature `name`, such as `deprecated`.
+    pub(crate) fn has_feature(&self, name: &str) -> bool {
+        self.attributes.iter().any(|attr| attr.feature() == Some(name))
+    }
+
+    /// Replace the features that `which` selects by those of `latest`, after
+    /// the other attributes.
+    pub(crate) fn replace_features(
+        &mut self,
+        latest: &Self,
+        which: impl Fn(&str) -> bool,
+    ) {
+        let selected = |attr: &Attribute| attr.feature().is_some_and(&which);
+        self.attributes.retain(|attr| !selected(attr));
+        let features = latest.attributes.iter().filter(|attr| selected(attr));
+        self.attributes.extend(features.cloned());
+    }
+
+    /// The build condition, the schema's `if`.
+    pub(crate) fn condition(&self) -> Option<&str> {
+        self.value("condition")
+    }
+
+    /// Take the build condition of `latest`, as the last attribute if it is
+    /// another one.
+    pub(crate) fn refresh_condition(&mut self, latest: &Self) {
+        if self.condition() != latest.condition() {
+            self.remove("condition");
+            if let Some(condition) = latest.condition() {
+                self.set_value("condition", condition);
+            }
+        }
+    }
+
+    /// The Rust type that a command returns.
+    pub(crate) fn returns(&self) -> Option<&str> {
+        self.value("returns")
+    }
+
+    /// Set the Rust type that a command returns, in the place of the earlier
+    /// one.
+    pub(crate) fn set_returns(&mut self, returns: &str) {
+        self.set_value("returns", returns);
+    }
+
+    /// The wire name of the item, field or variant `name`: its `name`
+    /// attribute, which it has where the wire name differs from the IR name,
+    /// or else the IR name.
+    pub(crate) fn wire_name<'a>(&'a self, name: &'a str) -> &'a str {
+        self.value("name").unwrap_or(name)
+    }
+
+    /// Set the wire name, as the last attribute.
+    pub(crate) fn set_wire_name(&mut self, wire: &str) {
+        self.remove_wire_name();
+        self.set_value("name", wire);
+    }
+
+    /// Keep `name`, which the IR gives up for another name, as the wire name
+    /// unless it has one.
+    pub(crate) fn keep_wire_name(&mut self, name: &str) {
+        if self.value("name").is_none() {
+            self.set_value("name", name);
+        }
+    }
+
+    /// Replace the `name` attribute in its place by that of `latest`, or
+    /// remove it where `latest` has none. One that only `latest` has is left
+    /// to [`add_missing`](Self::add_missing).
+    pub(crate) fn refresh_wire_name(&mut self, latest: &Self) {
+        match (self.value("name"), latest.value("name")) {
+            (Some(_), Some(wire)) => self.set_value("name", wire),
+            (Some(_), None) => self.remove_wire_name(),
+            (None, _) => {}
+        }
+    }
+
+    /// Remove the `name` attribute.
+    pub(crate) fn remove_wire_name(&mut self) {
+        self.remove("name");
+    }
+
+    /// Remove the release of the documentation's `Since:`.
+    pub(crate) fn remove_since(&mut self) {
+        self.remove("added");
+    }
+
+    /// Add the attributes of `latest` that this has not, after its own.
+    pub(crate) fn add_missing(&mut self, latest: &Self) {
+        for attr in &latest.attributes {
+            if !self.attributes.iter().any(|old| old.same_directive(attr)) {
+                self.attributes.push(attr.clone());
+            }
+        }
+    }
+
+    fn value(&self, key: &str) -> Option<&str> {
+        self.attributes.iter().find_map(|attr| attr.value(key))
+    }
+
+    /// Set the value of `key` in its place, or as the last attribute.
+    fn set_value(&mut self, key: &str, value: &str) {
+        let new = Attribute::with_value(key, value);
+        match self.attributes.iter_mut().find(|old| old.same_directive(&new)) {
+            Some(old) => *old = new,
+            None => self.attributes.push(new),
+        }
+    }
+
+    fn remove(&mut self, key: &str) {
+        self.attributes.retain(|attr| attr.value(key).is_none());
+    }
 }
 
 #[cfg(test)]

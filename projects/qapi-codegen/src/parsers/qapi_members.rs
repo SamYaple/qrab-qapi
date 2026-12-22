@@ -5,10 +5,6 @@ use super::{
 };
 use nom::{IResult, Parser, branch::alt};
 
-pub(crate) fn take_members(input: &str) -> IResult<&str, QapiMembers<'_>> {
-    QapiMembers::parse(input)
-}
-
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct QapiMembers<'i>(pub Vec<QapiMember<'i>>);
 impl<'i> QapiMembers<'i> {
@@ -17,20 +13,10 @@ impl<'i> QapiMembers<'i> {
     /// `'a'` and `'*a'` are two keys, so two members of one name parse; the
     /// lowering and the validation of each release decide about them.
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
         take_dict(QapiMember::parse).map(Self).parse(input)
     }
 }
 vec_newtype!(QapiMembers, QapiMember<'i>);
-
-pub(crate) fn take_members_or_ref(
-    input: &str,
-) -> IResult<&str, MembersOrRef<'_>> {
-    MembersOrRef::parse(input)
-}
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum MembersOrRef<'i> {
@@ -43,11 +29,7 @@ pub enum MembersOrRef<'i> {
 impl<'i> MembersOrRef<'i> {
     /// STRING | MEMBERS
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        alt((qstring.map(Self::Ref), take_members.map(Self::Members)))
+        alt((qstring.map(Self::Ref), QapiMembers::parse.map(Self::Members)))
             .parse(input)
     }
 }

@@ -1,20 +1,28 @@
-//! Shared nom parser helpers used across all parser versions.
+//! Helpers that the nom parsers of the schema grammar share.
 
 use crate::ParseErrorKind;
 use nom::{
     IResult, Parser,
     branch::alt,
-    bytes::complete::{tag, take_till, take_while, take_while1},
-    character::complete::space0,
-    combinator::{eof, not, opt, peek, recognize},
+    bytes::complete::{
+        tag, take_till, take_while, take_while_m_n, take_while1,
+    },
+    character::complete::{none_of, space0},
+    combinator::{eof, not, opt, peek, recognize, value},
     error::{Error, ErrorKind},
-    multi::{many1, separated_list0},
-    sequence::{delimited, preceded},
+    multi::{many0, many1, separated_list0},
+    sequence::{delimited, preceded, separated_pair},
 };
-use std::{borrow::Cow, collections::HashSet};
+use std::{borrow::Cow, collections::HashSet, ops::RangeBounds};
 
 /// Decoded schema text; ordinary literals borrow their source.
 pub(crate) type QapiString<'i> = Cow<'i, str>;
+
+/// The error of a parser that does not read `input`, which another one may.
+/// No message shows its kind: the schema's parser reports what none reads.
+pub(crate) fn refused(input: &str) -> nom::Err<Error<&str>> {
+    nom::Err::Error(Error::new(input, ErrorKind::Tag))
+}
 
 pub(crate) fn qcomment(input: &str) -> IResult<&str, &str> {
     delimited(
@@ -97,112 +105,91 @@ pub(crate) fn qtag<'i>(
     preceded(clean_lines, tag(t))
 }
 
-pub(crate) fn string_model(version: (u32, u32, u32)) -> u8 {
-    if version < (2, 4, 0) {
-        0
-    } else if version < (4, 2, 0) {
-        1
-    } else {
-        2
-    }
+/// How a release's lexer reads the text of a string.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum StringRules {
+    /// Before 2.4 a backslash quotes any character.
+    Quoting,
+    /// From 2.4 the escapes are those of JSON, `\u` only from `\u0001` to
+    /// `\u007f`.
+    Json,
+    /// From 4.2 a string is printable ASCII, and `\\` its only escape.
+    Printable,
 }
 
-fn string_error(input: &str) -> nom::Err<Error<&str>> {
-    nom::Err::Error(Error::new(input, ErrorKind::Escaped))
+impl StringRules {
+    pub(crate) fn of(version: (u32, u32, u32)) -> Self {
+        if version < (2, 4, 0) {
+            Self::Quoting
+        } else if version < (4, 2, 0) {
+            Self::Json
+        } else {
+            Self::Printable
+        }
+    }
+
+    /// The text up to a quote, an escape or what no string can hold.
+    fn plain(self, input: &str) -> IResult<&str, &str> {
+        take_while(|c: char| {
+            !matches!(c, '\'' | '\\' | '\r' | '\n')
+                && (self != Self::Printable || c == ' ' || c.is_ascii_graphic())
+        })
+        .parse(input)
+    }
+
+    /// The character that an escape stands for, from after its backslash.
+    fn escape(self, input: &str) -> IResult<&str, char> {
+        let (rest, c) = none_of("\r\n").parse(input)?;
+        let value = match (self, c) {
+            (Self::Quoting, _) | (_, '\\') => c,
+            (Self::Json, '/' | '\'' | '"') => c,
+            (Self::Json, 'b') => '\u{8}',
+            (Self::Json, 'f') => '\u{c}',
+            (Self::Json, 'n') => '\n',
+            (Self::Json, 'r') => '\r',
+            (Self::Json, 't') => '\t',
+            (Self::Json, 'u') => {
+                return take_while_m_n(4, 4, |c: char| c.is_ascii_hexdigit())
+                    .map_opt(|hex| u8::from_str_radix(hex, 16).ok())
+                    .map_opt(|c| matches!(c, 1..=0x7f).then_some(c.into()))
+                    .parse(rest);
+            }
+            _ => return Err(refused(input)),
+        };
+        Ok((rest, value))
+    }
 }
 
 /// Decode a literal, borrowing ordinary text and owning escaped values.
 pub fn qstring(input: &str) -> IResult<&str, QapiString<'_>> {
-    let (body, _) = qtag("'").parse(input)?;
-    let version = super::parser_version();
-    let model = string_model(version);
-    let modern = model == 2;
-    let mut offset = 0;
-    let mut decoded: Option<String> = None;
-    while offset < body.len() {
-        let c = body[offset..].chars().next().unwrap();
-        if c == '\'' {
-            return Ok((
-                &body[offset + 1..],
-                decoded
-                    .map_or_else(|| Cow::Borrowed(&body[..offset]), Cow::Owned),
-            ));
-        }
-        if matches!(c, '\r' | '\n')
-            || (modern && !c.is_ascii_graphic() && c != ' ')
-        {
-            return Err(string_error(&body[offset..]));
-        }
-        if c == '\\' {
-            let value =
-                decoded.get_or_insert_with(|| body[..offset].to_owned());
-            offset += 1;
-            let Some(escape) = body[offset..].chars().next() else {
-                return Err(string_error(&body[offset..]));
-            };
-            if matches!(escape, '\r' | '\n') {
-                return Err(string_error(&body[offset..]));
-            }
-            offset += escape.len_utf8();
-            let c = if model == 0 {
-                escape
-            } else if !modern {
-                match escape {
-                    'b' => '\u{8}',
-                    'f' => '\u{c}',
-                    'n' => '\n',
-                    'r' => '\r',
-                    't' => '\t',
-                    '\\' | '/' | '\'' | '"' => escape,
-                    'u' => {
-                        let Some(hex) = body.get(offset..offset + 4) else {
-                            return Err(string_error(&body[offset..]));
-                        };
-                        let value = hex
-                            .bytes()
-                            .all(|byte| byte.is_ascii_hexdigit())
-                            .then(|| u8::from_str_radix(hex, 16).ok())
-                            .flatten()
-                            .filter(|value| *value != 0 && *value <= 0x7f)
-                            .ok_or_else(|| string_error(&body[offset..]))?;
-                        offset += 4;
-                        value as char
-                    }
-                    _ => {
-                        return Err(string_error(
-                            &body[offset - escape.len_utf8()..],
-                        ));
-                    }
-                }
-            } else if escape == '\\' {
-                '\\'
-            } else {
-                return Err(string_error(&body[offset - escape.len_utf8()..]));
-            };
-            value.push(c);
-        } else {
-            if let Some(value) = &mut decoded {
-                value.push(c);
-            }
-            offset += c.len_utf8();
-        }
+    let rules = StringRules::of(super::parser_version());
+    let (input, _) = qtag("'").parse(input)?;
+    let (mut input, text) = rules.plain(input)?;
+    let mut value = Cow::Borrowed(text);
+    while let Some(escape) = input.strip_prefix('\\') {
+        let (rest, c) = rules.escape(escape)?;
+        let (rest, text) = rules.plain(rest)?;
+        value.to_mut().push(c);
+        value.to_mut().push_str(text);
+        input = rest;
     }
-    Err(string_error(&body[offset..]))
+    let (rest, _) = tag("'").parse(input)?;
+    Ok((rest, value))
 }
 
 /// `true` or `false`, which QEMU's lexer reads from 2.4: before, either is
 /// a stray character.
-pub(crate) fn qbool(input: &str) -> IResult<&str, &str> {
-    let (rest, literal) = alt((qtag("true"), qtag("false"))).parse(input)?;
+pub(crate) fn qbool(input: &str) -> IResult<&str, bool> {
+    let (rest, value) =
+        alt((value(true, qtag("true")), value(false, qtag("false"))))
+            .parse(input)?;
     if super::parser_version() < (2, 4, 0) {
         let at = input.trim_start_matches(is_whitespace);
         return Err(nom::Err::Failure(Error::new(at, ErrorKind::Char)));
     }
-    Ok((rest, literal))
+    Ok((rest, value))
 }
 
-/// Modern QAPI uses JSON separators. Retain the permissive legacy grammar
-/// only when parsing pre-1.6 schemas.
 pub(crate) fn take_list<'i, I, O>(
     item_parser: I,
 ) -> impl Parser<&'i str, Output = Vec<O>, Error = Error<&'i str>>
@@ -255,24 +242,20 @@ where
         let (rest, entries) =
             delimited(qtag("{"), separated_items(&mut entry), qtag("}"))
                 .parse(input)?;
-        if super::parser_version() >= (2, 0, 0) {
-            return Ok((
-                rest,
-                entries.into_iter().map(|(key, item)| (item, key)).unzip(),
-            ));
-        }
-        let mut items: Vec<(QapiString<'i>, O)> =
+        let mut items: Vec<(O, QapiString<'i>)> =
             Vec::with_capacity(entries.len());
         for (key, item) in entries {
-            match items.iter_mut().find(|(earlier, _)| *earlier == key) {
-                Some(earlier) => earlier.1 = item,
-                None => items.push((key, item)),
+            match items.iter_mut().find(|(_, earlier)| *earlier == key) {
+                Some((earlier, _)) => *earlier = item,
+                None => items.push((item, key)),
             }
         }
-        Ok((rest, items.into_iter().map(|(key, item)| (item, key)).unzip()))
+        Ok((rest, items.into_iter().unzip()))
     }
 }
 
+/// Items with commas between them, as QEMU's parser requires from 1.6.
+/// Before, the comma after an item, the last one too, is optional.
 fn separated_items<'i, I, O>(
     mut item_parser: I,
 ) -> impl Parser<&'i str, Output = Vec<O>, Error = Error<&'i str>>
@@ -280,70 +263,11 @@ where
     I: Parser<&'i str, Output = O, Error = Error<&'i str>>,
 {
     move |input| {
-        // QEMU's parser requires the commas from 1.6.
+        let item = |input| item_parser.parse(input);
         if super::parser_version() < (1, 6, 0) {
-            separated_list_flexible(|i| item_parser.parse(i)).parse(input)
+            many0(delimited(clean_lines, item, opt(qtag(",")))).parse(input)
         } else {
-            separated_list0(qtag(","), |i| item_parser.parse(i)).parse(input)
-        }
-    }
-}
-
-/// Parse items separated by optional commas. Accepts:
-/// - `a, b, c` (standard)
-/// - `a b c` (missing commas)
-/// - `a, b, c,` (trailing comma)
-fn separated_list_flexible<'i, I, O>(
-    mut item_parser: I,
-) -> impl Parser<&'i str, Output = Vec<O>, Error = Error<&'i str>>
-where
-    I: Parser<&'i str, Output = O, Error = Error<&'i str>>,
-{
-    move |mut input: &'i str| {
-        let mut items = Vec::new();
-        // Try to parse the first item (with optional leading whitespace via
-        // clean_lines)
-        let first_input =
-            clean_lines.parse(input).map(|(i, _)| i).unwrap_or(input);
-        match item_parser.parse(first_input) {
-            Ok((remaining, item)) => {
-                items.push(item);
-                input = remaining;
-            }
-            Err(nom::Err::Error(_)) => return Ok((input, items)),
-            Err(e) => return Err(e),
-        }
-        // Parse subsequent items, each optionally preceded by a comma
-        loop {
-            // Consume optional comma
-            let after_comma = match qtag::<'i>(",").parse(input) {
-                Ok((remaining, _)) => remaining,
-                Err(nom::Err::Error(_)) => input,
-                Err(e) => return Err(e),
-            };
-            // Try to parse next item
-            let after_ws = clean_lines
-                .parse(after_comma)
-                .map(|(i, _)| i)
-                .unwrap_or(after_comma);
-            match item_parser.parse(after_ws) {
-                Ok((remaining, item)) => {
-                    if remaining.len() == after_ws.len() {
-                        return Err(nom::Err::Error(Error::new(
-                            after_ws,
-                            ErrorKind::Many0,
-                        )));
-                    }
-                    items.push(item);
-                    input = remaining;
-                }
-                Err(nom::Err::Error(_)) => {
-                    // No more items — if we consumed a comma, that's a trailing
-                    // comma (ok)
-                    return Ok((after_comma, items));
-                }
-                Err(e) => return Err(e),
-            }
+            separated_list0(qtag(","), item).parse(input)
         }
     }
 }
@@ -367,47 +291,74 @@ where
     )
 }
 
-/// A key of a dict that its parser does not read, with its value, which
-/// is skipped. Before 2.4 the generators ignore such a key, whatever it
-/// holds. From 2.4 it is a key outside `read`, which the validation
-/// refuses with the keys that the release does not know; a key in `read`
-/// whose value does not parse stays an error of the parser.
+/// A key of a dict that none of the parsers before this one read: one that
+/// they do not know, or whose value they refuse. Before 2.4 the generators
+/// ignore such a key, whatever it holds. From 2.4 it goes to `malformed`,
+/// and the validation refuses it where QEMU does.
 pub(crate) fn other_key<'i>(
-    read: &'static [&'static str],
+    malformed: &mut Malformed<'i>,
 ) -> impl Parser<&'i str, Output = (), Error = Error<&'i str>> {
-    move |input: &'i str| {
-        let (value, key) =
-            (qstring, qtag(":")).map(|(key, _)| key).parse(input)?;
-        if super::parser_version() >= (2, 4, 0) && read.contains(&key.as_ref())
-        {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
+    (qstring, qtag(":"), raw_value, clean_lines).map(|(key, _, value, _)| {
+        if super::parser_version() >= (2, 4, 0) {
+            malformed.push((key, value));
         }
-        let mut lexer = Lexer::new(value);
-        lexer.advance().and_then(|()| lexer.value()).map_err(|(at, _)| {
-            nom::Err::Error(Error::new(at, ErrorKind::Fail))
-        })?;
-        clean_lines.map(|_| ()).parse(lexer.token.1)
-    }
+    })
 }
 
-/// A key of a definition that QEMU's generators read from `since`. Before
-/// 2.4 an earlier release ignores it, so it is left to [`other_key`]. From
-/// 2.4 the parser reads every key of a definition, and the validation
-/// refuses those of later releases, so a key that 2.4 or a later release
-/// brings is read `since` 2.4.
-pub(crate) fn read_since<'i, I, O>(
-    since: (u32, u32, u32),
-    mut key_parser: I,
+/// From 2.4, a value in place of a name that is neither a string nor an
+/// object, which the validation refuses as the name.
+pub(crate) fn malformed_name(input: &str) -> IResult<&str, Malformed<'_>> {
+    in_releases((2, 4, 0).., raw_value)
+        .map_opt(|value| match value.value {
+            Raw::Object(_) => None,
+            _ => Some(vec![("name".into(), value)]),
+        })
+        .parse(input)
+}
+
+/// From 2.4, `STRING : VALUE` with a value of any shape, which the
+/// validation refuses as the type.
+pub(crate) fn malformed_type(
+    input: &str,
+) -> IResult<&str, (QapiString<'_>, Malformed<'_>)> {
+    let value = in_releases((2, 4, 0).., raw_value);
+    separated_pair(qstring, qtag(":"), value)
+        .map(|(name, value)| (name, vec![("type".into(), value)]))
+        .parse(input)
+}
+
+/// The value of a key that QEMU 2.4 to 4.1 read with `get`, so that `null`
+/// is the same as no such key.
+pub(crate) fn nullable<'i, I, O>(
+    parser: I,
+) -> impl Parser<&'i str, Output = Option<O>, Error = Error<&'i str>>
+where
+    I: Parser<&'i str, Output = O, Error = Error<&'i str>>,
+{
+    let null =
+        raw_value.map_opt(|value| (value.value == Raw::Null).then_some(None));
+    alt((parser.map(Some), null))
+}
+
+/// What only `releases` read; the others leave it to the parsers after it.
+///
+/// Before 2.4 a release ignores the keys of a definition that a later one
+/// brings, which [`other_key`] skips. From 2.4 the parser reads every key of
+/// a definition, and the validation refuses those of later releases, so a
+/// key that 2.4 or a later release brings is read from 2.4.
+pub(crate) fn in_releases<'i, I, O>(
+    releases: impl RangeBounds<(u32, u32, u32)>,
+    mut parser: I,
 ) -> impl Parser<&'i str, Output = O, Error = Error<&'i str>>
 where
     I: Parser<&'i str, Output = O, Error = Error<&'i str>>,
 {
     move |input| {
-        let version = super::parser_version();
-        if version < (2, 4, 0) && version < since {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
+        if releases.contains(&super::parser_version()) {
+            parser.parse(input)
+        } else {
+            Err(refused(input))
         }
-        key_parser.parse(input)
     }
 }
 
@@ -787,77 +738,18 @@ impl<'i> RawValue<'i> {
     }
 }
 
-/// The key/value entries of a dict that the typed grammar refused, kept
-/// for the validation.
+/// The entries of a dict that the typed grammar refused, kept for the
+/// validation: keys that it does not know, and values of another shape.
 pub(crate) type Malformed<'i> = Vec<(QapiString<'i>, RawValue<'i>)>;
 
-/// The value of `key` among `malformed` ones.
-pub(crate) fn malformed<'t, 'i>(
-    malformed: &'t Malformed<'i>,
-    key: &str,
-) -> Option<&'t RawValue<'i>> {
-    malformed
-        .iter()
-        .find(|(name, _)| name.as_ref() == key)
-        .map(|(_, value)| value)
-}
-
-/// A JSON value of any shape the release's parser reads, from 2.4, as a
-/// [`RawValue`]: what a grammar that refuses its shape keeps for the
-/// validation, which refuses it where QEMU does.
+/// A JSON value of any shape that the release's parser reads.
 pub(crate) fn raw_value(input: &str) -> IResult<&str, RawValue<'_>> {
-    if super::parser_version() < (2, 4, 0) {
-        return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
-    }
     let mut lexer = Lexer::new(input);
     let value = lexer
         .advance()
         .and_then(|()| lexer.value())
-        .map_err(|(at, _)| nom::Err::Error(Error::new(at, ErrorKind::Fail)))?;
+        .map_err(|(at, _)| refused(at))?;
     Ok((lexer.token.1, value))
-}
-
-/// Whether a definition has its name key `meta`: from 2.4 of any value,
-/// which the validation checks, before 2.4 a name that is not empty.
-pub(crate) fn named(keys: &[QapiString<'_>], meta: &str, name: &str) -> bool {
-    if super::parser_version() >= (2, 4, 0) {
-        keys.iter().any(|key| key == meta)
-    } else {
-        !name.is_empty()
-    }
-}
-
-/// Keep a malformed entry, except `null` for a key of `absent`, which QEMU
-/// 2.4 to 4.1 take for an absent one: they read the key with `get`.
-pub(crate) fn keep<'i>(
-    malformed: &mut Malformed<'i>,
-    absent: &[&str],
-    (key, value): (QapiString<'i>, RawValue<'i>),
-) {
-    if value.value != Raw::Null || !absent.contains(&key.as_ref()) {
-        malformed.push((key, value));
-    }
-}
-
-/// From 2.4, a key of `read` whose value the key's own grammar refused,
-/// with that value, which the validation refuses where QEMU does.
-pub(crate) fn malformed_key<'i>(
-    read: &'static [&'static str],
-) -> impl Parser<
-    &'i str,
-    Output = (QapiString<'i>, RawValue<'i>),
-    Error = Error<&'i str>,
-> {
-    move |input: &'i str| {
-        let (value, key) =
-            (qstring, qtag(":")).map(|(key, _)| key).parse(input)?;
-        if !read.contains(&key.as_ref()) {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
-        }
-        let (rest, value) = raw_value(value)?;
-        let (rest, _) = clean_lines(rest)?;
-        Ok((rest, (key, value)))
-    }
 }
 
 /// QEMU's tokenizer and expression parser.
@@ -1085,7 +977,7 @@ mod tests {
         // A key that is no definition's is kept for the validation.
         let schema = parse_schema("{ 'enum': 'E', 'data ': ['a'] }").unwrap();
         assert!(
-            matches!(&schema.0[0], crate::QapiSchemaToken::Enum(value) if value.keys == ["enum", "data "])
+            matches!(&schema.0[0], crate::QapiSchemaToken::Enum(value) if value.header.keys == ["enum", "data "])
         );
         parse_schema("{ 'enum' # comment\n : 'E', 'data': ['a'] }").unwrap();
     }

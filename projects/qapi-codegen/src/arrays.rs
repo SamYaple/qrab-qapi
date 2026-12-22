@@ -1,7 +1,7 @@
 //! Resolve QEMU's implicit `ElementList` names to ordinary array references.
 use crate::{
-    MembersOrRef, QapiMembers, QapiSchema, QapiSchemaToken, QapiString,
-    QapiTypeRef,
+    MembersOrRef, QapiMember, QapiSchema, QapiSchemaToken, QapiString,
+    QapiTypeRef, QapiVariant,
     unified::{
         SchemaContext, SchemaErrorKind, SchemaResult, definition, require,
     },
@@ -11,85 +11,44 @@ use std::{
     path::{Path, PathBuf},
 };
 
-fn visit_type<'a>(
-    value: &mut QapiTypeRef<'a>,
-    visitor: &mut impl FnMut(&mut QapiTypeRef<'a>) -> SchemaResult,
-) -> SchemaResult {
-    visitor(value)?;
-    if let QapiTypeRef::InlineStruct(fields) = value {
-        visit_members(fields, visitor)?;
-    }
-    Ok(())
-}
-
-fn visit_members<'a>(
-    fields: &mut QapiMembers<'a>,
-    visitor: &mut impl FnMut(&mut QapiTypeRef<'a>) -> SchemaResult,
-) -> SchemaResult {
-    for field in &mut fields.0 {
-        visit_type(&mut field.r#type, visitor)
-            .within(|| format!("member '{}'", field.name))?;
-    }
-    Ok(())
-}
-
-fn visit_object<'a>(
-    value: &mut MembersOrRef<'a>,
-    visitor: &mut impl FnMut(&mut QapiTypeRef<'a>) -> SchemaResult,
-) -> SchemaResult {
-    if let MembersOrRef::Members(fields) = value {
-        visit_members(fields, visitor)?;
-    }
-    Ok(())
-}
-
+/// Call `visitor` on the types of a definition's members or arguments, of its
+/// branches and of its return value, in that order. A failure names the part.
+/// None of them is an anonymous struct, which only releases before 4.0 have.
 fn visit<'a>(
-    schema: &mut QapiSchema<'a>,
-    content: &str,
+    token: &mut QapiSchemaToken<'a>,
     mut visitor: impl FnMut(&mut QapiTypeRef<'a>) -> SchemaResult,
 ) -> SchemaResult {
-    for token in &mut schema.0 {
-        let label = definition(token);
-        let text = token.definition_text();
-        let mut visit_token = || -> SchemaResult {
-            match token {
-                QapiSchemaToken::Struct(value) => {
-                    visit_members(&mut value.data, &mut visitor)?
-                }
-                QapiSchemaToken::Union(value) => {
-                    visit_object(&mut value.base, &mut visitor)?;
-                    for branch in &mut value.data.0 {
-                        visit_type(&mut branch.r#type, &mut visitor)
-                            .within(|| format!("branch '{}'", branch.name))?;
-                    }
-                }
-                QapiSchemaToken::Alternate(value) => {
-                    for branch in &mut value.data.0 {
-                        visit_type(&mut branch.r#type, &mut visitor)
-                            .within(|| format!("branch '{}'", branch.name))?;
-                    }
-                }
-                QapiSchemaToken::Command(value) => {
-                    if let Some(data) = &mut value.data {
-                        visit_object(data, &mut visitor)?;
-                    }
-                    if let Some(returns) = &mut value.returns {
-                        visit_type(returns, &mut visitor)
-                            .within(|| "return type".into())?;
-                    }
-                }
-                QapiSchemaToken::Event(value) => {
-                    if let Some(data) = &mut value.data {
-                        visit_object(data, &mut visitor)?;
-                    }
-                }
-                _ => {}
-            }
-            Ok(())
-        };
-        visit_token()
-            .in_definition(|| label)
-            .at(|| crate::locate(content, text?))?;
+    let mut data = None;
+    let mut members: &mut [QapiMember<'a>] = &mut [];
+    let mut branches: &mut [QapiVariant<'a>] = &mut [];
+    let mut returns = None;
+    match token {
+        QapiSchemaToken::Struct(value) => members = &mut value.data.0,
+        QapiSchemaToken::Union(value) => {
+            data = Some(&mut value.base);
+            branches = &mut value.data.0;
+        }
+        QapiSchemaToken::Alternate(value) => branches = &mut value.data.0,
+        QapiSchemaToken::Command(value) => {
+            data = value.data.as_mut();
+            returns = value.returns.as_mut();
+        }
+        QapiSchemaToken::Event(value) => data = value.data.as_mut(),
+        _ => {}
+    }
+    if let Some(MembersOrRef::Members(fields)) = data {
+        members = &mut fields.0;
+    }
+    for member in members {
+        visitor(&mut member.r#type)
+            .within(|| format!("member '{}'", member.name))?;
+    }
+    for branch in branches {
+        visitor(&mut branch.r#type)
+            .within(|| format!("branch '{}'", branch.name))?;
+    }
+    if let Some(returns) = returns {
+        visitor(returns).within(|| "return type".into())?;
     }
     Ok(())
 }
@@ -109,8 +68,8 @@ pub(crate) fn normalize<'a>(
     for element in crate::builtins::Builtins::current().types() {
         aliases.insert(format!("{element}List"), QapiString::Borrowed(element));
     }
-    for ((_, schema), (_, content)) in schemas.iter_mut().zip(sources) {
-        visit(schema, content, |value| {
+    for token in schemas.iter_mut().flat_map(|(_, schema)| &mut schema.0) {
+        visit(token, |value| {
             if let QapiTypeRef::ArrayRef(element) = value {
                 aliases
                     .entry(format!("{element}List"))
@@ -119,23 +78,27 @@ pub(crate) fn normalize<'a>(
             Ok(())
         })?;
     }
+    let resolve = |value: &mut QapiTypeRef<'a>| -> SchemaResult {
+        let (name, array) = match &*value {
+            QapiTypeRef::Ref(name) => (name.as_ref(), false),
+            QapiTypeRef::ArrayRef(name) => (name.as_ref(), true),
+            _ => return Ok(()),
+        };
+        if let Some(element) = aliases.get(name) {
+            require(!array && !aliases.contains_key(element.as_ref()), || {
+                SchemaErrorKind::NestedArray { name: name.to_owned() }
+            })?;
+            *value = QapiTypeRef::ArrayRef(element.clone());
+        }
+        Ok(())
+    };
     for ((path, schema), (_, content)) in schemas.iter_mut().zip(sources) {
-        visit(schema, content, |value| {
-            let (name, array) = match &*value {
-                QapiTypeRef::Ref(name) => (name.as_ref(), false),
-                QapiTypeRef::ArrayRef(name) => (name.as_ref(), true),
-                _ => return Ok(()),
-            };
-            if let Some(element) = aliases.get(name) {
-                require(
-                    !array && !aliases.contains_key(element.as_ref()),
-                    || SchemaErrorKind::NestedArray { name: name.to_owned() },
-                )?;
-                *value = QapiTypeRef::ArrayRef(element.clone());
-            }
-            Ok(())
-        })
-        .in_file(path)?;
+        for token in &mut schema.0 {
+            visit(token, resolve)
+                .in_definition(|| definition(token))
+                .in_file(path)
+                .at(|| crate::locate(content, token.definition_text()?))?;
+        }
     }
     Ok(())
 }

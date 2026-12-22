@@ -2,7 +2,7 @@ use super::{
     lower::{
         extract_version_sources, load_versions, lower_versions, parse_versions,
     },
-    merge::{TRACKED_BOOL_ATTRS, has_feature},
+    merge::TRACKED_FLAGS,
     registry::{build_qga_registry, build_qmp_registry, merge_releases},
     *,
 };
@@ -16,7 +16,8 @@ fn deprecation_recorded<'a>(
             version >= range.since
                 && range.until.is_none_or(|until| version < until)
         })
-        .any(|range| range.deprecated.is_some_and(|since| since <= version))
+        .filter_map(|range| range.deprecated_ranges.first())
+        .any(|first| first.since <= version)
 }
 
 #[test]
@@ -77,7 +78,7 @@ fn boolean_flag_ranges_match_each_source_release() {
                 let UnifiedType::Struct(merged) = &registry.types[&name] else {
                     panic!()
                 };
-                if has_feature(&value.meta, "unstable")
+                if value.meta.has_feature("unstable")
                     != merged.versions.is_unstable(source.version)
                 {
                     mismatches.push(format!(
@@ -85,19 +86,22 @@ fn boolean_flag_ranges_match_each_source_release() {
                         version_str(source.version)
                     ));
                 }
-                for flag in TRACKED_BOOL_ATTRS {
-                    let expected =
-                        value.meta.attributes.contains(&Attribute::new(flag));
+                for flag in TRACKED_FLAGS {
+                    let expected = value
+                        .meta
+                        .attributes
+                        .contains(&Attribute::new(flag.as_str()));
                     let actual = merged.flag_enabled(flag, source.version);
                     if expected != actual {
                         mismatches.push(format!(
-                            "{} {name}.{flag}: source={expected}, merged={actual}",
-                            version_str(source.version)
+                            "{} {name}.{}: source={expected}, merged={actual}",
+                            version_str(source.version),
+                            flag.as_str()
                         ));
                     }
                 }
                 for field in &value.fields {
-                    if has_feature(&field.meta, "deprecated") {
+                    if field.meta.has_feature("deprecated") {
                         let ranges = merged
                             .field_versions
                             .get(&field.name)
@@ -121,7 +125,7 @@ fn boolean_flag_ranges_match_each_source_release() {
                 let UnifiedType::Enum(merged) = &registry.types[&name] else {
                     panic!()
                 };
-                if has_feature(&value.meta, "unstable")
+                if value.meta.has_feature("unstable")
                     != merged.versions.is_unstable(source.version)
                 {
                     mismatches.push(format!(
@@ -130,7 +134,7 @@ fn boolean_flag_ranges_match_each_source_release() {
                     ));
                 }
                 for variant in &value.variants {
-                    if has_feature(&variant.meta, "deprecated") {
+                    if variant.meta.has_feature("deprecated") {
                         let ranges = merged
                             .variant_versions
                             .get(&variant.name)
@@ -169,9 +173,11 @@ fn featured(
         for token in &schema.0 {
             let (name, features) = match token {
                 QapiSchemaToken::Command(value) => {
-                    (&value.name, &value.features)
+                    (&value.header.name, &value.header.features)
                 }
-                QapiSchemaToken::Event(value) => (&value.name, &value.features),
+                QapiSchemaToken::Event(value) => {
+                    (&value.header.name, &value.header.features)
+                }
                 _ => continue,
             };
             if features
@@ -203,7 +209,7 @@ fn discriminators(
                 let discriminator =
                     value.discriminator.as_ref().map_or("type", AsRef::as_ref);
                 discriminators.insert(
-                    value.name.as_ref().to_owned(),
+                    value.header.name.as_ref().to_owned(),
                     discriminator.to_owned(),
                 );
             }

@@ -80,20 +80,11 @@ fn reference_doc(
     flavor: &Flavor,
 ) -> Option<String> {
     let kind = meta.schema_item?;
-    let wire_name = meta
-        .attributes
-        .iter()
-        .find_map(|attr| match attr {
-            Attribute::Item { name, value } if name == "name" => {
-                Some(value.as_str())
-            }
-            _ => None,
-        })
-        .unwrap_or(name);
     Some(format!(
-        "{} {} `{wire_name}`; see the {}.",
+        "{} {} `{}`; see the {}.",
         flavor.protocol,
         kind.as_str(),
+        meta.wire_name(name),
         flavor.reference
     ))
 }
@@ -455,29 +446,14 @@ fn separate_items(code: &str) -> String {
     result
 }
 
-/// Drop the `added` of a `Since:` section, the one lifecycle attribute that
-/// the lowering writes, so that the registry's releases are the single
-/// source of truth.
-fn strip_since(attrs: &mut Vec<Attribute>) {
-    attrs.retain(
-        |a| !matches!(a, Attribute::Item { name, .. } if name == "added"),
-    );
-}
-
-/// A `deprecated(added, removed)` attribute per run of releases that
-/// deprecate an item, `removed` where a later release that has the item no
-/// longer deprecates it.
-fn deprecation_attributes(
-    versions: &VersionRange,
-) -> impl Iterator<Item = Attribute> + '_ {
-    versions.deprecated_ranges.iter().map(|(since, until)| {
-        let mut attrs =
-            vec![Attribute::with_value("added", version_str(*since))];
-        if let Some(until) = until {
-            attrs.push(Attribute::with_value("removed", version_str(*until)));
-        }
-        Attribute::nested("deprecated", attrs)
-    })
+/// An attribute `name(added = "...", removed = "...")` per run of releases
+/// that lists the feature `name` of an item, `removed` where a later release
+/// that has the item no longer lists it.
+fn feature_attributes<'a>(
+    name: &'a str,
+    runs: &'a [Span],
+) -> impl Iterator<Item = Attribute> + 'a {
+    runs.iter().map(move |run| run.attribute(name, None))
 }
 
 /// A field's role as its union's discriminator: a bare `discriminator`
@@ -488,21 +464,10 @@ fn deprecation_attributes(
 fn discriminator_attributes(
     versions: &VersionRange,
 ) -> impl Iterator<Item = Attribute> + '_ {
-    versions.discriminator_ranges.iter().map(|(since, until)| {
-        let mut attrs = Vec::new();
-        if *since > versions.since {
-            attrs.push(Attribute::with_value("added", version_str(*since)));
-        }
-        if let Some(until) =
-            until.filter(|until| Some(*until) != versions.until)
-        {
-            attrs.push(Attribute::with_value("removed", version_str(until)));
-        }
-        if attrs.is_empty() {
-            Attribute::new("discriminator")
-        } else {
-            Attribute::nested("discriminator", attrs)
-        }
+    versions.discriminator_ranges.iter().map(|run| {
+        let until = run.until.filter(|until| Some(*until) != versions.until);
+        Span { until, ..*run }
+            .attribute(Flag::Discriminator.as_str(), Some(versions.since))
     })
 }
 
@@ -512,42 +477,43 @@ fn discriminator_attributes(
 /// and the build conditions of features, mean nothing to the expansion.
 fn retain_expanded_features(attrs: &mut Vec<Attribute>, member: bool) {
     attrs.retain_mut(|attr| {
-        let Attribute::List(items) = attr else {
-            return true;
-        };
-        let keep = match items.first() {
-            Some(Attribute::Item { name, value }) if name == "feature" => {
-                member && value == "unstable"
-            }
-            _ => return true,
-        };
-        items.truncate(1);
+        let keep = attr
+            .feature()
+            .is_none_or(|feature| member && feature == "unstable");
+        if let Attribute::List(items) = attr {
+            items.truncate(1);
+        }
         keep
     });
 }
 
 /// The lifecycle attributes of an item: `added`, its `deprecated(...)` and
-/// `unstable(...)` runs and `removed`.
-fn item_lifecycle(attrs: &mut Vec<Attribute>, versions: &VersionRange) {
-    strip_since(attrs);
+/// `unstable(...)` runs and `removed`. The `added` that the lowering takes
+/// from a `Since:` section gives way, so that the registry's releases are
+/// the single source of truth.
+fn item_lifecycle(meta: &mut Metadata, versions: &VersionRange) {
+    meta.remove_since();
+    let attrs = &mut meta.attributes;
     attrs.push(Attribute::with_value("added", version_str(versions.since)));
-    attrs.extend(deprecation_attributes(versions));
+    attrs.extend(feature_attributes("deprecated", &versions.deprecated_ranges));
     retain_expanded_features(attrs, false);
-    attrs.extend(unstable_attributes(versions));
+    attrs.extend(feature_attributes("unstable", &versions.unstable_ranges));
     if let Some(until) = versions.until {
         attrs.push(Attribute::with_value("removed", version_str(until)));
     }
 }
 
 /// The lifecycle attributes of a field or variant: `added` when it is newer
-/// than its item, its `deprecated(...)` runs and `removed`. Returns whether
-/// it has a narrower lifetime than its item.
+/// than its item, its `deprecated(...)` runs and `removed`, in place of the
+/// `added` of a `Since:` section. Returns whether it has a narrower lifetime
+/// than its item.
 fn member_lifecycle(
-    attrs: &mut Vec<Attribute>,
+    meta: &mut Metadata,
     versions: Option<&VersionRange>,
     item: &VersionRange,
 ) -> bool {
-    strip_since(attrs);
+    meta.remove_since();
+    let attrs = &mut meta.attributes;
     retain_expanded_features(attrs, true);
     let Some(versions) = versions else {
         return false;
@@ -556,7 +522,7 @@ fn member_lifecycle(
     if added {
         attrs.push(Attribute::with_value("added", version_str(versions.since)));
     }
-    attrs.extend(deprecation_attributes(versions));
+    attrs.extend(feature_attributes("deprecated", &versions.deprecated_ranges));
     if let Some(until) = versions.until {
         attrs.push(Attribute::with_value("removed", version_str(until)));
     }
@@ -569,10 +535,10 @@ fn generate_unified_enum(
     flavor: &Flavor,
 ) -> proc_macro2::TokenStream {
     let mut ir = ue.ir.clone();
-    item_lifecycle(&mut ir.meta.attributes, &ue.versions);
+    item_lifecycle(&mut ir.meta, &ue.versions);
     for variant in &mut ir.variants {
         member_lifecycle(
-            &mut variant.meta.attributes,
+            &mut variant.meta,
             ue.variant_versions.get(&variant.name),
             &ue.versions,
         );
@@ -604,7 +570,7 @@ fn generate_unified_struct(
         versions.since = since;
     }
     let versions = &versions;
-    item_lifecycle(&mut ir.meta.attributes, versions);
+    item_lifecycle(&mut ir.meta, versions);
     if let Some((since, target)) = &us.alias {
         ir.meta.attributes.push(Attribute::nested(
             "alias",
@@ -617,33 +583,12 @@ fn generate_unified_struct(
 
     // Version-tracked flags in nested syntax, one attribute per run:
     // #[qapi(allow_preconfig(added = "7.1.0", removed = "9.0.0"))]
-    for (attr_name, vr) in &us.attr_versions {
-        ir.meta
-            .attributes
-            .retain(|a| !matches!(a, Attribute::Unit(n) if n == attr_name));
-        for range in us
-            .attr_history
-            .iter()
-            .filter_map(|(name, range)| (name == attr_name).then_some(range))
-            .chain(std::iter::once(vr))
-        {
-            let mut inner = Vec::new();
-            if range.since > versions.since {
-                inner.push(Attribute::with_value(
-                    "added",
-                    version_str(range.since),
-                ));
-            }
-            if let Some(until) = range.until {
-                inner
-                    .push(Attribute::with_value("removed", version_str(until)));
-            }
-            if inner.is_empty() {
-                ir.meta.attributes.push(Attribute::new(attr_name));
-            } else {
-                ir.meta.attributes.push(Attribute::nested(attr_name, inner));
-            }
-        }
+    for (flag, runs) in &us.attr_versions {
+        ir.meta.attributes.retain(|attr| !attr.is(*flag));
+        ir.meta.attributes.extend(
+            runs.iter()
+                .map(|run| run.attribute(flag.as_str(), Some(versions.since))),
+        );
     }
 
     if us.returns_history.len() > 1 {
@@ -662,20 +607,14 @@ fn generate_unified_struct(
     }
 
     for field in &mut ir.fields {
-        let flatten =
-            field.meta.attributes.contains(&Attribute::new("flatten"));
-        if flatten {
+        if field.meta.has(Flag::Flatten) {
             // A flattened field has no member of its own on the wire, so a
             // wire name, which the field planning gives a renamed one, means
             // nothing to it.
-            field
-                .meta
-                .attributes
-                .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"));
+            field.meta.remove_wire_name();
         }
-        let discriminator = Attribute::new("discriminator");
-        if let Some(at) =
-            field.meta.attributes.iter().position(|attr| *attr == discriminator)
+        let discriminator = |attr: &Attribute| attr.is(Flag::Discriminator);
+        if let Some(at) = field.meta.attributes.iter().position(discriminator)
             && let Some(versions) = field_versions.get(&field.name)
         {
             field
@@ -685,17 +624,13 @@ fn generate_unified_struct(
         }
         let required = !field.optional;
         if member_lifecycle(
-            &mut field.meta.attributes,
+            &mut field.meta,
             field_versions.get(&field.name),
             versions,
         ) {
             field.optional = true;
         }
-        let conditional = field
-            .meta
-            .attributes
-            .iter()
-            .any(|attr| matches!(attr, Attribute::Item { name, .. } if name == "condition"));
+        let conditional = field.meta.condition().is_some();
         if conditional {
             field.optional = true;
         }
@@ -1170,9 +1105,14 @@ mod tests {
                 classify_type(&registry.types[name]),
                 TypeCategory::Command
             );
+            let runs = |runs: &[Span]| {
+                runs.iter()
+                    .map(|run| (run.since, run.until))
+                    .collect::<Vec<_>>()
+            };
             (
-                value.versions.deprecated_ranges.clone(),
-                value.versions.unstable_ranges.clone(),
+                runs(&value.versions.deprecated_ranges),
+                runs(&value.versions.unstable_ranges),
             )
         };
         assert_eq!(

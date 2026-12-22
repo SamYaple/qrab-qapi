@@ -437,7 +437,7 @@ fn test_deprecated_feature_tracking() {
                 UnifiedType::Enum(value) => &value.versions,
                 UnifiedType::Struct(value) => &value.versions,
             };
-            range.deprecated.is_some()
+            !range.deprecated_ranges.is_empty()
         })
         .count();
     assert!(deprecated > 0);
@@ -476,10 +476,10 @@ fn test_all_latest_commands_in_registry() {
             };
             let wire = item(&value.ir.meta, "name").unwrap_or(&value.ir.name);
             has_unit(&value.ir.meta.attributes, "command")
-                && wire == command.name.as_ref()
+                && wire == command.header.name.as_ref()
         });
         if !found {
-            missing.push(command.name.to_string());
+            missing.push(command.header.name.to_string());
         }
     }
     assert!(missing.is_empty(), "Commands missing: {missing:?}");
@@ -506,11 +506,12 @@ fn test_all_latest_events_in_registry() {
     let mut missing = Vec::new();
     for token in newest_definitions() {
         if let QapiSchemaToken::Event(event) = token
-            && !qmp()
-                .types
-                .contains_key(&rustify_name(&format!("{}Event", event.name)))
+            && !qmp().types.contains_key(&rustify_name(&format!(
+                "{}Event",
+                event.header.name
+            )))
         {
-            missing.push(event.name.to_string());
+            missing.push(event.header.name.to_string());
         }
     }
     assert!(missing.is_empty(), "Events missing: {missing:?}");

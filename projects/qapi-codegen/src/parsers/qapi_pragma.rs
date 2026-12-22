@@ -1,16 +1,10 @@
 use super::{
-    common::{QapiString, qbool, qstring, take_dict, take_kv, take_list},
+    common::{
+        QapiString, in_releases, qbool, qstring, take_dict, take_kv, take_list,
+    },
     parser_version,
 };
 use nom::{IResult, Parser, branch::alt};
-
-enum ParserToken<'i> {
-    DocRequired(&'i str),
-    CommandReturnsExceptions(Vec<QapiString<'i>>),
-    CommandNameExceptions(Vec<QapiString<'i>>),
-    DocumentationExceptions(Vec<QapiString<'i>>),
-    MemberNameExceptions(Vec<QapiString<'i>>),
-}
 
 /// A `pragma` directive, from QEMU 2.9. Each field is `None` when the
 /// directive does not set it.
@@ -33,94 +27,28 @@ pub struct QapiPragma<'i> {
 
 impl<'i> QapiPragma<'i> {
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        let v = parser_version();
-        if v < (2, 9, 0) {
-            Err(nom::Err::Error(nom::error::Error::new(
-                input,
-                nom::error::ErrorKind::Tag,
-            )))
-        } else if v < (6, 0, 0) {
-            Self::parse_v1(input)
-        } else {
-            Self::parse_v2(input)
-        }
-    }
-
-    /// v1 (QEMU v2.9.0–v5.2.0): `doc-required`, `returns-whitelist` and
-    /// `name-case-whitelist`.
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, true)
-    }
-
-    /// v2 (QEMU v6.0.0+): `doc-required`, `command-name-exceptions`,
-    /// `command-returns-exceptions`, `member-name-exceptions` and, from 9.0,
-    /// `documentation-exceptions`.
-    pub(crate) fn parse_v2(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_common(input, false)
-    }
-
-    fn parse_common(input: &'i str, old_keys: bool) -> IResult<&'i str, Self> {
-        let documentation = parser_version() >= (9, 0, 0);
-        let entry = move |input: &'i str| -> IResult<&'i str, ParserToken<'i>> {
-            let list = |key| take_kv(key, take_list(qstring));
-            let mut doc_required =
-                take_kv("doc-required", qbool).map(ParserToken::DocRequired);
-            if old_keys {
-                alt((
-                    doc_required,
-                    list("returns-whitelist")
-                        .map(ParserToken::CommandReturnsExceptions),
-                    list("name-case-whitelist")
-                        .map(ParserToken::MemberNameExceptions),
-                ))
-                .parse(input)
-            } else if let Ok(parsed) = doc_required.parse(input) {
-                Ok(parsed)
-            } else if documentation
-                && let Ok(parsed) = list("documentation-exceptions")
-                    .map(ParserToken::DocumentationExceptions)
-                    .parse(input)
-            {
-                Ok(parsed)
-            } else {
-                alt((
-                    list("command-name-exceptions")
-                        .map(ParserToken::CommandNameExceptions),
-                    list("command-returns-exceptions")
-                        .map(ParserToken::CommandReturnsExceptions),
-                    list("member-name-exceptions")
-                        .map(ParserToken::MemberNameExceptions),
-                ))
-                .parse(input)
-            }
-        };
-        take_dict(take_kv("pragma", take_dict(entry).map(Self::from_tokens)))
-            .map_opt(|mut values| values.pop())
-            .parse(input)
-    }
-
-    fn from_tokens(tokens: Vec<ParserToken<'i>>) -> Self {
         let mut pragma = Self::default();
-        for token in tokens {
-            match token {
-                ParserToken::DocRequired(v) => {
-                    pragma.doc_required = Some(v == "true")
-                }
-                ParserToken::CommandReturnsExceptions(v) => {
-                    pragma.command_returns_exceptions = Some(v)
-                }
-                ParserToken::CommandNameExceptions(v) => {
-                    pragma.command_name_exceptions = Some(v)
-                }
-                ParserToken::DocumentationExceptions(v) => {
-                    pragma.documentation_exceptions = Some(v)
-                }
-                ParserToken::MemberNameExceptions(v) => {
-                    pragma.member_name_exceptions = Some(v)
-                }
-            }
-        }
-        pragma
+        let names = |key| take_kv(key, take_list(qstring));
+        let (returns, members) = if parser_version() < (6, 0, 0) {
+            ("returns-whitelist", "name-case-whitelist")
+        } else {
+            ("command-returns-exceptions", "member-name-exceptions")
+        };
+        let setting = alt((
+            take_kv("doc-required", qbool)
+                .map(|v| pragma.doc_required = Some(v)),
+            names(returns).map(|v| pragma.command_returns_exceptions = Some(v)),
+            names(members).map(|v| pragma.member_name_exceptions = Some(v)),
+            in_releases((6, 0, 0).., names("command-name-exceptions"))
+                .map(|v| pragma.command_name_exceptions = Some(v)),
+            in_releases((9, 0, 0).., names("documentation-exceptions"))
+                .map(|v| pragma.documentation_exceptions = Some(v)),
+        ));
+        // Not `{}`, which has no such key.
+        let directive = take_dict(take_kv("pragma", take_dict(setting)))
+            .map_opt(|mut directives| directives.pop());
+        let (rest, _) = in_releases((2, 9, 0).., directive).parse(input)?;
+        Ok((rest, pragma))
     }
 }
 
@@ -149,7 +77,7 @@ mod tests {
     }
 
     #[test]
-    fn test_valid_v2() {
+    fn test_valid() {
         set_parser_version((10, 2, 0));
         let input = r#"{ 'pragma': {
             'command-name-exceptions': ['add_client'],
@@ -161,7 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn test_old_keys_accepted_in_v1() {
+    fn test_old_keys_accepted_before_6_0() {
         set_parser_version((3, 0, 0));
         let input = "{ 'pragma': { 'returns-whitelist': ['human-monitor-command'], 'name-case-whitelist': ['ACPISlotType'] } }";
         let (rem, _) = QapiPragma::parse(input).unwrap();
@@ -169,11 +97,11 @@ mod tests {
     }
 
     #[test]
-    fn test_old_keys_rejected_in_v2() {
+    fn test_old_keys_rejected_from_6_0() {
         set_parser_version((10, 2, 0));
         let input = "{ 'pragma': { 'returns-whitelist': ['test'] } }";
         let result = QapiPragma::parse(input);
-        assert!(result.is_err(), "Old pragma keys should be rejected in v2");
+        assert!(result.is_err(), "Old pragma keys should be rejected from 6.0");
     }
 
     #[test]

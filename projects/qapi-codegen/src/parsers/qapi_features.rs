@@ -17,10 +17,6 @@ impl<'i> QapiFeatures<'i> {
     /// Parses a `FEATURES` as defined in the QAPI spec:
     ///     FEATURES = [ FEATURE, ... ]
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
         take_list(QapiFeature::parse).map(Self).parse(input)
     }
 }

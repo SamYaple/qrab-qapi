@@ -1,7 +1,8 @@
 //! QAPI definitions supplied implicitly by QEMU rather than schema files.
 use crate::{
-    MembersOrRef, QapiEnum, QapiEnumValue, QapiMembers, QapiSchema,
-    QapiSchemaToken, QapiStruct, QapiTypeRef,
+    MembersOrRef, QapiEnum, QapiEnumValue, QapiHeader, QapiMembers, QapiSchema,
+    QapiSchemaToken, QapiStruct, QapiTypeRef, QapiVariant,
+    schema_validation::Json,
     unified::{
         SchemaContext, SchemaError, SchemaErrorKind, SchemaResult, Version,
     },
@@ -34,28 +35,68 @@ pub(crate) enum Builtins {
     Null,
 }
 
-/// The builtin types, with the first era that has each and the first that no
-/// longer does.
-const TYPES: &[(&str, Builtins, Option<Builtins>)] = &[
-    ("str", Builtins::Untyped, None),
-    ("number", Builtins::Untyped, None),
-    ("int", Builtins::Untyped, None),
-    ("int8", Builtins::Untyped, None),
-    ("int16", Builtins::Untyped, None),
-    ("int32", Builtins::Untyped, None),
-    ("int64", Builtins::Untyped, None),
-    ("uint8", Builtins::Untyped, None),
-    ("uint16", Builtins::Untyped, None),
-    ("uint32", Builtins::Untyped, None),
-    ("uint64", Builtins::Untyped, None),
-    ("size", Builtins::Untyped, None),
-    ("bool", Builtins::Untyped, None),
-    ("visitor", Builtins::Untyped, Some(Builtins::Scalars)),
-    ("dict", Builtins::Untyped, Some(Builtins::Scalars)),
-    ("**", Builtins::Untyped, Some(Builtins::Any)),
-    ("any", Builtins::Any, None),
-    ("null", Builtins::Null, None),
+/// A builtin type of QAPI, and what stands for it in the generated code.
+pub(crate) struct Builtin {
+    name: &'static str,
+    /// Its Rust type.
+    pub rust_type: &'static str,
+    /// Its variant of `Prim` in the generated metadata.
+    pub prim: &'static str,
+    /// The JSON type of its values, as QEMU told numbers apart until 2.9;
+    /// `None` where they can be of any.
+    pub json: Option<Json>,
+    /// The first era that has it, and the first that no longer does.
+    since: Builtins,
+    until: Option<Builtins>,
+}
+
+/// What the types of untyped values have in common.
+const UNTYPED: Builtin = Builtin::new("", "serde_json::Value", "Any", None);
+
+/// The builtin types, each with its Rust type, its `Prim` and its JSON type.
+const BUILTINS: &[Builtin] = &[
+    Builtin::new("str", "String", "Str", Some(Json::String)),
+    Builtin::new("number", "f64", "F64", Some(Json::Float)),
+    Builtin::new("int", "i64", "I64", Some(Json::Integer)),
+    Builtin::new("int8", "i8", "I8", Some(Json::Integer)),
+    Builtin::new("int16", "i16", "I16", Some(Json::Integer)),
+    Builtin::new("int32", "i32", "I32", Some(Json::Integer)),
+    Builtin::new("int64", "i64", "I64", Some(Json::Integer)),
+    Builtin::new("uint8", "u8", "U8", Some(Json::Integer)),
+    Builtin::new("uint16", "u16", "U16", Some(Json::Integer)),
+    Builtin::new("uint32", "u32", "U32", Some(Json::Integer)),
+    Builtin::new("uint64", "u64", "U64", Some(Json::Integer)),
+    Builtin::new("size", "u64", "U64", Some(Json::Integer)),
+    Builtin::new("bool", "bool", "Bool", Some(Json::Bool)),
+    // The untyped values of schemas before QEMU 2.5. They are lowercase;
+    // `Visitor` and `Dict` may be types that a schema defines.
+    Builtin { name: "visitor", until: Some(Builtins::Scalars), ..UNTYPED },
+    Builtin { name: "dict", until: Some(Builtins::Scalars), ..UNTYPED },
+    Builtin { name: "**", until: Some(Builtins::Any), ..UNTYPED },
+    Builtin { name: "any", since: Builtins::Any, ..UNTYPED },
+    Builtin {
+        since: Builtins::Null,
+        ..Builtin::new("null", "()", "Null", Some(Json::Null))
+    },
 ];
+
+impl Builtin {
+    /// A type that every era has.
+    const fn new(
+        name: &'static str,
+        rust_type: &'static str,
+        prim: &'static str,
+        json: Option<Json>,
+    ) -> Self {
+        let (since, until) = (Builtins::Untyped, None);
+        Self { name, rust_type, prim, json, since, until }
+    }
+
+    /// The builtin type that some era calls `name`.
+    pub(crate) fn named(name: &str) -> Option<&'static Self> {
+        BUILTINS.iter().find(|builtin| builtin.name == name)
+    }
+}
 
 impl Builtins {
     pub(crate) fn of(version: Version) -> Self {
@@ -79,12 +120,13 @@ impl Builtins {
 
     /// The names of the builtin types of this era.
     pub(crate) fn types(self) -> impl Iterator<Item = &'static str> {
-        TYPES
+        BUILTINS
             .iter()
-            .filter(move |(_, since, until)| {
-                *since <= self && until.is_none_or(|until| self < until)
+            .filter(move |builtin| {
+                builtin.since <= self
+                    && builtin.until.is_none_or(|until| self < until)
             })
-            .map(|(name, _, _)| *name)
+            .map(|builtin| builtin.name)
     }
 
     /// Whether `name` is a builtin type of this era.
@@ -118,7 +160,7 @@ impl Builtins {
         };
         let tokens = [
             QapiSchemaToken::Enum(QapiEnum {
-                name: "QType".into(),
+                header: QapiHeader::named("QType"),
                 prefix: Some("QTYPE".into()),
                 data: values
                     .iter()
@@ -127,10 +169,9 @@ impl Builtins {
                         ..Default::default()
                     })
                     .collect(),
-                ..Default::default()
             }),
             QapiSchemaToken::Struct(QapiStruct {
-                name: "q_empty".into(),
+                header: QapiHeader::named("q_empty"),
                 ..Default::default()
             }),
         ];
@@ -143,38 +184,54 @@ impl Builtins {
     }
 }
 
-fn type_references<'a>(
-    value: &'a QapiTypeRef<'_>,
-    names: &mut BTreeSet<&'a str>,
-) {
-    match value {
-        QapiTypeRef::Ref(name) | QapiTypeRef::ArrayRef(name) => {
-            names.insert(name);
+/// The names of the types that a definition refers to in its members or
+/// arguments, its branches and its return type, in that order. The members of
+/// an anonymous struct take its place, and a base is not among them.
+pub(crate) fn references<'t>(token: &'t QapiSchemaToken<'_>) -> Vec<&'t str> {
+    fn of_type<'t>(value: &'t QapiTypeRef<'_>) -> Vec<&'t str> {
+        match value {
+            QapiTypeRef::Ref(name) | QapiTypeRef::ArrayRef(name) => vec![name],
+            QapiTypeRef::InlineStruct(fields) => of_members(fields),
+            QapiTypeRef::Unset => Vec::new(),
         }
-        QapiTypeRef::InlineStruct(fields) => member_references(fields, names),
-        QapiTypeRef::Unset => {}
     }
-}
-
-fn member_references<'a>(
-    fields: &'a QapiMembers<'_>,
-    names: &mut BTreeSet<&'a str>,
-) {
-    for field in &fields.0 {
-        type_references(&field.r#type, names);
+    fn of_members<'t>(fields: &'t QapiMembers<'_>) -> Vec<&'t str> {
+        fields.0.iter().flat_map(|field| of_type(&field.r#type)).collect()
     }
-}
-
-fn object_references<'a>(
-    value: &'a MembersOrRef<'_>,
-    names: &mut BTreeSet<&'a str>,
-) {
-    match value {
-        MembersOrRef::Ref(name) => {
-            names.insert(name);
+    fn of_arguments<'t>(data: Option<&'t MembersOrRef<'_>>) -> Vec<&'t str> {
+        match data {
+            // An empty name counts as none.
+            Some(MembersOrRef::Ref(name)) if !name.is_empty() => vec![name],
+            Some(MembersOrRef::Members(fields)) => of_members(fields),
+            _ => Vec::new(),
         }
-        MembersOrRef::Members(fields) => member_references(fields, names),
-        MembersOrRef::Unset => {}
+    }
+    fn of_branches<'t>(
+        branches: &'t [QapiVariant<'_>],
+    ) -> impl Iterator<Item = &'t str> {
+        branches.iter().flat_map(|branch| of_type(&branch.r#type))
+    }
+
+    match token {
+        QapiSchemaToken::Struct(value) => of_members(&value.data),
+        QapiSchemaToken::Union(value) => {
+            let mut names = match &value.base {
+                MembersOrRef::Members(fields) => of_members(fields),
+                _ => Vec::new(),
+            };
+            names.extend(of_branches(&value.data.0));
+            names
+        }
+        QapiSchemaToken::Alternate(value) => {
+            of_branches(&value.data.0).collect()
+        }
+        QapiSchemaToken::Command(value) => {
+            let mut names = of_arguments(value.data.as_ref());
+            names.extend(value.returns.iter().flat_map(of_type));
+            names
+        }
+        QapiSchemaToken::Event(value) => of_arguments(value.data.as_ref()),
+        _ => Vec::new(),
     }
 }
 
@@ -184,39 +241,15 @@ pub(crate) fn used_predefined(
 ) -> BTreeSet<&'static str> {
     let mut names = BTreeSet::new();
     for token in schemas.iter().flat_map(|(_, schema)| &schema.0) {
-        match token {
-            QapiSchemaToken::Struct(value) => {
-                if let Some(base) = &value.base {
-                    names.insert(base.as_ref());
-                }
-                member_references(&value.data, &mut names);
-            }
-            QapiSchemaToken::Union(value) => {
-                object_references(&value.base, &mut names);
-                for branch in &value.data.0 {
-                    type_references(&branch.r#type, &mut names);
-                }
-            }
-            QapiSchemaToken::Alternate(value) => {
-                for branch in &value.data.0 {
-                    type_references(&branch.r#type, &mut names);
-                }
-            }
-            QapiSchemaToken::Command(value) => {
-                if let Some(data) = &value.data {
-                    object_references(data, &mut names);
-                }
-                if let Some(returns) = &value.returns {
-                    type_references(returns, &mut names);
-                }
-            }
-            QapiSchemaToken::Event(value) => {
-                if let Some(data) = &value.data {
-                    object_references(data, &mut names);
-                }
-            }
-            _ => {}
-        }
+        let base = match token {
+            QapiSchemaToken::Struct(value) => value.base.as_deref(),
+            QapiSchemaToken::Union(value) => match &value.base {
+                MembersOrRef::Ref(base) => Some(base.as_ref()),
+                _ => None,
+            },
+            _ => None,
+        };
+        names.extend(references(token).into_iter().chain(base));
     }
     PREDEFINED.into_iter().filter(|name| names.contains(name)).collect()
 }
@@ -298,7 +331,9 @@ mod tests {
             let values = tokens
                 .iter()
                 .find_map(|token| match token {
-                    QapiSchemaToken::Enum(value) if value.name == "QType" => {
+                    QapiSchemaToken::Enum(value)
+                        if value.header.name == "QType" =>
+                    {
                         Some(
                             value
                                 .data

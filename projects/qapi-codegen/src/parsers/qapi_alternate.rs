@@ -1,40 +1,14 @@
 use super::{
-    common::{
-        Malformed, QapiString, expression_text, keep, malformed_key, other_key,
-        qstring, take_keyed_dict, take_kv,
-    },
-    qapi_alternatives::{QapiAlternatives, take_alternatives},
-    qapi_cond::{QapiCond, take_cond},
-    qapi_documentation::QapiDocumentation,
-    qapi_features::{QapiFeatures, take_features},
+    common::{in_releases, take_kv},
+    qapi_header::{QapiHeader, take_definition},
+    qapi_variants::QapiVariants,
 };
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    combinator::opt,
-    error::{Error, ErrorKind},
-};
+use nom::{IResult, Parser};
 
-/// The keys whose `null` QEMU 2.4 to 4.1 take for an absent key.
-const ABSENT: &[&str] = &["if"];
-
-/// The keys that the parser reads; from 2.4 the others are kept for the
-/// validation.
-const READ: &[&str] = &["alternate", "data", "if", "features"];
 #[derive(Debug, Clone, Default)]
 pub struct QapiAlternate<'i> {
-    pub name: QapiString<'i>,
-    pub data: QapiAlternatives<'i>,
-    pub r#if: Option<QapiCond<'i>>,
-    pub features: Option<QapiFeatures<'i>>,
-    pub doc: Option<QapiDocumentation<'i>>,
-    /// From 2.4, the keys whose values the grammar refused, for the
-    /// validation.
-    pub malformed: Malformed<'i>,
-    /// The keys of the definition's expression, in their order there.
-    pub keys: Vec<QapiString<'i>>,
-    /// The definition's expression in its schema file, from `{` to `}`.
-    pub text: &'i str,
+    pub header: QapiHeader<'i>,
+    pub data: QapiVariants<'i>,
 }
 
 impl<'i> QapiAlternate<'i> {
@@ -45,34 +19,12 @@ impl<'i> QapiAlternate<'i> {
     ///
     /// From 2.4: the generators of earlier releases skip it.
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        if super::parser_version() < (2, 4, 0) {
-            let error =
-                nom::error::Error::new(input, nom::error::ErrorKind::Tag);
-            return Err(nom::Err::Error(error));
-        }
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let (input, doc) = opt(QapiDocumentation::parse).parse(input)?;
-        let mut s = Self { doc, ..Default::default() };
-        let start = input;
-        let (input, (_, keys)) = take_keyed_dict(alt((
-            take_kv("alternate", qstring).map(|v| s.name = v),
-            take_alternatives.map(|v| s.data = v),
-            take_cond.map(|v| s.r#if = Some(v)),
-            take_features.map(|v| s.features = Some(v)),
-            other_key(READ),
-            malformed_key(READ)
-                .map(|entry| keep(&mut s.malformed, ABSENT, entry)),
-        )))
-        .parse(input)?;
-        if !super::common::named(&keys, "alternate", &s.name) {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
-        }
-        s.keys = keys;
-        s.text = expression_text(start, input);
-        Ok((input, s))
+        let mut data = QapiVariants::default();
+        let own_keys = take_kv("data", QapiVariants::parse).map(|v| data = v);
+        let (rest, header) =
+            in_releases((2, 4, 0).., take_definition("alternate", own_keys))
+                .parse(input)?;
+        Ok((rest, Self { header, data }))
     }
 }
 

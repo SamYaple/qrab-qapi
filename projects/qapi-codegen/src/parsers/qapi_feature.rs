@@ -1,15 +1,11 @@
 use super::{
     common::{
-        Malformed, QapiString, keep, malformed_key, other_key, qstring,
-        raw_value, take_keyed_dict, take_kv,
+        Malformed, QapiString, malformed_name, other_key, qstring, refused,
+        take_keyed_dict, take_kv,
     },
     qapi_cond::{QapiCond, take_cond},
 };
-use nom::{
-    IResult, Parser,
-    branch::alt,
-    error::{Error, ErrorKind},
-};
+use nom::{IResult, Parser, branch::alt};
 
 /// Holds information on a specific Feature in a single option
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -29,15 +25,11 @@ impl<'i> QapiFeature<'i> {
     ///     FEATURE = STRING
     ///             | { 'name': STRING, '*if': COND }
     pub(crate) fn parse(input: &'i str) -> IResult<&'i str, Self> {
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let start = input;
-        let (input, feature) = alt((
-            Self::string_parser,
-            Self::dict_parser,
-            Self::malformed_parser,
+        let (rest, feature) = alt((
+            qstring.map(|name| Self { name, ..Self::default() }),
+            Self::dictionary_form,
+            malformed_name
+                .map(|malformed| Self { malformed, ..Self::default() }),
         ))
         .parse(input)?;
         // The validation refuses a dictionary without 'name'.
@@ -45,43 +37,21 @@ impl<'i> QapiFeature<'i> {
             && feature.keys.is_none()
             && feature.malformed.is_empty()
         {
-            return Err(nom::Err::Error(Error::new(start, ErrorKind::Tag)));
+            return Err(refused(input));
         }
-        Ok((input, feature))
+        Ok((rest, feature))
     }
 
-    /// STRING
-    fn string_parser(input: &'i str) -> IResult<&'i str, Self> {
+    fn dictionary_form(input: &'i str) -> IResult<&'i str, Self> {
         let mut s = Self::default();
-        let (input, _) = qstring.map(|v| s.name = v).parse(input)?;
-        Ok((input, s))
-    }
-
-    /// From 2.4, a value that is neither a string nor an object, which the
-    /// validation refuses as its name.
-    fn malformed_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let (input, value) = raw_value(input)?;
-        if matches!(value.value, super::common::Raw::Object(_)) {
-            return Err(nom::Err::Error(Error::new(input, ErrorKind::Tag)));
-        }
-        let mut s = Self::default();
-        s.malformed.push(("name".into(), value));
-        Ok((input, s))
-    }
-
-    /// { 'name': STRING, '*if': COND }
-    fn dict_parser(input: &'i str) -> IResult<&'i str, Self> {
-        let mut s = Self::default();
-        let name_parser = take_kv("name", qstring).map(|v| s.name = v);
-        let cond_parser = take_cond.map(|v| s.r#if = Some(v));
-        let other = other_key(&["name", "if"]);
-        let malformed = malformed_key(&["name", "if"])
-            .map(|entry| keep(&mut s.malformed, &["if"], entry));
-        let (input, (_, keys)) =
-            take_keyed_dict(alt((name_parser, cond_parser, other, malformed)))
-                .parse(input)?;
+        let (rest, (_, keys)) = take_keyed_dict(alt((
+            take_kv("name", qstring).map(|v| s.name = v),
+            take_cond.map(|v| s.r#if = v),
+            other_key(&mut s.malformed),
+        )))
+        .parse(input)?;
         s.keys = Some(keys);
-        Ok((input, s))
+        Ok((rest, s))
     }
 }
 

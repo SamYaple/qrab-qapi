@@ -1,7 +1,7 @@
 use super::{
     merge::{
-        TRACKED_BOOL_ATTRS, fix_recursive_types, has_feature,
-        materialize_field_history, merge_enum, merge_struct,
+        TRACKED_FLAGS, fix_recursive_types, materialize_history, merge_enum,
+        merge_struct,
     },
     *,
 };
@@ -38,17 +38,21 @@ fn initially_deprecated_members_record_their_first_release() {
         }],
         meta: Metadata::default(),
     };
+    let since_6_1 = [Span { since: (6, 1, 0), until: None }];
     for version in [(6, 1, 0), (8, 0, 0)] {
         merge_struct(&mut registry, "Record", &record, version);
         merge_enum(&mut registry, "Kind", &enumeration, version);
         let UnifiedType::Struct(value) = &registry.types["Record"] else {
             panic!()
         };
-        assert_eq!(value.field_versions["value"].deprecated, Some((6, 1, 0)));
+        assert_eq!(value.field_versions["value"].deprecated_ranges, since_6_1);
         let UnifiedType::Enum(value) = &registry.types["Kind"] else {
             panic!()
         };
-        assert_eq!(value.variant_versions["value"].deprecated, Some((6, 1, 0)));
+        assert_eq!(
+            value.variant_versions["value"].deprecated_ranges,
+            since_6_1
+        );
     }
 }
 
@@ -69,10 +73,11 @@ fn stabilization_clears_latest_type_and_field_feature_metadata() {
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
-    assert!(!has_feature(&value.ir.meta, "unstable"));
-    assert!(!has_feature(&value.ir.fields[0].meta, "unstable"));
+    assert!(!value.ir.meta.has_feature("unstable"));
+    assert!(!value.ir.fields[0].meta.has_feature("unstable"));
     let expected =
-        vec![((6, 0, 0), Some((8, 0, 0))), ((11, 0, 0), Some((12, 0, 0)))];
+        [((6, 0, 0), Some((8, 0, 0))), ((11, 0, 0), Some((12, 0, 0)))]
+            .map(|(since, until)| Span { since, until });
     assert_eq!(value.versions.unstable_ranges, expected);
     assert_eq!(value.field_versions["value"].unstable_ranges, expected);
 }
@@ -96,7 +101,7 @@ fn optional_fields_keep_one_lifetime_when_conditions_change() {
     };
     assert!(value.field_history.is_empty());
     assert_eq!(value.field_versions["value"].since, (1, 0, 0));
-    assert_eq!(condition(&value.ir.fields[0].meta), None);
+    assert_eq!(value.ir.fields[0].meta.condition(), None);
 }
 
 #[test]
@@ -119,7 +124,7 @@ fn conditional_field_presence_preserves_requiredness_and_latest_conditions() {
             (major, 0, 0),
         );
     }
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -143,7 +148,7 @@ fn reintroduced_fields_keep_the_gap_between_lifetimes() {
     for (major, value) in [(1, &present), (2, &absent), (3, &present)] {
         merge_struct(&mut registry, "Record", value, (major, 0, 0));
     }
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -165,7 +170,7 @@ fn field_optionality_changes_preserve_each_wire_contract() {
             (major, 0, 0),
         );
     }
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -190,7 +195,7 @@ fn field_type_history_preserves_arrays_and_does_not_collide_with_real_fields() {
         ]);
         merge_struct(&mut registry, "Record", &value, (major, 0, 0));
     }
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -220,7 +225,7 @@ fn the_earlier_shape_of_a_keyword_field_is_named_without_r_hash() {
             (major, 0, 0),
         );
     }
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -248,7 +253,7 @@ fn field_wire_renames_preserve_original_keys() {
         &record(vec![field("foo_bar", "str", false)]),
         (2, 0, 0),
     );
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
@@ -417,7 +422,7 @@ fn types_that_return_or_change_kind_are_errors() {
 
 #[test]
 fn reintroduced_flags_start_a_new_lifetime() {
-    for flag in TRACKED_BOOL_ATTRS {
+    for flag in TRACKED_FLAGS {
         let mut registry = UnifiedRegistry::default();
         for (major, present) in [(1, true), (2, false), (3, true)] {
             let mut value = Struct {
@@ -426,23 +431,22 @@ fn reintroduced_flags_start_a_new_lifetime() {
                 meta: Metadata::default(),
             };
             if present {
-                value.meta.attributes.push(Attribute::new(flag));
+                value.meta.attributes.push(Attribute::new(flag.as_str()));
             }
             merge_struct(&mut registry, "Example", &value, (major, 0, 0));
         }
         let UnifiedType::Struct(value) = &registry.types["Example"] else {
             panic!()
         };
-        assert_eq!(value.attr_versions[*flag].since, (3, 0, 0), "{flag}");
-        assert_eq!(value.attr_versions[*flag].until, None, "{flag}");
-        let [(name, removed)] = &value.attr_history[..] else {
-            panic!("{flag}: {:?}", value.attr_history)
+        assert!(value.attr_versions.keys().eq([&flag]), "{flag:?}");
+        let [removed, current] = &value.attr_versions[&flag][..] else {
+            panic!("{flag:?}: {:?}", value.attr_versions)
         };
-        assert_eq!(name, flag);
         assert_eq!(
             (removed.since, removed.until),
             ((1, 0, 0), Some((2, 0, 0)))
         );
+        assert_eq!((current.since, current.until), ((3, 0, 0), None));
         assert!(value.flag_enabled(flag, (1, 0, 0)));
         assert!(!value.flag_enabled(flag, (2, 0, 0)));
         assert!(value.flag_enabled(flag, (3, 0, 0)));

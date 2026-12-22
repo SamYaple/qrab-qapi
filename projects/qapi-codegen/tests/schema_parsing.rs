@@ -322,10 +322,12 @@ fn parse_tree(
         for token in schema.iter() {
             match token {
                 QapiSchemaToken::Struct(value) => {
-                    summary.conditional += usize::from(value.r#if.is_some())
+                    summary.conditional +=
+                        usize::from(value.header.r#if.is_some())
                 }
                 QapiSchemaToken::Command(value) => {
-                    summary.conditional += usize::from(value.r#if.is_some())
+                    summary.conditional +=
+                        usize::from(value.header.r#if.is_some())
                 }
                 QapiSchemaToken::Union(value) => {
                     summary.simple_unions +=

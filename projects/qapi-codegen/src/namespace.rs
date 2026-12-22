@@ -26,7 +26,7 @@
 
 use crate::{
     qapi_ir::{
-        Attribute, EnumVariantKind, Metadata, RUNTIME_ITEMS, SchemaItem,
+        EnumVariantKind, Flag, Metadata, RUNTIME_ITEMS, SchemaItem,
         rustify_field, rustify_name, rustify_variant,
     },
     unified::{RegistryError, UnifiedRegistry, UnifiedType, Version},
@@ -113,14 +113,6 @@ pub struct Name {
     pub source: String,
 }
 
-/// The value of `key = "..."` among `meta`'s attributes.
-fn item<'a>(meta: &'a Metadata, key: &str) -> Option<&'a str> {
-    meta.attributes.iter().find_map(|attr| match attr {
-        Attribute::Item { name, value } if name == key => Some(value.as_str()),
-        _ => None,
-    })
-}
-
 /// A merged type's metadata and its QAPI name: the IR keeps the schema's
 /// name where the plan gave the type the plain Rust spelling of it, and a
 /// `name` attribute where it gave another.
@@ -129,7 +121,7 @@ fn meta(value: &UnifiedType) -> (&Metadata, &str) {
         UnifiedType::Enum(value) => (&value.ir.meta, &value.ir.name),
         UnifiedType::Struct(value) => (&value.ir.meta, &value.ir.name),
     };
-    (meta, item(meta, "name").unwrap_or(name))
+    (meta, meta.wire_name(name))
 }
 
 /// The QAPI name of a merged type, command or event, and the kind of
@@ -138,7 +130,7 @@ pub(crate) fn describe(key: &str, value: &UnifiedType) -> String {
     let (meta, wire) = meta(value);
     match meta.schema_item {
         Some(kind) => format!("{} '{wire}'", kind.as_str()),
-        None if meta.attributes.contains(&Attribute::new("union_branch")) => {
+        None if meta.has(Flag::UnionBranch) => {
             format!("the branch enum {key}")
         }
         None => format!("the generated type {key}"),
@@ -150,11 +142,7 @@ fn type_pattern(key: &str, value: &UnifiedType) -> Pattern {
     let (meta, wire) = meta(value);
     match meta.schema_item {
         None => match value {
-            UnifiedType::Enum(_)
-                if meta
-                    .attributes
-                    .contains(&Attribute::new("union_branch")) =>
-            {
+            UnifiedType::Enum(_) if meta.has(Flag::UnionBranch) => {
                 Pattern::Branch
             }
             UnifiedType::Enum(_) => Pattern::ImplicitTag,
@@ -191,13 +179,12 @@ fn member_pattern(
     meta: &Metadata,
     plain: impl Fn(&str) -> String,
 ) -> Pattern {
-    let wire = item(meta, "name").unwrap_or(ir_name);
+    let wire = meta.wire_name(ir_name);
     let legacy = ir_name.rfind("_legacy").max(ir_name.rfind("Legacy"));
     let alt = ir_name.rfind("_alt").max(ir_name.rfind("Alt"));
     if ir_name != wire && (legacy.is_some() || alt.is_some()) {
         if legacy > alt { Pattern::Legacy } else { Pattern::Alt }
-    } else if meta.attributes.contains(&Attribute::new("flatten"))
-        || (ir_name == "r-type" && wire == "type")
+    } else if meta.has(Flag::Flatten) || (ir_name == "r-type" && wire == "type")
     {
         Pattern::Lowering
     } else if plain(wire) != ident {
@@ -296,7 +283,7 @@ pub(crate) fn plan_returns_enums_with(
         if command.returns_history.len() < 2 {
             continue;
         }
-        let wire = item(&command.ir.meta, "name").unwrap_or(key);
+        let wire = command.ir.meta.wire_name(key);
         let name = returns_enum_name(table, protocol, wire, key);
         let holder = registry
             .types
@@ -385,7 +372,7 @@ pub fn inventory(
                         &field.meta,
                         |wire| wire.to_snake_case(),
                     );
-                    let wire = item(&field.meta, "name").unwrap_or(&field.name);
+                    let wire = field.meta.wire_name(&field.name);
                     let source = match value.field_versions.get(&field.name) {
                         Some(range) => format!(
                             "member '{wire}' from {}{}",
@@ -403,7 +390,7 @@ pub fn inventory(
                     inventory.add(&namespace, &ident, pattern, source)?;
                 }
                 if let Some(name) = &value.returns_enum {
-                    let wire = item(&value.ir.meta, "name").unwrap_or(key);
+                    let wire = value.ir.meta.wire_name(key);
                     inventory.add(
                         "items",
                         name,
@@ -436,8 +423,7 @@ pub fn inventory(
                         &variant.meta,
                         |wire| wire.to_pascal_case(),
                     );
-                    let wire =
-                        item(&variant.meta, "name").unwrap_or(&variant.name);
+                    let wire = variant.meta.wire_name(&variant.name);
                     let payload = match &variant.kind {
                         EnumVariantKind::Tuple(ty) => format!(" ({ty})"),
                         EnumVariantKind::Unit => String::new(),

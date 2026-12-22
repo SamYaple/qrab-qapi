@@ -1,8 +1,5 @@
 use super::{
-    merge::{
-        has_feature, materialize_field_history, materialize_variant_history,
-        merge_enum, merge_struct,
-    },
+    merge::{materialize_history, merge_enum, merge_struct},
     *,
 };
 
@@ -37,8 +34,8 @@ fn enum_and_variant_instability_retains_stabilization_gaps() {
         merge_enum(&mut registry, "Example", &value, (major, 0, 0));
     }
     let UnifiedType::Enum(value) = &registry.types["Example"] else { panic!() };
-    assert!(!has_feature(&value.ir.meta, "unstable"));
-    assert!(!has_feature(&value.ir.variants[0].meta, "unstable"));
+    assert!(!value.ir.meta.has_feature("unstable"));
+    assert!(!value.ir.variants[0].meta.has_feature("unstable"));
     for (version, expected) in [
         ((6, 0, 0), true),
         ((8, 0, 0), false),
@@ -71,8 +68,8 @@ fn latest_type_and_variant_conditions_replace_or_clear_old_conditions() {
         .retain(|attr| !matches!(attr, Attribute::Item {name,..} if name == "condition"));
     merge_enum(&mut registry, "Example", &value, (2, 0, 0));
     let UnifiedType::Enum(value) = &registry.types["Example"] else { panic!() };
-    assert_eq!(condition(&value.ir.meta), Some("CONFIG_B"));
-    assert_eq!(condition(&value.ir.variants[0].meta), None);
+    assert_eq!(value.ir.meta.condition(), Some("CONFIG_B"));
+    assert_eq!(value.ir.variants[0].meta.condition(), None);
     let mut value = Struct {
         name: "Record".into(),
         fields: vec![],
@@ -85,7 +82,7 @@ fn latest_type_and_variant_conditions_replace_or_clear_old_conditions() {
     let UnifiedType::Struct(value) = &registry.types["Record"] else {
         panic!()
     };
-    assert_eq!(condition(&value.ir.meta), None);
+    assert_eq!(value.ir.meta.condition(), None);
 }
 
 #[test]
@@ -97,7 +94,7 @@ fn reintroduced_variants_keep_the_gap_between_lifetimes() {
     for (major, value) in [(1, &present), (2, &absent), (3, &present)] {
         merge_enum(&mut registry, "Example", value, (major, 0, 0));
     }
-    materialize_variant_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Enum(value) = &registry.types["Example"] else { panic!() };
     assert_eq!(value.variant_versions["returning"].since, (3, 0, 0));
     assert_eq!(value.variant_history.len(), 1);
@@ -126,8 +123,7 @@ fn payload_history_keeps_each_shape_and_avoids_real_variant_name_collisions() {
         });
         merge_enum(&mut registry, "Example", &input, (major, 0, 0));
     }
-    materialize_variant_history(&mut registry, "QMP").unwrap();
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Enum(value) = &registry.types["Example"] else { panic!() };
     assert_eq!(
         value.variant_history.len(),
@@ -172,8 +168,7 @@ fn wire_renames_with_the_same_rust_name_keep_both_spellings() {
         &enumeration("foo_bar", EnumVariantKind::Unit, false),
         (2, 0, 0),
     );
-    materialize_variant_history(&mut registry, "QMP").unwrap();
-    materialize_field_history(&mut registry, "QMP").unwrap();
+    materialize_history(&mut registry, "QMP").unwrap();
     let UnifiedType::Enum(value) = &registry.types["Example"] else { panic!() };
     assert_eq!(value.variant_versions["foo_bar"].since, (2, 0, 0));
     assert_eq!(value.variant_versions["FooBarLegacy"].until, Some((2, 0, 0)));

@@ -1,11 +1,11 @@
-use super::common::{QapiString, qstring, qtag, take_kv, take_list};
+use super::common::{QapiString, nullable, qstring, qtag, take_kv, take_list};
 use nom::{
     IResult, Parser, branch::alt, combinator::verify, sequence::delimited,
 };
 
 /// Parse an `if` key and its nested configuration expression.
-pub(crate) fn take_cond(input: &str) -> IResult<&str, QapiCond<'_>> {
-    take_kv("if", QapiCond::parse).parse(input)
+pub(crate) fn take_cond(input: &str) -> IResult<&str, Option<QapiCond<'_>>> {
+    take_kv("if", nullable(QapiCond::parse)).parse(input)
 }
 
 /// Holds conditional information about an option, feature, or field.
@@ -35,19 +35,10 @@ impl<'i> QapiCond<'i> {
             ))
             .parse(input);
         }
-        Self::parse_v1(input)
-    }
-
-    pub(crate) fn parse_v1(input: &'i str) -> IResult<&'i str, Self> {
-        let not_parser = take_kv("not", Self::parse);
-        let any_parser = take_kv(
-            "any",
-            verify(take_list(Self::parse), |v: &Vec<_>| !v.is_empty()),
-        );
-        let all_parser = take_kv(
-            "all",
-            verify(take_list(Self::parse), |v: &Vec<_>| !v.is_empty()),
-        );
+        let list = |key| {
+            let conds = take_list(Self::parse);
+            take_kv(key, verify(conds, |conds: &Vec<_>| !conds.is_empty()))
+        };
         alt((
             verify(qstring, |name: &str| {
                 name.as_bytes().first().is_some_and(u8::is_ascii_uppercase)
@@ -61,9 +52,10 @@ impl<'i> QapiCond<'i> {
             delimited(
                 qtag("{"),
                 alt((
-                    all_parser.map(Self::All),
-                    any_parser.map(Self::Any),
-                    not_parser.map(|v| Self::Not(Box::new(v))),
+                    list("all").map(Self::All),
+                    list("any").map(Self::Any),
+                    take_kv("not", Self::parse)
+                        .map(|cond| Self::Not(Box::new(cond))),
                 )),
                 qtag("}"),
             ),
@@ -72,37 +64,17 @@ impl<'i> QapiCond<'i> {
     }
 }
 
-impl<'i> std::fmt::Display for QapiCond<'i> {
+impl std::fmt::Display for QapiCond<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let joined = |conds: &[Self], operator: &str| {
+            let conds: Vec<_> = conds.iter().map(Self::to_string).collect();
+            conds.join(operator)
+        };
         match self {
-            Self::Any(conds) => {
-                write!(f, "(")?;
-                let mut conds_iter = conds.iter();
-                if let Some(first_cond) = conds_iter.next() {
-                    write!(f, "{}", first_cond)?;
-                    for cond in conds_iter {
-                        write!(f, " || {}", cond)?;
-                    }
-                }
-                write!(f, ")")
-            }
-            Self::All(conds) => {
-                write!(f, "(")?;
-                let mut conds_iter = conds.iter();
-                if let Some(first_cond) = conds_iter.next() {
-                    write!(f, "{}", first_cond)?;
-                    for cond in conds_iter {
-                        write!(f, " && {}", cond)?;
-                    }
-                }
-                write!(f, ")")
-            }
-            Self::Not(cond) => {
-                write!(f, "!{}", cond)
-            }
-            Self::ConfigName(name) => {
-                write!(f, "{}", name)
-            }
+            Self::Any(conds) => write!(f, "({})", joined(conds, " || ")),
+            Self::All(conds) => write!(f, "({})", joined(conds, " && ")),
+            Self::Not(cond) => write!(f, "!{cond}"),
+            Self::ConfigName(name) => write!(f, "{name}"),
         }
     }
 }

@@ -34,8 +34,9 @@ pub use error::{
     Construct, Crash, GenerateError, NameRule, RegistryError, SchemaError,
     SchemaErrorKind, Shape, Warning, WarningKind,
 };
-pub(crate) use error::{SchemaContext, SchemaResult, definition, require};
-pub(crate) use merge::has_feature;
+pub(crate) use error::{
+    SchemaContext, SchemaResult, definition, require, unsupported,
+};
 #[doc(hidden)]
 pub use registry::{build_qga_registry, build_qmp_registry};
 
@@ -57,20 +58,15 @@ pub(crate) enum TypeCategory {
 
 /// Determine the category of a unified type by inspecting its IR attributes.
 pub(crate) fn classify_type(ut: &UnifiedType) -> TypeCategory {
-    let attrs = match ut {
-        UnifiedType::Struct(us) => &us.ir.meta.attributes,
-        UnifiedType::Enum(_) => return TypeCategory::DataType,
-    };
-    for attr in attrs {
-        match attr {
-            Attribute::Unit(n) if n == "command" => {
-                return TypeCategory::Command;
-            }
-            Attribute::Unit(n) if n == "event" => return TypeCategory::Event,
-            _ => {}
+    match ut {
+        UnifiedType::Struct(us) if us.ir.meta.has(Flag::Command) => {
+            TypeCategory::Command
         }
+        UnifiedType::Struct(us) if us.ir.meta.has(Flag::Event) => {
+            TypeCategory::Event
+        }
+        _ => TypeCategory::DataType,
     }
-    TypeCategory::DataType
 }
 
 fn clean_doc(doc: &str) -> Option<String> {
@@ -107,9 +103,44 @@ fn merge_docs_from(dst: &mut Metadata, src: &Metadata) {
     merge_doc_from(&mut dst.schema_doc, src.schema_doc.as_deref());
 }
 
-/// The merged releases that have a type, field, variant or flag, and those
-/// that mark it deprecated or unstable. A range is a first release and an
-/// exclusive end, the first release without it.
+/// A run of merged releases.
+#[doc(hidden)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Span {
+    /// The first release of the run.
+    pub since: Version,
+    /// The first release after the run, or `None` while the newest merged
+    /// release is in it.
+    pub until: Option<Version>,
+}
+
+impl Span {
+    pub(crate) fn contains(self, version: Version) -> bool {
+        self.since <= version && self.until.is_none_or(|until| version < until)
+    }
+
+    /// The attribute `name(added = "...", removed = "...")` of the run, or
+    /// `name` alone without both: `added` is left out of a run that does not
+    /// start after `start`, and `removed` of one that has no end.
+    fn attribute(self, name: &str, start: Option<Version>) -> Attribute {
+        let mut inner = Vec::new();
+        if Some(self.since) > start {
+            inner.push(Attribute::with_value("added", version_str(self.since)));
+        }
+        if let Some(until) = self.until {
+            inner.push(Attribute::with_value("removed", version_str(until)));
+        }
+        if inner.is_empty() {
+            Attribute::new(name)
+        } else {
+            Attribute::nested(name, inner)
+        }
+    }
+}
+
+/// The merged releases that have a type, field or variant, and the runs of
+/// them that mark it deprecated or unstable. The last run of a mark stays
+/// open where the item itself ends first.
 #[doc(hidden)]
 #[derive(Debug, Clone)]
 pub struct VersionRange {
@@ -118,46 +149,30 @@ pub struct VersionRange {
     /// The first merged release after `since` without the item, or `None`
     /// while the newest merged release has it.
     pub until: Option<Version>,
-    /// The first release that marks the item deprecated;
-    /// `deprecated_ranges` has each deprecation.
-    pub deprecated: Option<Version>,
-    /// Each run of releases that marks the item deprecated, as `since` and
-    /// exclusive `until`.
-    pub deprecated_ranges: Vec<(Version, Option<Version>)>,
-    /// The first release that marks the item unstable; `unstable_ranges`
-    /// has each instability, stabilization gaps included.
-    pub unstable: Option<Version>,
-    /// Each run of releases that marks the item unstable, as `since` and
-    /// exclusive `until`.
-    pub unstable_ranges: Vec<(Version, Option<Version>)>,
-    /// Each run of releases in which a field is its union's discriminator,
-    /// as `since` and exclusive `until`: `CpuInfoFast.arch` is in 2.12, and
-    /// `target` from 3.0, while `arch` lasts until 6.0.
-    pub discriminator_ranges: Vec<(Version, Option<Version>)>,
+    /// Each run of releases that marks the item deprecated.
+    pub deprecated_ranges: Vec<Span>,
+    /// Each run of releases that marks the item unstable.
+    pub unstable_ranges: Vec<Span>,
+    /// Each run of releases in which a field is its union's discriminator:
+    /// `CpuInfoFast.arch` is in 2.12, and `target` from 3.0, while `arch`
+    /// lasts until 6.0.
+    pub discriminator_ranges: Vec<Span>,
 }
 
-/// Whether `ranges` cover `version`.
+/// Whether `runs` cover `version`.
 #[cfg(test)]
-fn in_ranges(ranges: &[(Version, Option<Version>)], version: Version) -> bool {
-    ranges.iter().any(|(since, until)| {
-        version >= *since && until.is_none_or(|end| version < end)
-    })
+fn in_runs(runs: &[Span], version: Version) -> bool {
+    runs.iter().any(|run| run.contains(version))
 }
 
-/// Record whether a feature applies in `version`, the next merged release.
-fn track_feature(
-    first: &mut Option<Version>,
-    ranges: &mut Vec<(Version, Option<Version>)>,
-    present: bool,
-    version: Version,
-) {
-    if present {
-        first.get_or_insert(version);
-        if ranges.last().is_none_or(|(_, until)| until.is_some()) {
-            ranges.push((version, None));
-        }
-    } else if let Some((_, until)) = ranges.last_mut() {
-        until.get_or_insert(version);
+/// Record whether an item has a mark in `version`, the next merged release:
+/// one that it has continues its last run or starts another, and one that it
+/// lacks ends its run.
+fn track(runs: &mut Vec<Span>, present: bool, version: Version) {
+    match runs.last_mut().filter(|run| run.until.is_none()) {
+        None if present => runs.push(Span { since: version, until: None }),
+        Some(run) if !present => run.until = Some(version),
+        _ => {}
     }
 }
 
@@ -166,57 +181,45 @@ impl VersionRange {
         Self {
             since,
             until: None,
-            deprecated: None,
             deprecated_ranges: Vec::new(),
-            unstable: None,
             unstable_ranges: Vec::new(),
             discriminator_ranges: Vec::new(),
         }
     }
 
+    /// The releases that have the item.
+    pub(crate) fn span(&self) -> Span {
+        Span { since: self.since, until: self.until }
+    }
+
     /// Whether the deprecated feature applies in a particular release.
     #[cfg(test)]
     pub(crate) fn is_deprecated(&self, version: Version) -> bool {
-        in_ranges(&self.deprecated_ranges, version)
+        in_runs(&self.deprecated_ranges, version)
     }
 
     /// Whether the unstable feature applies in a particular release.
     #[cfg(test)]
     pub(crate) fn is_unstable(&self, version: Version) -> bool {
-        in_ranges(&self.unstable_ranges, version)
+        in_runs(&self.unstable_ranges, version)
     }
 
     /// Whether a field is its union's discriminator in a particular release.
     #[cfg(test)]
     pub(crate) fn is_discriminator(&self, version: Version) -> bool {
-        in_ranges(&self.discriminator_ranges, version)
+        in_runs(&self.discriminator_ranges, version)
     }
 
     /// Record the features of `version`, the next merged release, and
     /// whether it makes the field its union's discriminator.
     fn track_features(&mut self, meta: &Metadata, version: Version) {
-        let discriminator =
-            meta.attributes.contains(&Attribute::new("discriminator"));
-        track_feature(
-            &mut None,
-            &mut self.discriminator_ranges,
-            discriminator,
-            version,
-        );
-        let deprecated = has_feature(meta, "deprecated");
-        track_feature(
-            &mut self.deprecated,
-            &mut self.deprecated_ranges,
-            deprecated,
-            version,
-        );
-        let unstable = has_feature(meta, "unstable");
-        track_feature(
-            &mut self.unstable,
-            &mut self.unstable_ranges,
-            unstable,
-            version,
-        );
+        for (runs, present) in [
+            (&mut self.discriminator_ranges, meta.has(Flag::Discriminator)),
+            (&mut self.deprecated_ranges, meta.has_feature("deprecated")),
+            (&mut self.unstable_ranges, meta.has_feature("unstable")),
+        ] {
+            track(runs, present, version);
+        }
     }
 }
 
@@ -256,12 +259,10 @@ pub struct UnifiedStruct {
     /// The earlier types, optionality and wire spellings of fields, with
     /// their releases, from which the `…_legacy` fields of `ir` are made.
     pub field_history: Vec<(StructField, VersionRange)>,
-    /// The newest run of releases of each flag that the struct has had:
-    /// `allow_oob`, `allow_preconfig`, `no_success_response` and
+    /// The runs of releases, in release order, of each flag that the struct
+    /// has had: `allow_oob`, `allow_preconfig`, `no_success_response` and
     /// `simple_union`.
-    pub attr_versions: BTreeMap<String, VersionRange>,
-    /// The earlier runs of flags that a later release sets again.
-    pub attr_history: Vec<(String, VersionRange)>,
+    pub attr_versions: BTreeMap<Flag, Vec<Span>>,
     /// A command's return types in release order, each with the first merged
     /// release that returns that Rust type, or for a type that coalescing
     /// moved, the first release from which the type is its predecessor on
@@ -283,37 +284,16 @@ pub struct UnifiedStruct {
 }
 
 impl UnifiedStruct {
-    /// Whether a flag of `attr_versions` is set in `version`, in its newest
-    /// run or an earlier one.
+    /// Whether a flag of `attr_versions` is set in `version`.
     #[cfg(test)]
-    pub(crate) fn flag_enabled(&self, name: &str, version: Version) -> bool {
-        self.attr_versions
-            .get(name)
-            .into_iter()
-            .chain(
-                self.attr_history.iter().filter_map(|(flag, range)| {
-                    (flag == name).then_some(range)
-                }),
-            )
-            .any(|range| {
-                version >= range.since
-                    && range.until.is_none_or(|until| version < until)
-            })
+    pub(crate) fn flag_enabled(&self, flag: Flag, version: Version) -> bool {
+        self.attr_versions.get(&flag).is_some_and(|runs| in_runs(runs, version))
     }
 
     /// The Rust type that a command returns in the newest merged release.
     pub fn returns(&self) -> Option<&str> {
-        returns_attr(&self.ir.meta)
+        self.ir.meta.returns()
     }
-}
-
-fn returns_attr(meta: &Metadata) -> Option<&str> {
-    meta.attributes.iter().find_map(|a| match a {
-        Attribute::Item { name, value } if name == "returns" => {
-            Some(value.as_str())
-        }
-        _ => None,
-    })
 }
 
 /// A command's return type changed: the newest version is authoritative,
@@ -323,7 +303,7 @@ fn merge_returns(
     new_meta: &Metadata,
     version: Version,
 ) {
-    let Some(new) = returns_attr(new_meta) else {
+    let Some(new) = new_meta.returns() else {
         return;
     };
     if existing.returns_history.last().map(|(_, r)| r.as_str()) != Some(new) {
@@ -332,12 +312,8 @@ fn merge_returns(
     existing.ir.meta.qapi_returns.clone_from(&new_meta.qapi_returns);
     // A struct first seen as plain data gains `returns` through the
     // ordinary attribute union, keeping attribute order stable.
-    for attr in &mut existing.ir.meta.attributes {
-        if let Attribute::Item { name, value } = attr
-            && name == "returns"
-        {
-            *value = new.to_owned();
-        }
+    if existing.returns().is_some() {
+        existing.ir.meta.set_returns(new);
     }
 }
 
@@ -368,82 +344,13 @@ pub struct UnifiedRegistry {
     pub coalesced: Vec<(String, String, String, Version)>,
 }
 
-/// Return true when two attributes represent the "same" directive. For
-/// directive attributes that can only appear once per item (all but `List`)
-/// same means "same name/key". For `List` attributes we compare by
-/// structural equality since a list may carry multiple semantically distinct
-/// bundles (e.g. multiple feature markers). Used to dedupe attribute sets
-/// while merging struct metadata across versions.
-fn attrs_equivalent(a: &Attribute, b: &Attribute) -> bool {
-    match (a, b) {
-        (Attribute::Unit(a), Attribute::Unit(b)) => a == b,
-        (Attribute::Item { name: a, .. }, Attribute::Item { name: b, .. }) => {
-            a == b
-        }
-        (Attribute::List(a), Attribute::List(b)) => a == b,
-        _ => false,
-    }
-}
-
-fn condition(meta: &Metadata) -> Option<&str> {
-    meta.attributes.iter().find_map(|attr| match attr {
-        Attribute::Item { name, value } if name == "condition" => {
-            Some(value.as_str())
-        }
-        _ => None,
-    })
-}
-
 // Conditions, deprecation and instability describe the newest declaration,
 // not their historical union.
 fn refresh_current_attributes(existing: &mut Metadata, latest: &Metadata) {
-    existing.attributes.retain(|attr| !lifecycle_feature(attr));
-    existing.attributes.extend(
-        latest
-            .attributes
-            .iter()
-            .filter(|attr| lifecycle_feature(attr))
-            .cloned(),
-    );
-    if condition(existing) == condition(latest) {
-        return;
-    }
-    existing
-        .attributes
-        .retain(|attr| !matches!(attr, Attribute::Item { name, .. } if name == "condition"));
-    if let Some(value) = condition(latest) {
-        existing.attributes.push(Attribute::with_value("condition", value));
-    }
-}
-
-/// A QAPI feature, as a list of `feature` and its own `condition`.
-fn feature(attr: &Attribute) -> bool {
-    matches!(attr, Attribute::List(items)
-        if matches!(items.first(), Some(Attribute::Item { name, .. }) if name == "feature"))
-}
-
-/// A `deprecated` or `unstable` feature, whose ranges the merge tracks.
-fn lifecycle_feature(attr: &Attribute) -> bool {
-    match attr {
-        Attribute::Item { name, value } => {
-            name == "feature" && (value == "deprecated" || value == "unstable")
-        }
-        Attribute::List(values) => values.iter().any(lifecycle_feature),
-        _ => false,
-    }
-}
-
-fn unstable_attributes(
-    versions: &VersionRange,
-) -> impl Iterator<Item = Attribute> + '_ {
-    versions.unstable_ranges.iter().map(|(since, until)| {
-        let mut attrs =
-            vec![Attribute::with_value("added", version_str(*since))];
-        if let Some(until) = until {
-            attrs.push(Attribute::with_value("removed", version_str(*until)));
-        }
-        Attribute::nested("unstable", attrs)
-    })
+    existing.replace_features(latest, |feature| {
+        matches!(feature, "deprecated" | "unstable")
+    });
+    existing.refresh_condition(latest);
 }
 
 /// Merge command-specific attributes (command, returns, allow_oob, etc.) from
@@ -451,59 +358,27 @@ fn unstable_attributes(
 /// entry is the command's, so its features are the command's: those of the
 /// data struct, which describe the type, do not carry over.
 fn merge_command_attrs_onto(source: &Struct, target: &mut Struct) {
-    target.meta.attributes.retain(|attr| !feature(attr));
-    target.meta.attributes.extend(
-        source.meta.attributes.iter().filter(|attr| feature(attr)).cloned(),
-    );
+    let (name, source, target) = (&source.name, &source.meta, &mut target.meta);
+    target.replace_features(source, |_| true);
     // The argument struct's QAPI name is not the command's wire name.
     // Preserve the command spelling when the two share a Rust identifier.
-    target.meta.attributes.retain(
-        |attr| !matches!(attr, Attribute::Item { name, .. } if name == "name"),
-    );
-    target
-        .meta
-        .attributes
-        .push(Attribute::with_value("name", source.name.clone()));
-    target.meta.schema_item =
-        source.meta.schema_item.or(target.meta.schema_item);
-    merge_doc_from(
-        &mut target.meta.schema_doc,
-        source.meta.schema_doc.as_deref(),
-    );
-    for attr in &source.meta.attributes {
-        match attr {
-            Attribute::Unit(n)
-                if n == "command"
-                    || n == "allow_oob"
-                    || n == "allow_preconfig"
-                    || n == "no_success_response" =>
-            {
-                if !target.meta.attributes.contains(attr) {
-                    target.meta.attributes.push(attr.clone());
-                }
-            }
-            Attribute::Item { name, .. }
-                if name == "returns"
-                    && !target.meta.attributes.iter().any(
-                        |a| matches!(a, Attribute::Item { name: n, .. } if n == "returns"),
-                    ) =>
-            {
-                target.meta.attributes.push(attr.clone());
-                target
-                    .meta
-                    .qapi_returns
-                    .clone_from(&source.meta.qapi_returns);
-            }
-            _ => {}
-        }
-    }
-    if !target
-        .meta
-        .attributes
-        .iter()
-        .any(|a| matches!(a, Attribute::Unit(n) if n == "command"))
+    target.set_wire_name(name);
+    target.schema_item = source.schema_item.or(target.schema_item);
+    merge_doc_from(&mut target.schema_doc, source.schema_doc.as_deref());
+    target.set(Flag::Command);
+    // Two commands of one Rust name can take the same struct, whose return
+    // type is then that of the first.
+    if target.returns().is_none()
+        && let Some(returns) = source.returns()
     {
-        target.meta.attributes.push(Attribute::new("command"));
+        target.set_returns(returns);
+        target.qapi_returns.clone_from(&source.qapi_returns);
+    }
+    for flag in [Flag::AllowOob, Flag::AllowPreconfig, Flag::NoSuccessResponse]
+    {
+        if source.has(flag) {
+            target.set(flag);
+        }
     }
 }
 
