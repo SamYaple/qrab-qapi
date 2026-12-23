@@ -64,8 +64,12 @@ use crate::support::Version;
 use proc_macro2::Span;
 use syn::{
     Expr, ExprLit, Ident, Lit, LitStr, MacroDelimiter, Meta, MetaList,
-    MetaNameValue, Path, Token, ext::IdentExt, parenthesized,
-    parse::ParseStream, punctuated::Punctuated, spanned::Spanned,
+    MetaNameValue, Path, Token, Type,
+    ext::IdentExt,
+    parenthesized,
+    parse::{Parse, ParseStream},
+    punctuated::Punctuated,
+    spanned::Spanned,
 };
 
 /// The lifetime of a flag such as `unstable`: from `added` (or the start)
@@ -86,21 +90,40 @@ pub(crate) struct Deprecation {
     pub(crate) removed: Option<Version>,
 }
 
-/// The keys of a type. A flag holds the span of its key.
+/// A type from a release on, `key(added = "V", value = "Type")`: the one that
+/// a struct is an `alias` of, or a return type in the history of a command.
+pub(crate) struct TypeSince {
+    /// The key, for errors.
+    pub(crate) span: Span,
+    pub(crate) added: Version,
+    pub(crate) value: LitStr,
+}
+
+/// The keys that a type and its members both take.
 #[derive(Default)]
-pub(crate) struct TypeAttrs {
-    pub(crate) name: Option<LitStr>,
+pub(crate) struct CommonAttrs {
     pub(crate) since: Option<Version>,
     pub(crate) until: Option<Version>,
     pub(crate) deprecated: Vec<Deprecation>,
-    pub(crate) unstable: Vec<AttrRange>,
     pub(crate) condition: Option<String>,
-    pub(crate) features: Vec<String>,
+    /// `feature = "deprecated"` and `feature = "unstable"`.
+    pub(crate) deprecated_feature: bool,
+    pub(crate) unstable_feature: bool,
+    /// Where `added` and `removed` were given, for their errors.
+    added_span: Option<Span>,
+    removed_span: Option<Span>,
+}
+
+/// The keys of a type. A flag holds the span of its key.
+#[derive(Default)]
+pub(crate) struct TypeAttrs {
+    pub(crate) common: CommonAttrs,
+    pub(crate) name: Option<LitStr>,
+    pub(crate) unstable: Vec<AttrRange>,
     pub(crate) returns: Option<LitStr>,
-    pub(crate) returns_history: Vec<(Version, LitStr)>,
+    pub(crate) returns_history: Vec<TypeSince>,
     pub(crate) returns_enum: Option<LitStr>,
-    /// `alias(added = "V", value = "Type")`, with the span of its key.
-    pub(crate) alias: Option<(Version, LitStr, Span)>,
+    pub(crate) alias: Option<TypeSince>,
     pub(crate) allow_oob: Vec<AttrRange>,
     pub(crate) allow_preconfig: Vec<AttrRange>,
     pub(crate) no_success_response: Vec<AttrRange>,
@@ -108,18 +131,13 @@ pub(crate) struct TypeAttrs {
     pub(crate) event: Option<Span>,
     pub(crate) union_branch: Option<Span>,
     pub(crate) simple_union: Vec<AttrRange>,
-    spans: LifetimeSpans,
 }
 
 /// The keys of a member of a type.
 #[derive(Default)]
 pub(crate) struct ItemAttrs {
+    pub(crate) common: CommonAttrs,
     pub(crate) name: Option<String>,
-    pub(crate) since: Option<Version>,
-    pub(crate) until: Option<Version>,
-    pub(crate) deprecated: Vec<Deprecation>,
-    pub(crate) condition: Option<String>,
-    pub(crate) features: Vec<String>,
     /// The flags of a field, each the span of its key.
     pub(crate) flatten: Option<Span>,
     /// The runs of releases in which the field is its union's
@@ -127,21 +145,9 @@ pub(crate) struct ItemAttrs {
     pub(crate) discriminator: Vec<AttrRange>,
     pub(crate) union_field: Option<Span>,
     pub(crate) required: Option<Span>,
-    spans: LifetimeSpans,
-}
-
-/// Where `added` and `removed` were given, for their errors.
-#[derive(Default)]
-struct LifetimeSpans {
-    added: Option<Span>,
-    removed: Option<Span>,
 }
 
 impl ItemAttrs {
-    pub(crate) fn has_feature(&self, name: &str) -> bool {
-        self.features.iter().any(|feature| feature == name)
-    }
-
     /// The first key that only a struct field takes, for a variant's error.
     pub(crate) fn field_key(&self) -> Option<(Span, &'static str)> {
         [
@@ -159,39 +165,151 @@ impl ItemAttrs {
 }
 
 /// The comma-separated items of a `#[qapi(...)]` attribute or a nested list.
-pub(crate) type MetaArgs = Punctuated<Meta, Token![,]>;
+pub(crate) type Items = Punctuated<Item, Token![,]>;
 
-/// Parse comma-separated attribute items. Unlike `Meta`'s own parser, this
-/// reads a Rust keyword as a key, so that one such as `if` is reported as an
-/// unknown key rather than a syntax error.
-pub(crate) fn parse_items(input: ParseStream) -> syn::Result<MetaArgs> {
-    Punctuated::parse_terminated_with(input, parse_item)
+pub(crate) fn parse_items(input: ParseStream) -> syn::Result<Items> {
+    Punctuated::parse_terminated(input)
 }
 
-fn parse_item(input: ParseStream) -> syn::Result<Meta> {
-    let path = Path::from(Ident::parse_any(input)?);
-    if input.peek(Token![=]) {
-        Ok(Meta::NameValue(MetaNameValue {
-            path,
-            eq_token: input.parse()?,
-            value: input.parse()?,
-        }))
-    } else if input.peek(syn::token::Paren) {
-        let content;
-        let paren = parenthesized!(content in input);
-        Ok(Meta::List(MetaList {
-            path,
-            delimiter: MacroDelimiter::Paren(paren),
-            tokens: content.parse()?,
-        }))
-    } else {
-        Ok(Meta::Path(path))
+/// An item of a `#[qapi(...)]` attribute or a nested list.
+pub(crate) struct Item {
+    /// The key as written, but for the `r#` of a raw identifier.
+    key: String,
+    meta: Meta,
+}
+
+impl Parse for Item {
+    /// Unlike `Meta`'s own parser, this reads a Rust keyword as a key, so
+    /// that one such as `if` is reported as an unknown key rather than a
+    /// syntax error.
+    fn parse(input: ParseStream) -> syn::Result<Self> {
+        let ident = Ident::parse_any(input)?;
+        let key = ident.unraw().to_string();
+        let path = Path::from(ident);
+        let meta = if input.peek(Token![=]) {
+            Meta::NameValue(MetaNameValue {
+                path,
+                eq_token: input.parse()?,
+                value: input.parse()?,
+            })
+        } else if input.peek(syn::token::Paren) {
+            let content;
+            let paren = parenthesized!(content in input);
+            Meta::List(MetaList {
+                path,
+                delimiter: MacroDelimiter::Paren(paren),
+                tokens: content.parse()?,
+            })
+        } else {
+            Meta::Path(path)
+        };
+        Ok(Self { key, meta })
     }
 }
 
-/// The items of a list such as `qapi(...)` or `allow_oob(...)`.
-pub(crate) fn list_items(list: &MetaList) -> syn::Result<MetaArgs> {
-    list.parse_args_with(parse_items)
+impl Item {
+    fn key_span(&self) -> Span {
+        self.meta.path().span()
+    }
+
+    fn unknown(&self) -> syn::Error {
+        syn::Error::new_spanned(
+            self.meta.path(),
+            format!("qapi: unknown key `{}`", self.key),
+        )
+    }
+
+    /// Store the value of a key that may appear only once.
+    fn once<T>(&self, slot: &mut Option<T>, value: T) -> syn::Result<()> {
+        if slot.is_some() {
+            return Err(syn::Error::new_spanned(
+                self.meta.path(),
+                format!("qapi: duplicate key `{}`", self.key),
+            ));
+        }
+        *slot = Some(value);
+        Ok(())
+    }
+
+    /// Set a bare flag, such as `union_branch`, that may appear only once.
+    fn once_flag(&self, slot: &mut Option<Span>) -> syn::Result<()> {
+        if !matches!(self.meta, Meta::Path(_)) {
+            return Err(syn::Error::new_spanned(
+                &self.meta,
+                format!("qapi: `{}` takes no value", self.key),
+            ));
+        }
+        self.once(slot, self.key_span())
+    }
+
+    /// The string literal of `key = "value"`.
+    fn text(&self) -> syn::Result<&LitStr> {
+        match &self.meta {
+            Meta::NameValue(MetaNameValue {
+                value: Expr::Lit(ExprLit { lit: Lit::Str(text), .. }),
+                ..
+            }) if text.suffix().is_empty() => Ok(text),
+            Meta::NameValue(nv) => Err(syn::Error::new_spanned(
+                &nv.value,
+                format!("qapi: `{}` takes a string literal", self.key),
+            )),
+            meta => Err(syn::Error::new_spanned(
+                meta,
+                format!("qapi: expected `{} = \"...\"`", self.key),
+            )),
+        }
+    }
+
+    /// The string literal of a key whose value, `what` in the error, must
+    /// not be empty.
+    fn nonempty_text(&self, what: &str) -> syn::Result<&LitStr> {
+        let text = self.text()?;
+        if text.value().is_empty() {
+            return Err(syn::Error::new_spanned(
+                text,
+                format!("qapi: {what} must not be empty"),
+            ));
+        }
+        Ok(text)
+    }
+
+    /// The version of `key = "MAJOR.MINOR.PATCH"`.
+    fn version(&self) -> syn::Result<Version> {
+        let text = self.text()?;
+        Version::parse(&text.value()).ok_or_else(|| {
+            syn::Error::new_spanned(
+                text,
+                format!(
+                    "qapi: `{}` must be a QEMU version such as \"9.2.0\"",
+                    self.key
+                ),
+            )
+        })
+    }
+
+    /// The items of `key(...)`.
+    fn items(&self) -> syn::Result<Items> {
+        match &self.meta {
+            Meta::List(list) => list.parse_args_with(parse_items),
+            meta => Err(syn::Error::new_spanned(
+                meta,
+                format!("qapi: expected `{}(...)`", self.key),
+            )),
+        }
+    }
+
+    /// The error of a `key(...)` that lacks the keys `what`.
+    fn needs(&self, what: &str) -> syn::Error {
+        syn::Error::new_spanned(
+            &self.meta,
+            format!("qapi: `{}(...)` needs {what}", self.key),
+        )
+    }
+}
+
+/// Whether the attribute is `qapi`, alone or under a path.
+pub(crate) fn is_qapi(attr: &syn::Attribute) -> bool {
+    attr.path().segments.last().is_some_and(|last| last.ident == "qapi")
 }
 
 /// The `#[qapi(...)]` attributes among `attrs`, parsed into their items.
@@ -200,144 +318,22 @@ pub(crate) fn list_items(list: &MetaList) -> syn::Result<MetaArgs> {
 /// attribute, or on a member an attribute that nothing reads.
 pub(crate) fn qapi_attr_items(
     attrs: &[syn::Attribute],
-) -> impl Iterator<Item = syn::Result<MetaArgs>> + '_ {
-    attrs
-        .iter()
-        .filter(|attr| {
-            attr.path().segments.last().is_some_and(|last| last.ident == "qapi")
-        })
-        .map(|attr| match &attr.meta {
-            _ if !attr.path().is_ident("qapi") => Err(syn::Error::new_spanned(
-                attr.path(),
-                "qapi: write the keys of a type or member as `#[qapi(...)]`",
-            )),
-            Meta::List(list)
-                if matches!(list.delimiter, MacroDelimiter::Paren(_)) =>
-            {
-                list_items(list)
-            }
-            meta => Err(syn::Error::new_spanned(
-                meta,
-                "qapi: expected `#[qapi(key = \"value\", ...)]`",
-            )),
-        })
-}
-
-/// The key of an attribute item, as written (`if` included).
-fn key(meta: &Meta) -> syn::Result<String> {
-    meta.path().get_ident().map(|ident| ident.unraw().to_string()).ok_or_else(
-        || syn::Error::new_spanned(meta.path(), "qapi: expected a key"),
-    )
-}
-
-fn unknown(meta: &Meta, key: &str) -> syn::Error {
-    syn::Error::new_spanned(meta.path(), format!("qapi: unknown key `{key}`"))
-}
-
-/// Store the value of a key that may appear only once.
-fn once<T>(slot: &mut Option<T>, meta: &Meta, value: T) -> syn::Result<()> {
-    if slot.is_some() {
-        return Err(duplicate(meta));
-    }
-    *slot = Some(value);
-    Ok(())
-}
-
-/// Set a bare flag that may appear only once.
-fn once_flag(
-    slot: &mut Option<Span>,
-    meta: &Meta,
-    key: &str,
-) -> syn::Result<()> {
-    flag(meta, key)?;
-    once(slot, meta, meta.path().span())
-}
-
-fn duplicate(meta: &Meta) -> syn::Error {
-    let key = meta.path().get_ident().map(|ident| ident.unraw().to_string());
-    syn::Error::new_spanned(
-        meta.path(),
-        format!("qapi: duplicate key `{}`", key.unwrap_or_default()),
-    )
-}
-
-/// The string literal of `key = "value"`.
-fn lit_str<'a>(meta: &'a Meta, key: &str) -> syn::Result<&'a LitStr> {
-    match meta {
-        Meta::NameValue(MetaNameValue {
-            value: Expr::Lit(ExprLit { lit: Lit::Str(text), .. }),
-            ..
-        }) if text.suffix().is_empty() => Ok(text),
-        Meta::NameValue(nv) => Err(syn::Error::new_spanned(
-            &nv.value,
-            format!("qapi: `{key}` takes a string literal"),
+) -> impl Iterator<Item = syn::Result<Items>> + '_ {
+    attrs.iter().filter(|attr| is_qapi(attr)).map(|attr| match &attr.meta {
+        _ if !attr.path().is_ident("qapi") => Err(syn::Error::new_spanned(
+            attr.path(),
+            "qapi: write the keys of a type or member as `#[qapi(...)]`",
         )),
-        _ => Err(syn::Error::new_spanned(
+        Meta::List(list)
+            if matches!(list.delimiter, MacroDelimiter::Paren(_)) =>
+        {
+            list.parse_args_with(parse_items)
+        }
+        meta => Err(syn::Error::new_spanned(
             meta,
-            format!("qapi: expected `{key} = \"...\"`"),
+            "qapi: expected `#[qapi(key = \"value\", ...)]`",
         )),
-    }
-}
-
-/// The string of a type's `name = "..."`, which must not be empty. A member
-/// may have an empty name, as the legacy enum member `''` of old schemas.
-fn type_name(meta: &Meta) -> syn::Result<&LitStr> {
-    let text = lit_str(meta, "name")?;
-    if text.value().is_empty() {
-        return Err(syn::Error::new_spanned(
-            text,
-            "qapi: the `name` of a type must not be empty",
-        ));
-    }
-    Ok(text)
-}
-
-/// The build condition of `condition = "..."`, which must not be empty.
-fn condition(meta: &Meta) -> syn::Result<String> {
-    let text = lit_str(meta, "condition")?;
-    if text.value().is_empty() {
-        return Err(syn::Error::new_spanned(
-            text,
-            "qapi: a `condition` must not be empty",
-        ));
-    }
-    Ok(text.value())
-}
-
-/// The version of `key = "MAJOR.MINOR.PATCH"`.
-fn version(meta: &Meta, key: &str) -> syn::Result<Version> {
-    let text = lit_str(meta, key)?;
-    Version::parse(&text.value()).ok_or_else(|| {
-        syn::Error::new_spanned(
-            text,
-            format!("qapi: `{key}` must be a QEMU version such as \"9.2.0\""),
-        )
     })
-}
-
-/// A bare flag such as `union_branch`.
-fn flag(meta: &Meta, key: &str) -> syn::Result<()> {
-    match meta {
-        Meta::Path(_) => Ok(()),
-        _ => Err(syn::Error::new_spanned(
-            meta,
-            format!("qapi: `{key}` takes no value"),
-        )),
-    }
-}
-
-/// The items of `key(...)`.
-fn nested<'a>(
-    meta: &'a Meta,
-    key: &str,
-) -> syn::Result<(&'a MetaList, MetaArgs)> {
-    match meta {
-        Meta::List(list) => Ok((list, list_items(list)?)),
-        _ => Err(syn::Error::new_spanned(
-            meta,
-            format!("qapi: expected `{key}(...)`"),
-        )),
-    }
 }
 
 /// An error at `removed` unless it is later than `added`.
@@ -359,138 +355,191 @@ fn check_order(
     Ok(())
 }
 
-/// Parse `key(added = "X", removed = "Y")`; either bound may be left out,
-/// but not both.
-fn parse_attr_range(meta: &Meta, key: &str) -> syn::Result<AttrRange> {
-    let (list, items) = nested(meta, key)?;
-    let mut range =
-        AttrRange { span: meta.path().span(), added: None, removed: None };
-    let mut removed_span = None;
-    for item in &items {
-        match self::key(item)?.as_str() {
-            "added" => once(&mut range.added, item, version(item, "added")?)?,
-            "removed" => {
-                once(&mut range.removed, item, version(item, "removed")?)?;
-                removed_span = Some(item.span());
+impl AttrRange {
+    /// Parse `key(added = "X", removed = "Y")`; either bound, or both, may
+    /// be left out.
+    fn parse_bounds(item: &Item) -> syn::Result<Self> {
+        let mut range =
+            Self { span: item.key_span(), added: None, removed: None };
+        let mut removed_span = None;
+        for bound in &item.items()? {
+            match bound.key.as_str() {
+                "added" => bound.once(&mut range.added, bound.version()?)?,
+                "removed" => {
+                    bound.once(&mut range.removed, bound.version()?)?;
+                    removed_span = Some(bound.meta.span());
+                }
+                _ => return Err(bound.unknown()),
             }
-            other => return Err(unknown(item, other)),
         }
+        check_order(range.added, range.removed, removed_span)?;
+        Ok(range)
     }
-    if range.added.is_none() && range.removed.is_none() {
-        return Err(syn::Error::new_spanned(
-            list,
-            format!("qapi: `{key}(...)` needs `added` or `removed`"),
-        ));
-    }
-    check_order(range.added, range.removed, removed_span)?;
-    Ok(range)
-}
 
-/// A bare flag, or a flag with a version range.
-fn flag_range(meta: &Meta, key: &str) -> syn::Result<AttrRange> {
-    match meta {
-        Meta::Path(path) => {
-            Ok(AttrRange { span: path.span(), added: None, removed: None })
+    /// Parse the range of a flag, which has at least one bound.
+    fn parse(item: &Item) -> syn::Result<Self> {
+        let range = Self::parse_bounds(item)?;
+        if range.added.is_none() && range.removed.is_none() {
+            return Err(item.needs("`added` or `removed`"));
         }
-        _ => parse_attr_range(meta, key),
+        Ok(range)
     }
-}
 
-/// Parse `deprecated(added = "X", removed = "Y")`, where `removed` ends a
-/// deprecation that a later release drops while the item lasts.
-fn parse_deprecated(meta: &Meta) -> syn::Result<Deprecation> {
-    let (list, items) = nested(meta, "deprecated")?;
-    let (mut added, mut removed, mut removed_span) = (None, None, None);
-    for item in &items {
-        match key(item)?.as_str() {
-            "added" => once(&mut added, item, version(item, "added")?)?,
-            "removed" => {
-                once(&mut removed, item, version(item, "removed")?)?;
-                removed_span = Some(item.span());
+    /// A bare flag, or a flag with a version range.
+    fn parse_flag(item: &Item) -> syn::Result<Self> {
+        match item.meta {
+            Meta::Path(_) => {
+                Ok(Self { span: item.key_span(), added: None, removed: None })
             }
-            other => return Err(unknown(item, other)),
+            _ => Self::parse(item),
         }
     }
-    let added = added.ok_or_else(|| {
-        syn::Error::new_spanned(list, "qapi: `deprecated(...)` needs `added`")
-    })?;
-    check_order(Some(added), removed, removed_span)?;
-    Ok(Deprecation { span: meta.span(), added, removed })
-}
 
-/// The built-in QAPI features that change the expansion.
-const FEATURES: [&str; 2] = ["deprecated", "unstable"];
-
-/// Add the feature of `feature = "deprecated"` or `feature = "unstable"`.
-fn feature(features: &mut Vec<String>, meta: &Meta) -> syn::Result<()> {
-    let text = lit_str(meta, "feature")?;
-    let feature = text.value();
-    if !FEATURES.contains(&feature.as_str()) {
-        return Err(syn::Error::new_spanned(
-            text,
-            "qapi: `feature` is `deprecated` or `unstable`; other QAPI features \
-             do not change the expansion",
-        ));
-    }
-    if features.contains(&feature) {
-        return Err(syn::Error::new_spanned(
-            text,
-            format!("qapi: duplicate feature `{feature}`"),
-        ));
-    }
-    features.push(feature);
-    Ok(())
-}
-
-impl LifetimeSpans {
-    /// The lifetime and deprecation keys that every item takes.
-    fn parse(
-        &mut self,
-        item: &Meta,
+    /// Check that the range, given with `key`, lies within the lifetime of
+    /// its `owners`, each named for the error: the first that has a bound
+    /// gives it.
+    pub(crate) fn check_within(
+        &self,
         key: &str,
-        since: &mut Option<Version>,
-        until: &mut Option<Version>,
-        deprecated: &mut Vec<Deprecation>,
-    ) -> syn::Result<bool> {
-        match key {
+        owners: &[(&str, &CommonAttrs)],
+    ) -> syn::Result<()> {
+        let since = owners
+            .iter()
+            .find_map(|(owner, attrs)| Some((owner, attrs.since?)));
+        let until = owners
+            .iter()
+            .find_map(|(owner, attrs)| Some((owner, attrs.until?)));
+        let message = if let Some(added) = self.added
+            && let Some((owner, since)) = since
+            && added < since
+        {
+            format!(
+                "(added {added}) must not start before the {owner}'s `added` ({since})"
+            )
+        } else if let Some(added) = self.added
+            && let Some((owner, until)) = until
+            && added >= until
+        {
+            format!(
+                "(added {added}) must start before the {owner}'s `removed` ({until})"
+            )
+        } else if let Some(removed) = self.removed
+            && let Some((owner, since)) = since
+            && removed <= since
+        {
+            format!(
+                "(removed {removed}) must end after the {owner}'s `added` ({since})"
+            )
+        } else if let Some(removed) = self.removed
+            && let Some((owner, until)) = until
+            && removed > until
+        {
+            format!(
+                "(removed {removed}) must end by the {owner}'s `removed` ({until})"
+            )
+        } else {
+            return Ok(());
+        };
+        Err(syn::Error::new(self.span, format!("qapi: `{key}` {message}")))
+    }
+}
+
+impl Deprecation {
+    /// Parse `deprecated(added = "X", removed = "Y")`, where `removed` ends
+    /// a deprecation that a later release drops while the item lasts.
+    fn parse(item: &Item) -> syn::Result<Self> {
+        let AttrRange { added, removed, .. } = AttrRange::parse_bounds(item)?;
+        let added = added.ok_or_else(|| item.needs("`added`"))?;
+        Ok(Self { span: item.meta.span(), added, removed })
+    }
+}
+
+impl TypeSince {
+    fn parse(item: &Item) -> syn::Result<Self> {
+        let mut added = None;
+        let mut value = None;
+        for part in &item.items()? {
+            match part.key.as_str() {
+                "added" => part.once(&mut added, part.version()?)?,
+                "value" => part.once(&mut value, part.text()?.clone())?,
+                _ => return Err(part.unknown()),
+            }
+        }
+        match (added, value) {
+            (Some(added), Some(value)) => {
+                Ok(Self { span: item.key_span(), added, value })
+            }
+            _ => Err(item.needs("`added` and `value`")),
+        }
+    }
+}
+
+impl CommonAttrs {
+    /// Take the item if its key is one of these, and tell whether it is.
+    fn parse(&mut self, item: &Item) -> syn::Result<bool> {
+        match item.key.as_str() {
             "added" => {
-                once(since, item, version(item, key)?)?;
-                self.added = Some(item.span());
+                item.once(&mut self.since, item.version()?)?;
+                self.added_span = Some(item.meta.span());
             }
             "removed" => {
-                once(until, item, version(item, key)?)?;
-                self.removed = Some(item.span());
+                item.once(&mut self.until, item.version()?)?;
+                self.removed_span = Some(item.meta.span());
             }
-            "deprecated" => deprecated.push(parse_deprecated(item)?),
+            "deprecated" => self.deprecated.push(Deprecation::parse(item)?),
+            "condition" => item.once(
+                &mut self.condition,
+                item.nonempty_text("a `condition`")?.value(),
+            )?,
+            "feature" => self.parse_feature(item)?,
             _ => return Ok(false),
         }
         Ok(true)
     }
 
+    /// Set one of the built-in QAPI features, which change the expansion.
+    fn parse_feature(&mut self, item: &Item) -> syn::Result<()> {
+        let text = item.text()?;
+        let feature = text.value();
+        let given = match feature.as_str() {
+            "deprecated" => &mut self.deprecated_feature,
+            "unstable" => &mut self.unstable_feature,
+            _ => {
+                return Err(syn::Error::new_spanned(
+                    text,
+                    "qapi: `feature` is `deprecated` or `unstable`; other QAPI \
+                     features do not change the expansion",
+                ));
+            }
+        };
+        if std::mem::replace(given, true) {
+            return Err(syn::Error::new_spanned(
+                text,
+                format!("qapi: duplicate feature `{feature}`"),
+            ));
+        }
+        Ok(())
+    }
+
     /// Check that the lifetime ends after it starts, that each deprecation
     /// lies within it and that the deprecations do not overlap. Sorts the
     /// deprecations by release.
-    fn check(
-        &self,
-        since: Option<Version>,
-        until: Option<Version>,
-        deprecated: &mut [Deprecation],
-    ) -> syn::Result<()> {
-        check_order(since, until, self.removed)?;
-        deprecated.sort_by_key(|run| run.added);
+    fn check(&mut self) -> syn::Result<()> {
+        check_order(self.since, self.until, self.removed_span)?;
+        self.deprecated.sort_by_key(|run| run.added);
         let mut previous_end = None;
-        for run in deprecated.iter() {
+        for run in &self.deprecated {
             let added = run.added;
             let error =
                 |message: String| Err(syn::Error::new(run.span, message));
-            if let Some(since) = since
+            if let Some(since) = self.since
                 && added < since
             {
                 return error(format!(
                     "qapi: `deprecated` ({added}) must not be earlier than `added` ({since})"
                 ));
             }
-            if let Some(until) = until {
+            if let Some(until) = self.until {
                 if added >= until {
                     return error(format!(
                         "qapi: `deprecated` ({added}) must be earlier than `removed` ({until})"
@@ -520,75 +569,86 @@ impl LifetimeSpans {
         }
         Ok(())
     }
-}
 
-/// Check that each range of a type's flag lies within the type's lifetime,
-/// from `since` until `until`, and that no two of them overlap: one starts
-/// once the one before it has ended, and a bare flag, which holds for the
-/// whole lifetime, is the only range of its flag.
-fn check_ranges(
-    key: &str,
-    ranges: &[AttrRange],
-    since: Option<Version>,
-    until: Option<Version>,
-) -> syn::Result<()> {
-    let mut sorted: Vec<&AttrRange> = ranges.iter().collect();
-    sorted.sort_by_key(|range| range.added);
-    let mut previous_end = None;
-    for range in sorted {
-        let error = |message: String| Err(syn::Error::new(range.span, message));
-        if let (Some(added), Some(since)) = (range.added, since)
-            && added < since
-        {
-            return error(format!(
-                "qapi: `{key}` (added {added}) must not start before the type's `added` ({since})"
-            ));
-        }
-        if let (Some(added), Some(until)) = (range.added, until)
-            && added >= until
-        {
-            return error(format!(
-                "qapi: `{key}` (added {added}) must start before the type's `removed` ({until})"
-            ));
-        }
-        if let (Some(removed), Some(since)) = (range.removed, since)
-            && removed <= since
-        {
-            return error(format!(
-                "qapi: `{key}` (removed {removed}) must end after the type's `added` ({since})"
-            ));
-        }
-        if let (Some(removed), Some(until)) = (range.removed, until)
-            && removed > until
-        {
-            return error(format!(
-                "qapi: `{key}` (removed {removed}) must end by the type's `removed` ({until})"
-            ));
-        }
-        match previous_end {
-            Some(None) => {
-                return error(format!(
-                    "qapi: `{key}` overlaps the `{key}` before it, which does not end"
-                ));
+    /// Check that each range of the type's flag `key` lies within the
+    /// type's lifetime and that no two of them overlap: one starts once the
+    /// one before it has ended, and a bare flag, which holds for the whole
+    /// lifetime, is the only range of its flag.
+    fn check_flag(&self, key: &str, ranges: &[AttrRange]) -> syn::Result<()> {
+        let mut sorted: Vec<&AttrRange> = ranges.iter().collect();
+        sorted.sort_by_key(|range| range.added);
+        let mut previous_end = None;
+        for range in sorted {
+            range.check_within(key, &[("type", self)])?;
+            let error =
+                |message: String| Err(syn::Error::new(range.span, message));
+            match previous_end {
+                Some(None) => {
+                    return error(format!(
+                        "qapi: `{key}` overlaps the `{key}` before it, which does not end"
+                    ));
+                }
+                Some(Some(end))
+                    if range.added.is_none_or(|added| added < end) =>
+                {
+                    return error(format!(
+                        "qapi: `{key}` must not start before the `removed` ({end}) of the \
+                         `{key}` before it"
+                    ));
+                }
+                _ => {}
             }
-            Some(Some(end)) if range.added.is_none_or(|added| added < end) => {
-                return error(format!(
-                    "qapi: `{key}` must not start before the `removed` ({end}) of the `{key}` \
-                     before it"
-                ));
-            }
-            _ => {}
+            previous_end = Some(range.removed);
         }
-        previous_end = Some(range.removed);
+        Ok(())
     }
-    Ok(())
+
+    /// Check that the member's lifetime lies within its type's.
+    fn check_within(&self, ty: &Self) -> syn::Result<()> {
+        if let (Some(added), Some(span)) = (self.since, self.added_span) {
+            let error = |message: String| Err(syn::Error::new(span, message));
+            if let Some(since) = ty.since
+                && added < since
+            {
+                return error(format!(
+                    "qapi: `added` ({added}) must not be earlier than the type's `added` ({since})"
+                ));
+            }
+            if let Some(until) = ty.until
+                && added >= until
+            {
+                return error(format!(
+                    "qapi: `added` ({added}) must be earlier than the type's `removed` ({until})"
+                ));
+            }
+        }
+        if let (Some(removed), Some(span)) = (self.until, self.removed_span) {
+            let error = |message: String| Err(syn::Error::new(span, message));
+            if let Some(since) = ty.since
+                && removed <= since
+            {
+                return error(format!(
+                    "qapi: `removed` ({removed}) must be later than the type's `added` ({since})"
+                ));
+            }
+            if let Some(until) = ty.until
+                && removed > until
+            {
+                return error(format!(
+                    "qapi: `removed` ({removed}) must not be later than the type's `removed` \
+                     ({until})"
+                ));
+            }
+        }
+        Ok(())
+    }
 }
 
 impl TypeAttrs {
     /// Parse the attribute's arguments and every `#[qapi(...)]` attribute of
     /// the item, and check them together.
     pub(crate) fn parse(
-        args: &MetaArgs,
+        args: &Items,
         attrs: &[syn::Attribute],
     ) -> syn::Result<Self> {
         let mut parsed = Self::default();
@@ -596,90 +656,62 @@ impl TypeAttrs {
         for items in qapi_attr_items(attrs) {
             parsed.parse_list(&items?)?;
         }
-        parsed.spans.check(
-            parsed.since,
-            parsed.until,
-            &mut parsed.deprecated,
-        )?;
-        let ranges =
-            |key, list| check_ranges(key, list, parsed.since, parsed.until);
-        ranges("unstable", &parsed.unstable)?;
-        ranges("simple_union", &parsed.simple_union)?;
-        ranges("allow_oob", &parsed.allow_oob)?;
-        ranges("allow_preconfig", &parsed.allow_preconfig)?;
-        ranges("no_success_response", &parsed.no_success_response)?;
+        parsed.common.check()?;
+        for (key, ranges) in [
+            ("unstable", &parsed.unstable),
+            ("simple_union", &parsed.simple_union),
+            ("allow_oob", &parsed.allow_oob),
+            ("allow_preconfig", &parsed.allow_preconfig),
+            ("no_success_response", &parsed.no_success_response),
+        ] {
+            parsed.common.check_flag(key, ranges)?;
+        }
         Ok(parsed)
     }
 
     /// Add the items of one `#[qapi(...)]` list.
-    fn parse_list(&mut self, args: &MetaArgs) -> syn::Result<()> {
-        for item in args {
-            let key = key(item)?;
-            let lifetime = &mut self.spans;
-            if lifetime.parse(
-                item,
-                &key,
-                &mut self.since,
-                &mut self.until,
-                &mut self.deprecated,
-            )? {
+    fn parse_list(&mut self, items: &Items) -> syn::Result<()> {
+        for item in items {
+            if self.common.parse(item)? {
                 continue;
             }
-            match key.as_str() {
-                "feature" => feature(&mut self.features, item)?,
-                "name" => once(&mut self.name, item, type_name(item)?.clone())?,
-                "condition" => {
-                    once(&mut self.condition, item, condition(item)?)?
-                }
-                "unstable" => self.unstable.push(parse_attr_range(item, &key)?),
-                "union_branch" => {
-                    once_flag(&mut self.union_branch, item, &key)?
-                }
+            match item.key.as_str() {
+                "name" => item.once(
+                    &mut self.name,
+                    item.nonempty_text("the `name` of a type")?.clone(),
+                )?,
+                "unstable" => self.unstable.push(AttrRange::parse(item)?),
+                "union_branch" => item.once_flag(&mut self.union_branch)?,
                 "simple_union" => {
-                    self.simple_union.push(flag_range(item, &key)?)
+                    self.simple_union.push(AttrRange::parse_flag(item)?)
                 }
-                "allow_oob" => self.allow_oob.push(flag_range(item, &key)?),
+                "allow_oob" => {
+                    self.allow_oob.push(AttrRange::parse_flag(item)?)
+                }
                 "allow_preconfig" => {
-                    self.allow_preconfig.push(flag_range(item, &key)?)
+                    self.allow_preconfig.push(AttrRange::parse_flag(item)?)
                 }
                 "no_success_response" => {
-                    self.no_success_response.push(flag_range(item, &key)?)
+                    self.no_success_response.push(AttrRange::parse_flag(item)?)
                 }
-                "command" => once_flag(&mut self.command, item, &key)?,
-                "event" => once_flag(&mut self.event, item, &key)?,
-                "returns" => match item {
-                    Meta::List(_) => {
-                        self.returns_history.push(parse_returns_history(item)?)
-                    }
-                    _ => once(
-                        &mut self.returns,
-                        item,
-                        lit_str(item, &key)?.clone(),
-                    )?,
-                },
+                "command" => item.once_flag(&mut self.command)?,
+                "event" => item.once_flag(&mut self.event)?,
+                "returns" if matches!(item.meta, Meta::List(_)) => {
+                    self.returns_history.push(TypeSince::parse(item)?)
+                }
+                "returns" => {
+                    item.once(&mut self.returns, item.text()?.clone())?
+                }
                 "alias" => {
-                    let (added, value) = parse_alias(item)?;
-                    once(
-                        &mut self.alias,
-                        item,
-                        (added, value, item.path().span()),
-                    )?;
+                    item.once(&mut self.alias, TypeSince::parse(item)?)?
                 }
                 "returns_enum" => {
-                    once(
-                        &mut self.returns_enum,
-                        item,
-                        lit_str(item, &key)?.clone(),
-                    )?;
+                    item.once(&mut self.returns_enum, item.text()?.clone())?
                 }
-                _ => return Err(unknown(item, &key)),
+                _ => return Err(item.unknown()),
             }
         }
         Ok(())
-    }
-
-    pub(crate) fn has_feature(&self, name: &str) -> bool {
-        self.features.iter().any(|feature| feature == name)
     }
 
     /// The keys that only a command takes, by the span of each.
@@ -693,7 +725,7 @@ impl TypeAttrs {
             self.returns.as_ref().map(|text| (text.span(), "returns")),
             self.returns_history
                 .first()
-                .map(|(_, text)| (text.span(), "returns")),
+                .map(|first| (first.value.span(), "returns")),
             self.returns_enum
                 .as_ref()
                 .map(|text| (text.span(), "returns_enum")),
@@ -711,7 +743,7 @@ impl TypeAttrs {
         let event = self.event.map(|span| (span, "event"));
         let simple_union =
             self.simple_union.first().map(|range| (range.span, "simple_union"));
-        let alias = self.alias.as_ref().map(|(.., span)| (*span, "alias"));
+        let alias = self.alias.as_ref().map(|alias| (alias.span, "alias"));
         command
             .into_iter()
             .chain(self.command_keys())
@@ -722,78 +754,35 @@ impl TypeAttrs {
     }
 }
 
-/// Parse `alias(added = "X", value = "Type")`.
-fn parse_alias(meta: &Meta) -> syn::Result<(Version, LitStr)> {
-    let (list, items) = nested(meta, "alias")?;
-    let mut added = None;
-    let mut value = None;
-    for item in &items {
-        match key(item)?.as_str() {
-            "added" => once(&mut added, item, version(item, "added")?)?,
-            "value" => once(&mut value, item, lit_str(item, "value")?.clone())?,
-            other => return Err(unknown(item, other)),
-        }
-    }
-    match (added, value) {
-        (Some(added), Some(value)) => Ok((added, value)),
-        _ => Err(syn::Error::new_spanned(
-            list,
-            "qapi: `alias(...)` needs `added` and `value`",
-        )),
-    }
-}
-
-/// Parse `returns(added = "X", value = "Type")`.
-fn parse_returns_history(meta: &Meta) -> syn::Result<(Version, LitStr)> {
-    let (list, items) = nested(meta, "returns")?;
-    let mut added = None;
-    let mut value = None;
-    for item in &items {
-        match key(item)?.as_str() {
-            "added" => once(&mut added, item, version(item, "added")?)?,
-            "value" => once(&mut value, item, lit_str(item, "value")?.clone())?,
-            other => return Err(unknown(item, other)),
-        }
-    }
-    match (added, value) {
-        (Some(added), Some(value)) => Ok((added, value)),
-        _ => Err(syn::Error::new_spanned(
-            list,
-            "qapi: `returns(...)` needs `added` and `value`",
-        )),
-    }
+/// The type in the literal of `key`. Its tokens keep the literal's span, and
+/// so do its errors.
+pub(crate) fn rust_type(text: &LitStr, key: &str) -> syn::Result<Type> {
+    text.parse().map_err(|error| {
+        syn::Error::new_spanned(
+            text,
+            format!("qapi: `{key}` is not a Rust type: {error}"),
+        )
+    })
 }
 
 impl ItemAttrs {
     /// Add the items of one `#[qapi(...)]` list of a member.
-    fn parse_list(&mut self, items: &MetaArgs) -> syn::Result<()> {
+    fn parse_list(&mut self, items: &Items) -> syn::Result<()> {
         for item in items {
-            let key = key(item)?;
-            let lifetime = &mut self.spans;
-            if lifetime.parse(
-                item,
-                &key,
-                &mut self.since,
-                &mut self.until,
-                &mut self.deprecated,
-            )? {
+            if self.common.parse(item)? {
                 continue;
             }
-            match key.as_str() {
-                "feature" => feature(&mut self.features, item)?,
-                "name" => {
-                    once(&mut self.name, item, lit_str(item, &key)?.value())?
-                }
-                "condition" => {
-                    once(&mut self.condition, item, condition(item)?)?
-                }
-                "flatten" => once_flag(&mut self.flatten, item, &key)?,
+            match item.key.as_str() {
+                // This name may be empty, unlike a type's, as that of the
+                // legacy enum member `''` of old schemas is.
+                "name" => item.once(&mut self.name, item.text()?.value())?,
+                "flatten" => item.once_flag(&mut self.flatten)?,
                 "discriminator" => {
-                    self.discriminator.push(flag_range(item, &key)?)
+                    self.discriminator.push(AttrRange::parse_flag(item)?)
                 }
-                "union" => once_flag(&mut self.union_field, item, &key)?,
-                "required" => once_flag(&mut self.required, item, &key)?,
-                _ => return Err(unknown(item, &key)),
+                "union" => item.once_flag(&mut self.union_field)?,
+                "required" => item.once_flag(&mut self.required)?,
+                _ => return Err(item.unknown()),
             }
         }
         Ok(())
@@ -809,52 +798,8 @@ impl ItemAttrs {
         for items in qapi_attr_items(attrs) {
             parsed.parse_list(&items?)?;
         }
-        parsed.spans.check(
-            parsed.since,
-            parsed.until,
-            &mut parsed.deprecated,
-        )?;
-        parsed.check_within(ta)?;
+        parsed.common.check()?;
+        parsed.common.check_within(&ta.common)?;
         Ok(parsed)
-    }
-
-    /// Check that the member's lifetime lies within its type's.
-    fn check_within(&self, ta: &TypeAttrs) -> syn::Result<()> {
-        if let (Some(added), Some(span)) = (self.since, self.spans.added) {
-            let error = |message: String| Err(syn::Error::new(span, message));
-            if let Some(since) = ta.since
-                && added < since
-            {
-                return error(format!(
-                    "qapi: `added` ({added}) must not be earlier than the type's `added` ({since})"
-                ));
-            }
-            if let Some(until) = ta.until
-                && added >= until
-            {
-                return error(format!(
-                    "qapi: `added` ({added}) must be earlier than the type's `removed` ({until})"
-                ));
-            }
-        }
-        if let (Some(removed), Some(span)) = (self.until, self.spans.removed) {
-            let error = |message: String| Err(syn::Error::new(span, message));
-            if let Some(since) = ta.since
-                && removed <= since
-            {
-                return error(format!(
-                    "qapi: `removed` ({removed}) must be later than the type's `added` ({since})"
-                ));
-            }
-            if let Some(until) = ta.until
-                && removed > until
-            {
-                return error(format!(
-                    "qapi: `removed` ({removed}) must not be later than the type's `removed` \
-                     ({until})"
-                ));
-            }
-        }
-        Ok(())
     }
 }

@@ -1,8 +1,9 @@
 //! Helpers shared by the expansions of every kind of item.
 
-use crate::attrs::{AttrRange, Deprecation, ItemAttrs, TypeAttrs};
+use crate::attrs::{AttrRange, CommonAttrs, Deprecation};
 use proc_macro2::TokenStream as TokenStream2;
 use quote::{ToTokens, format_ident, quote};
+use std::{cmp::Reverse, collections::BTreeMap};
 use syn::ext::IdentExt;
 
 /// A QEMU release, written `MAJOR.MINOR.PATCH`.
@@ -77,37 +78,44 @@ pub(crate) fn active_check(
 /// the process-wide default, which only serialization uses, takes the newest
 /// (`latest`), so that recorded and newer replies stay readable.
 pub(crate) fn decoding_selects(
-    latest: TokenStream2,
+    latest: bool,
     active: TokenStream2,
 ) -> TokenStream2 {
     quote! { (if ::qapi::scoped_qemu_version().is_none() { #latest } else { #active }) }
 }
 
-/// Order the representations of one wire name newest first: those never
-/// removed, then by latest removal, then by latest addition.
-pub(crate) fn newest_first<T>(
-    items: &mut [&T],
-    attrs: impl Fn(&T) -> &ItemAttrs,
-) {
-    use std::cmp::Reverse;
-    items.sort_by_key(|item| {
-        let attrs = attrs(item);
-        (
-            attrs.until.is_some(),
-            Reverse(attrs.until.unwrap_or(Version::NEVER)),
-            Reverse(attrs.since.unwrap_or(Version::ZERO)),
-        )
-    });
+/// The representations of each wire name, newest first: those never
+/// removed, then by latest removal, then by latest addition. `keys` gives
+/// the wire name and the lifetime of one.
+pub(crate) fn by_wire_name<'a, T>(
+    items: impl IntoIterator<Item = &'a T>,
+    keys: impl Fn(&'a T) -> (String, &'a CommonAttrs),
+) -> BTreeMap<String, Vec<&'a T>> {
+    let mut groups = BTreeMap::<String, Vec<&T>>::new();
+    for item in items {
+        groups.entry(keys(item).0).or_default().push(item);
+    }
+    for group in groups.values_mut() {
+        group.sort_by_key(|item| {
+            let attrs = keys(item).1;
+            (
+                attrs.until.is_some(),
+                Reverse(attrs.until.unwrap_or(Version::NEVER)),
+                Reverse(attrs.since.unwrap_or(Version::ZERO)),
+            )
+        });
+    }
+    groups
 }
 
 /// Refuse a representation whose wire name an earlier one already has for
 /// part of its lifetime, since decoding could not tell them apart.
 pub(crate) fn check_disjoint_wires<'a>(
-    items: impl IntoIterator<Item = (String, &'a ItemAttrs, &'a syn::Ident)>,
+    items: impl IntoIterator<Item = (String, &'a CommonAttrs, &'a syn::Ident)>,
 ) -> syn::Result<()> {
-    let start = |attrs: &ItemAttrs| attrs.since.unwrap_or(Version::ZERO);
-    let end = |attrs: &ItemAttrs| attrs.until.unwrap_or(Version::NEVER);
-    let mut seen: Vec<(String, &ItemAttrs)> = Vec::new();
+    let start = |attrs: &CommonAttrs| attrs.since.unwrap_or(Version::ZERO);
+    let end = |attrs: &CommonAttrs| attrs.until.unwrap_or(Version::NEVER);
+    let mut seen: Vec<(String, &CommonAttrs)> = Vec::new();
     for (wire, attrs, ident) in items {
         if seen.iter().any(|(other, earlier)| {
             *other == wire
@@ -155,18 +163,16 @@ pub(crate) fn condition_note(condition: &str) -> String {
 /// with the `deprecated` feature. The note names the release. Code for an
 /// older peer may still use it; the warning points newer code elsewhere.
 pub(crate) fn deprecated_attr(
-    deprecated: &[Deprecation],
-    until: Option<Version>,
-    feature: bool,
+    attrs: &CommonAttrs,
     what: &str,
 ) -> Option<syn::Attribute> {
-    let note = if let Some(until) = until {
+    let note = if let Some(until) = attrs.until {
         format!("removed in QEMU {until}")
     } else if let Some(run) =
-        deprecated.iter().find(|run| run.removed.is_none())
+        attrs.deprecated.iter().find(|run| run.removed.is_none())
     {
         format!("deprecated since QEMU {}", run.added)
-    } else if deprecated.is_empty() && feature {
+    } else if attrs.deprecated.is_empty() && attrs.deprecated_feature {
         format!("deprecated QAPI {what}")
     } else {
         return None;
@@ -179,44 +185,78 @@ pub(crate) fn deprecated_attr(
 /// and Rust `#[deprecated]`.
 pub(crate) fn annotate_item(
     item_attrs: &mut Vec<syn::Attribute>,
-    attrs: &ItemAttrs,
+    attrs: &CommonAttrs,
     what: &str,
 ) {
     item_attrs.retain(|attr| !attr.path().is_ident("qapi"));
     let mut notes = Vec::new();
     // Unstable is not deprecated, so it is a doc line, not #[deprecated].
-    if attrs.has_feature("unstable") {
+    if attrs.unstable_feature {
         notes.push(format!(
             "**Unstable** — this {what} may change without notice."
         ));
     }
     notes.extend(attrs.condition.as_deref().map(condition_note));
     push_doc_notes(item_attrs, notes);
-    item_attrs.extend(deprecated_attr(
-        &attrs.deprecated,
-        attrs.until,
-        attrs.has_feature("deprecated"),
-        what,
-    ));
+    item_attrs.extend(deprecated_attr(attrs, what));
 }
 
-/// The start of a type's serializer: refuse it outside its lifetime, and
-/// warn once where the peer's version deprecates it.
-pub(crate) fn type_serialization_guard(
-    name: &syn::Ident,
-    ta: &TypeAttrs,
+/// The start of the serializer of the type or variant `name`: refuse it
+/// outside its lifetime, and warn once where the peer's version deprecates
+/// it.
+pub(crate) fn serialization_guard(
+    name: &str,
+    attrs: &CommonAttrs,
 ) -> TokenStream2 {
-    let name = name.unraw().to_string();
-    let check = version_range_check(ta.since, ta.until).map(|available| {
-        let unavailable = unavailable_error(&name);
-        quote! {
-            if !#available {
-                return ::core::result::Result::Err(#unavailable);
+    let check =
+        version_range_check(attrs.since, attrs.until).map(|available| {
+            let unavailable = unavailable_error(name);
+            quote! {
+                if !#available {
+                    return ::core::result::Result::Err(#unavailable);
+                }
+            }
+        });
+    let warning = deprecation_warning(name, &attrs.deprecated);
+    quote! { #check #warning }
+}
+
+/// `Serialize` for the type `name`. The statements `body` take `serializer`,
+/// whose type is the generic parameter `serializer_ty`.
+pub(crate) fn serialize_impl(
+    name: &syn::Ident,
+    serializer_ty: &syn::Ident,
+    serializer: &syn::Ident,
+    body: TokenStream2,
+) -> TokenStream2 {
+    quote! {
+        #[allow(deprecated)]
+        impl ::qapi::__private::serde::Serialize for #name {
+            fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
+            where #serializer_ty: ::qapi::__private::serde::Serializer {
+                #body
             }
         }
-    });
-    let warning = deprecation_warning(&name, &ta.deprecated);
-    quote! { #check #warning }
+    }
+}
+
+/// `Deserialize` for the type `name`. The statements `body` take
+/// `deserializer`, whose type is the generic parameter `deserializer_ty`.
+pub(crate) fn deserialize_impl(
+    name: &syn::Ident,
+    deserializer_ty: &syn::Ident,
+    deserializer: &syn::Ident,
+    body: TokenStream2,
+) -> TokenStream2 {
+    quote! {
+        #[allow(deprecated)]
+        impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
+            fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
+            where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
+                #body
+            }
+        }
+    }
 }
 
 /// The serialization error of a type or member outside its lifetime,
@@ -231,15 +271,15 @@ pub(crate) fn unavailable_decode_error(name: &str) -> TokenStream2 {
     quote! { ::qapi::__private::serde::de::Error::custom(::qapi::__private::unavailable_type_message(#name)) }
 }
 
-/// The start of a type's decoder: in a peer's version scope, refuse a type
-/// outside its lifetime.
-pub(crate) fn type_deserialization_guard(
-    name: &syn::Ident,
-    attrs: &TypeAttrs,
+/// The start of the decoder of the type `name`: in a peer's version scope,
+/// refuse the type outside its lifetime.
+pub(crate) fn deserialization_guard(
+    name: &str,
+    attrs: &CommonAttrs,
 ) -> TokenStream2 {
     version_range_check(attrs.since, attrs.until)
         .map(|active| {
-            let error = unavailable_decode_error(&name.unraw().to_string());
+            let error = unavailable_decode_error(name);
             quote! {
                 if ::qapi::scoped_qemu_version().is_some() && !#active {
                     return ::core::result::Result::Err(#error);
@@ -247,6 +287,31 @@ pub(crate) fn type_deserialization_guard(
             }
         })
         .unwrap_or_default()
+}
+
+/// A block with the answer of the type `ty` to `call`, which is `knows(..)`
+/// or `takes(..)` of `qapi::__private::QapiMembers`. The probe answers for
+/// a type written by hand, which lacks that trait.
+pub(crate) fn probe(ty: &syn::Type, call: TokenStream2) -> TokenStream2 {
+    quote! { {
+        #[allow(unused_imports)]
+        use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
+        #[allow(clippy::needless_borrow)]
+        (&::qapi::__private::Probe::<#ty>::NEW).#call
+    } }
+}
+
+/// The strongest of the `Takes` that the expressions give, or `Nothing`
+/// without any.
+pub(crate) fn strongest(
+    takes: impl IntoIterator<Item = TokenStream2>,
+) -> TokenStream2 {
+    takes
+        .into_iter()
+        .reduce(|strongest, takes| {
+            quote! { ::core::cmp::Ord::max(#strongest, #takes) }
+        })
+        .unwrap_or_else(|| quote! { ::qapi::__private::Takes::Nothing })
 }
 
 /// Run-time warnings on standard error, one per deprecation and each once

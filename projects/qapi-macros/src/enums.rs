@@ -1,13 +1,12 @@
 //! Expansion of string enums, alternates and union branch enums.
 
 use crate::{
-    attrs::{ItemAttrs, TypeAttrs},
+    attrs::{CommonAttrs, ItemAttrs, TypeAttrs, is_qapi},
     support::{
-        HelperNames, active_check, annotate_item, check_disjoint_wires,
-        decoding_selects, deprecation_warning, newest_first,
-        type_deserialization_guard, type_serialization_guard,
-        unavailable_decode_error, unavailable_error, version_range_check,
-        wire_name,
+        HelperNames, active_check, annotate_item, by_wire_name,
+        check_disjoint_wires, decoding_selects, deserialization_guard,
+        deserialize_impl, probe, serialization_guard, serialize_impl,
+        strongest, unavailable_decode_error, wire_name,
     },
 };
 use proc_macro2::TokenStream as TokenStream2;
@@ -27,6 +26,45 @@ enum VariantKind {
 }
 
 impl VariantInfo {
+    /// Parse and check the keys of a variant of the type `ta` and what the
+    /// variant wraps.
+    fn parse(variant: &syn::Variant, ta: &TypeAttrs) -> syn::Result<Self> {
+        let attrs = ItemAttrs::parse(&variant.attrs, ta)?;
+        if let Some((span, key)) = attrs.field_key() {
+            return Err(syn::Error::new(
+                span,
+                format!("qapi: `{key}` applies only to struct fields"),
+            ));
+        }
+        let kind = match &variant.fields {
+            Fields::Unit => VariantKind::Unit,
+            Fields::Unnamed(f) if f.unnamed.len() == 1 => {
+                if let Some(attr) =
+                    f.unnamed[0].attrs.iter().find(|attr| is_qapi(attr))
+                {
+                    return Err(syn::Error::new_spanned(
+                        attr,
+                        "qapi: the keys of a variant go on the variant, not on its payload",
+                    ));
+                }
+                VariantKind::Tuple(Box::new(f.unnamed[0].ty.clone()))
+            }
+            Fields::Unnamed(f) => {
+                return Err(syn::Error::new_spanned(
+                    f,
+                    "qapi: tuple enum variants must wrap exactly one type",
+                ));
+            }
+            Fields::Named(f) => {
+                return Err(syn::Error::new_spanned(
+                    f,
+                    "qapi: enum variants are unit or wrap one type; use a struct for named fields",
+                ));
+            }
+        };
+        Ok(Self { ident: variant.ident.clone(), attrs, kind })
+    }
+
     fn wire(&self) -> String {
         wire_name(&self.attrs.name, &self.ident)
     }
@@ -52,59 +90,23 @@ pub(crate) fn gen_enum(
 
     // Entry-point dispatches on the same `input_ast.data` variant, so this
     // branch is an internal invariant, not user-reachable.
-    let syn::Data::Enum(data_enum) = &mut input_ast.data else {
+    let syn::Data::Enum(data) = &mut input_ast.data else {
         unreachable!("gen_enum called with non-enum DeriveInput");
     };
 
-    let mut parsed = Vec::new();
-    for variant in std::mem::take(&mut data_enum.variants) {
-        let attrs = ItemAttrs::parse(&variant.attrs, ta)?;
-        if let Some((span, key)) = attrs.field_key() {
-            return Err(syn::Error::new(
-                span,
-                format!("qapi: `{key}` applies only to struct fields"),
-            ));
-        }
-        let kind = match &variant.fields {
-            Fields::Unit => VariantKind::Unit,
-            Fields::Unnamed(f) if f.unnamed.len() == 1 => {
-                if let Some(attr) = f.unnamed[0].attrs.iter().find(|attr| {
-                    attr.path()
-                        .segments
-                        .last()
-                        .is_some_and(|last| last.ident == "qapi")
-                }) {
-                    return Err(syn::Error::new_spanned(
-                        attr,
-                        "qapi: the keys of a variant go on the variant, not on its payload",
-                    ));
-                }
-                VariantKind::Tuple(Box::new(f.unnamed[0].ty.clone()))
-            }
-            Fields::Unnamed(f) => {
-                return Err(syn::Error::new_spanned(
-                    f,
-                    "qapi: tuple enum variants must wrap exactly one type",
-                ));
-            }
-            Fields::Named(f) => {
-                return Err(syn::Error::new_spanned(
-                    f,
-                    "qapi: enum variants are unit or wrap one type; use a struct for named fields",
-                ));
-            }
-        };
-        let info = VariantInfo { ident: variant.ident.clone(), attrs, kind };
-        parsed.push((variant, info));
-    }
-    check_disjoint_wires(
-        parsed.iter().map(|(_, info)| (info.wire(), &info.attrs, &info.ident)),
-    )?;
+    let variants = data
+        .variants
+        .iter()
+        .map(|variant| VariantInfo::parse(variant, ta))
+        .collect::<syn::Result<Vec<_>>>()?;
+    check_disjoint_wires(variants.iter().map(|variant| {
+        (variant.wire(), &variant.attrs.common, &variant.ident)
+    }))?;
 
     let is_string_enum = ta.union_branch.is_none()
-        && parsed
+        && variants
             .iter()
-            .all(|(_, info)| matches!(info.kind, VariantKind::Unit));
+            .all(|variant| matches!(variant.kind, VariantKind::Unit));
     if ta.union_branch.is_some()
         && let Some(name) = &ta.name
     {
@@ -114,19 +116,14 @@ pub(crate) fn gen_enum(
         ));
     }
 
-    let mut variants = Vec::new();
-    let mut kept = syn::punctuated::Punctuated::new();
-    for (mut variant, info) in parsed {
-        annotate_item(&mut variant.attrs, &info.attrs, "variant");
+    for (variant, info) in data.variants.iter_mut().zip(&variants) {
+        annotate_item(&mut variant.attrs, &info.attrs.common, "variant");
         if let VariantKind::Tuple(_) = info.kind {
             // The payload's type may be Rust `#[deprecated]`; declaring the
             // variant is no use of it, so it warns only where code names it.
             variant.attrs.push(syn::parse_quote! { #[allow(deprecated)] });
         }
-        variants.push(info);
-        kept.push(variant);
     }
-    data_enum.variants = kept;
 
     let types = variants.iter().filter_map(|variant| match &variant.kind {
         VariantKind::Tuple(ty) => Some(ty.as_ref()),
@@ -138,6 +135,9 @@ pub(crate) fn gen_enum(
         name_str: enum_name.unraw().to_string(),
         ta,
         variants: &variants,
+        wires: by_wire_name(&variants, |variant| {
+            (variant.wire(), &variant.attrs.common)
+        }),
     };
     // The QAPI name of the type, which Serde's data model carries.
     let qapi_name = ta
@@ -172,104 +172,64 @@ struct EnumExpansion<'a> {
     name_str: String,
     ta: &'a TypeAttrs,
     variants: &'a [VariantInfo],
+    /// The variants of each wire name, newest first.
+    wires: BTreeMap<String, Vec<&'a VariantInfo>>,
 }
 
 impl EnumExpansion<'_> {
-    /// Refuse a variant outside its lifetime, and warn once where the peer's
-    /// version deprecates it.
-    fn variant_serialization_guard(
-        &self,
-        variant: &VariantInfo,
-    ) -> TokenStream2 {
-        let path = variant.path(self.name);
-        let check =
-            version_range_check(variant.attrs.since, variant.attrs.until).map(
-                |available| {
-                    let unavailable = unavailable_error(&path);
-                    quote! {
-                        if !#available {
-                            return ::core::result::Result::Err(#unavailable);
-                        }
-                    }
-                },
-            );
-        let warning = deprecation_warning(&path, &variant.attrs.deprecated);
-        quote! { #check #warning }
-    }
-
     /// Whether decoding takes `variant`: the one active for the scoped
     /// version, or the newest of its wire name unscoped.
     fn selected(&self, variant: &VariantInfo) -> TokenStream2 {
-        let mut same_wire: Vec<_> = self
-            .variants
-            .iter()
-            .filter(|candidate| candidate.wire() == variant.wire())
-            .collect();
-        newest_first(&mut same_wire, |variant| &variant.attrs);
-        let latest = same_wire[0].ident == variant.ident;
-        decoding_selects(
-            quote! { #latest },
-            active_check(variant.attrs.since, variant.attrs.until),
-        )
+        let latest = self.wires[&variant.wire()][0].ident == variant.ident;
+        let CommonAttrs { since, until, .. } = variant.attrs.common;
+        decoding_selects(latest, active_check(since, until))
     }
 
-    /// The variants of each wire name, newest first.
-    fn wire_groups(&self) -> BTreeMap<String, Vec<&VariantInfo>> {
-        let mut groups = BTreeMap::<String, Vec<&VariantInfo>>::new();
-        for variant in self.variants {
-            groups.entry(variant.wire()).or_default().push(variant);
-        }
-        for group in groups.values_mut() {
-            newest_first(group, |variant| &variant.attrs);
-        }
-        groups
-    }
-
-    /// The error for a wire name that no variant has, listing those that
-    /// decoding takes in the current version context.
-    fn unknown_error(
-        &self,
-        kind: &str,
-        found: &syn::Ident,
-        bindings: [syn::Ident; 4],
-    ) -> TokenStream2 {
-        let [expected_var, wire_var, selected_var, list] = bindings;
-        let groups = self.wire_groups();
-        let count = groups.len();
-        let expected = groups.into_iter().map(|(wire, group)| {
+    /// The match arm for a wire name that no variant has: an error that
+    /// lists those that decoding takes in the current version context.
+    fn unknown_arm(&mut self, kind: &str) -> TokenStream2 {
+        let other = self.names.ident("other");
+        let expected_var = self.names.ident("expected");
+        let wire_var = self.names.ident("wire");
+        let selected_var = self.names.ident("selected");
+        let list = self.names.ident("list");
+        let count = self.wires.len();
+        let expected = self.wires.iter().map(|(wire, group)| {
             let selected = group.iter().map(|variant| self.selected(variant));
             quote! { (#wire, false #(|| #selected)*) }
         });
         let message = format!("unknown {kind} `{{}}`, {{}}");
         // Serde's wording for an unknown variant.
-        quote! {{
-            let #expected_var: ::std::vec::Vec<&str> = <[(&str, bool); #count]>::into_iter([#(#expected),*])
-                .filter_map(|(#wire_var, #selected_var)| #selected_var.then_some(#wire_var))
-                .collect();
-            let #list = match #expected_var.as_slice() {
-                [] => ::std::string::String::from("there are no variants"),
-                [#wire_var] => ::std::format!("expected `{}`", #wire_var),
-                [#wire_var, #selected_var] => ::std::format!("expected `{}` or `{}`", #wire_var, #selected_var),
-                _ => ::std::format!("expected one of `{}`", #expected_var.join("`, `")),
-            };
-            ::core::result::Result::Err(::qapi::__private::serde::de::Error::custom(::std::format!(
-                #message,
-                ::qapi::__private::Bounded(&#found),
-                #list,
-            )))
-        }}
+        quote! {
+            #other => {
+                let #expected_var: ::std::vec::Vec<&str> = <[(&str, bool); #count]>::into_iter([#(#expected),*])
+                    .filter_map(|(#wire_var, #selected_var)| #selected_var.then_some(#wire_var))
+                    .collect();
+                let #list = match #expected_var.as_slice() {
+                    [] => ::std::string::String::from("there are no variants"),
+                    [#wire_var] => ::std::format!("expected `{}`", #wire_var),
+                    [#wire_var, #selected_var] => ::std::format!("expected `{}` or `{}`", #wire_var, #selected_var),
+                    _ => ::std::format!("expected one of `{}`", #expected_var.join("`, `")),
+                };
+                ::core::result::Result::Err(::qapi::__private::serde::de::Error::custom(::std::format!(
+                    #message,
+                    ::qapi::__private::Bounded(&#other),
+                    #list,
+                )))
+            },
+        }
     }
 
     fn string_ser(&mut self, qapi_name: &str) -> TokenStream2 {
         let name = self.name;
         let serializer_ty = self.names.ty("Serializer");
         let serializer = self.names.ident("serializer");
-        let type_guard = type_serialization_guard(name, self.ta);
+        let type_guard = serialization_guard(&self.name_str, &self.ta.common);
         let arms = self.variants.iter().enumerate().map(|(index, variant)| {
             let ident = &variant.ident;
             let wire = variant.wire();
             let index = index as u32;
-            let guard = self.variant_serialization_guard(variant);
+            let guard = serialization_guard(&variant.path(name), &variant.attrs.common);
             quote! {
                 #name::#ident => {
                     #guard
@@ -277,16 +237,11 @@ impl EnumExpansion<'_> {
                 }
             }
         });
-        quote! {
-            #[allow(deprecated)]
-            impl ::qapi::__private::serde::Serialize for #name {
-                fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
-                where #serializer_ty: ::qapi::__private::serde::Serializer {
-                    #type_guard
-                    match *self { #(#arms)* }
-                }
-            }
-        }
+        let body = quote! {
+            #type_guard
+            match *self { #(#arms)* }
+        };
+        serialize_impl(name, &serializer_ty, &serializer, body)
     }
 
     fn string_de(&mut self) -> TokenStream2 {
@@ -294,14 +249,8 @@ impl EnumExpansion<'_> {
         let deserializer_ty = self.names.ty("Deserializer");
         let deserializer = self.names.ident("deserializer");
         let wire_var = self.names.ident("wire");
-        let other = self.names.ident("other");
-        let bindings = [
-            self.names.ident("expected"),
-            self.names.ident("wire"),
-            self.names.ident("selected"),
-            self.names.ident("list"),
-        ];
-        let type_guard = type_deserialization_guard(name, self.ta);
+        let unknown = self.unknown_arm("variant");
+        let type_guard = deserialization_guard(&self.name_str, &self.ta.common);
         let arms = self.variants.iter().map(|variant| {
             let ident = &variant.ident;
             let wire = variant.wire();
@@ -309,27 +258,20 @@ impl EnumExpansion<'_> {
             quote! { #wire if #selected => ::core::result::Result::Ok(#name::#ident), }
         });
         // In a scope, a wire name whose variants are all outside it.
-        let unavailable =
-            self.wire_groups().into_iter().map(|(wire, group)| {
-                let error = unavailable_decode_error(&group[0].path(name));
-                quote! { #wire => ::core::result::Result::Err(#error), }
-            });
-        let unknown = self.unknown_error("variant", &other, bindings);
-        quote! {
-            #[allow(deprecated)]
-            impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
-                fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
-                where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
-                    #type_guard
-                    let #wire_var = <::qapi::__private::Key<'de> as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
-                    match #wire_var.as_str() {
-                        #(#arms)*
-                        #(#unavailable)*
-                        #other => #unknown,
-                    }
-                }
+        let unavailable = self.wires.iter().map(|(wire, group)| {
+            let error = unavailable_decode_error(&group[0].path(name));
+            quote! { #wire => ::core::result::Result::Err(#error), }
+        });
+        let body = quote! {
+            #type_guard
+            let #wire_var = <::qapi::__private::Key<'de> as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
+            match #wire_var.as_str() {
+                #(#arms)*
+                #(#unavailable)*
+                #unknown
             }
-        }
+        };
+        deserialize_impl(name, &deserializer_ty, &deserializer, body)
     }
 
     /// `Display` writes a string enum's wire name.
@@ -360,10 +302,10 @@ impl EnumExpansion<'_> {
         let serializer_ty = self.names.ty("Serializer");
         let serializer = self.names.ident("serializer");
         let inner = self.names.ident("inner");
-        let type_guard = type_serialization_guard(name, self.ta);
+        let type_guard = serialization_guard(&self.name_str, &self.ta.common);
         let arms = self.variants.iter().map(|variant| {
             let ident = &variant.ident;
-            let guard = self.variant_serialization_guard(variant);
+            let guard = serialization_guard(&variant.path(name), &variant.attrs.common);
             let (pattern, value) = match &variant.kind {
                 VariantKind::Tuple(_) => (quote! { #name::#ident(ref #inner) }, quote! { #inner }),
                 VariantKind::Unit => (quote! { #name::#ident }, quote! { &() }),
@@ -381,16 +323,11 @@ impl EnumExpansion<'_> {
                 }
             }
         });
-        quote! {
-            #[allow(deprecated)]
-            impl ::qapi::__private::serde::Serialize for #name {
-                fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
-                where #serializer_ty: ::qapi::__private::serde::Serializer {
-                    #type_guard
-                    match *self { #(#arms)* }
-                }
-            }
-        }
+        let body = quote! {
+            #type_guard
+            match *self { #(#arms)* }
+        };
+        serialize_impl(name, &serializer_ty, &serializer, body)
     }
 
     /// Alternates decode by the shape of the value: the narrowest variant
@@ -406,7 +343,7 @@ impl EnumExpansion<'_> {
         let error = self.names.ident("error");
         let message = self.names.ident("message");
         let version = self.names.ident("version");
-        let type_guard = type_deserialization_guard(name, self.ta);
+        let type_guard = deserialization_guard(&self.name_str, &self.ta.common);
         // Stable-sort variants by specificity so overlapping shapes (e.g. a
         // primitive vs an all-optional-fields struct) resolve to the least
         // ambiguous match instead of silently picking whichever happens to
@@ -474,27 +411,22 @@ impl EnumExpansion<'_> {
                 }
             });
         }
-        quote! {
-            #[allow(deprecated)]
-            impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
-                fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
-                where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
-                    #type_guard
-                    let #value = <::qapi::__private::serde_json::Value as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
-                    let mut #errors: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
-                    #(#tries)*
-                    #(#unavailable)*
-                    let mut #message = ::std::format!("no variant of {} accepts {}", #name_str, ::qapi::__private::Bounded(&#value));
-                    if let ::core::option::Option::Some(#version) = ::qapi::scoped_qemu_version() {
-                        #message.push_str(&::std::format!(" in QEMU {}.{}.{}", #version.0, #version.1, #version.2));
-                    }
-                    if !#errors.is_empty() {
-                        #message.push_str(&::std::format!(" ({})", #errors.join("; ")));
-                    }
-                    ::core::result::Result::Err(::qapi::__private::serde::de::Error::custom(#message))
-                }
+        let body = quote! {
+            #type_guard
+            let #value = <::qapi::__private::serde_json::Value as ::qapi::__private::serde::Deserialize>::deserialize(#deserializer)?;
+            let mut #errors: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::new();
+            #(#tries)*
+            #(#unavailable)*
+            let mut #message = ::std::format!("no variant of {} accepts {}", #name_str, ::qapi::__private::Bounded(&#value));
+            if let ::core::option::Option::Some(#version) = ::qapi::scoped_qemu_version() {
+                #message.push_str(&::std::format!(" in QEMU {}.{}.{}", #version.0, #version.1, #version.2));
             }
-        }
+            if !#errors.is_empty() {
+                #message.push_str(&::std::format!(" ({})", #errors.join("; ")));
+            }
+            ::core::result::Result::Err(::qapi::__private::serde::de::Error::custom(#message))
+        };
+        deserialize_impl(name, &deserializer_ty, &deserializer, body)
     }
 
     /// The wire names a union branch enum decodes from an object, for the
@@ -514,34 +446,24 @@ impl EnumExpansion<'_> {
             })
         };
         let knows = payloads().map(|(_, ty)| {
+            let knows = probe(ty, quote! { knows(#wire) });
+            quote! { || #knows }
+        });
+        let takes = strongest(payloads().map(|(variant, ty)| {
+            let variant_tag = variant.wire();
+            let selected = self.selected(variant);
+            let takes = probe(
+                ty,
+                quote! { takes(#wire, ::core::option::Option::None, #object) },
+            );
             quote! {
-                || {
-                    #[allow(unused_imports)]
-                    use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
-                    #[allow(clippy::needless_borrow)]
-                    (&::qapi::__private::Probe::<#ty>::NEW).knows(#wire)
+                if #branch.is_none_or(|#tag| #tag == #variant_tag) && #selected
+                    #takes
+                else {
+                    ::qapi::__private::Takes::Nothing
                 }
             }
-        });
-        let takes = payloads()
-            .map(|(variant, ty)| {
-                let variant_tag = variant.wire();
-                let selected = self.selected(variant);
-                quote! {
-                    if #branch.is_none_or(|#tag| #tag == #variant_tag) && #selected {
-                        #[allow(unused_imports)]
-                        use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
-                        #[allow(clippy::needless_borrow)]
-                        (&::qapi::__private::Probe::<#ty>::NEW).takes(#wire, ::core::option::Option::None, #object)
-                    } else {
-                        ::qapi::__private::Takes::Nothing
-                    }
-                }
-            })
-            .reduce(|strongest, takes| {
-                quote! { ::core::cmp::Ord::max(#strongest, #takes) }
-            })
-            .unwrap_or_else(|| quote! { ::qapi::__private::Takes::Nothing });
+        }));
         quote! {
             #[allow(deprecated)]
             impl ::qapi::__private::QapiMembers for #name {
@@ -567,14 +489,9 @@ impl EnumExpansion<'_> {
         let map = self.names.ident("map");
         let value = self.names.ident("value");
         let error = self.names.ident("error");
-        let other = self.names.ident("other");
-        let bindings = [
-            self.names.ident("expected"),
-            self.names.ident("wire"),
-            self.names.ident("selected"),
-            self.names.ident("list"),
-        ];
-        let type_guard = type_deserialization_guard(name, self.ta);
+        let unknown =
+            self.unknown_arm(&format!("{} discriminator", self.name_str));
+        let type_guard = deserialization_guard(&self.name_str, &self.ta.common);
         let tags = self.variants.iter().map(|variant| {
             let ident = &variant.ident;
             let wire = variant.wire();
@@ -587,7 +504,7 @@ impl EnumExpansion<'_> {
                 }
             }
         });
-        let arms = self.wire_groups().into_iter().map(|(wire, group)| {
+        let arms = self.wires.iter().map(|(wire, group)| {
             let candidates = group.iter().map(|variant| {
                 let ident = &variant.ident;
                 let selected = self.selected(variant);
@@ -610,11 +527,6 @@ impl EnumExpansion<'_> {
                 }
             }
         });
-        let unknown = self.unknown_error(
-            &format!("{} discriminator", self.name_str),
-            &other,
-            bindings,
-        );
         quote! {
             #[allow(deprecated)]
             impl ::qapi::QapiFlatUnion for #name {
@@ -628,7 +540,7 @@ impl EnumExpansion<'_> {
                     #type_guard
                     match #discriminator {
                         #(#arms)*
-                        #other => #unknown,
+                        #unknown
                     }
                 }
             }

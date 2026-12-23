@@ -35,7 +35,7 @@ mod support;
 mod tests;
 
 use crate::{
-    attrs::{MetaArgs, TypeAttrs, parse_items},
+    attrs::{Items, TypeAttrs, parse_items},
     enums::gen_enum,
     structs::gen_struct,
     support::{
@@ -166,7 +166,7 @@ pub fn qapi(args: TokenStream, input: TokenStream) -> TokenStream {
 
 /// The expansion of an item, after every key and member is checked.
 pub(crate) fn expand(
-    qapi_args: MetaArgs,
+    qapi_args: Items,
     mut input_ast: DeriveInput,
 ) -> syn::Result<TokenStream2> {
     let ta = TypeAttrs::parse(&qapi_args, &input_ast.attrs)?;
@@ -202,7 +202,7 @@ fn annotate_type(attrs: &mut Vec<syn::Attribute>, ta: &TypeAttrs) {
     let mut notes = Vec::new();
     // Unstable is not deprecated, so it is a doc line, not #[deprecated].
     if flag_at_newest(&ta.unstable)
-        || (ta.unstable.is_empty() && ta.has_feature("unstable"))
+        || (ta.unstable.is_empty() && ta.common.unstable_feature)
     {
         // The ranges do not overlap, so at most one holds there.
         let since =
@@ -215,14 +215,9 @@ fn annotate_type(attrs: &mut Vec<syn::Attribute>, ta: &TypeAttrs) {
         });
     }
     notes.extend(crate::structs::alias_note(ta));
-    notes.extend(ta.condition.as_deref().map(condition_note));
+    notes.extend(ta.common.condition.as_deref().map(condition_note));
     push_doc_notes(attrs, notes);
-    attrs.extend(deprecated_attr(
-        &ta.deprecated,
-        ta.until,
-        ta.has_feature("deprecated"),
-        "type",
-    ));
+    attrs.extend(deprecated_attr(&ta.common, "type"));
     attrs.push(syn::parse_quote! { #[derive(::core::fmt::Debug, ::core::clone::Clone)] });
     if !attrs.iter().any(|attr| attr.path().is_ident("non_exhaustive")) {
         attrs.push(syn::parse_quote! { #[non_exhaustive] });

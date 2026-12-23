@@ -1,42 +1,89 @@
 //! Version-aware `Deserialize` implementations for structs.
 
 use crate::{
-    structs::{FieldInfo, StructExpansion, discriminators, inner_option_type},
+    structs::{
+        FieldInfo, StructExpansion, bases, discriminators, inner_option_type,
+        members, union_field,
+    },
     support::{
-        decoding_selects, type_deserialization_guard, unavailable_decode_error,
+        decoding_selects, deserialization_guard, deserialize_impl, probe,
+        strongest, unavailable_decode_error,
     },
 };
 use proc_macro2::TokenStream as TokenStream2;
-use quote::quote;
-use std::collections::BTreeMap;
+use quote::{ToTokens, quote};
+use std::collections::{BTreeMap, BTreeSet};
 use syn::ext::IdentExt;
 
-/// The local variables of one decoding: a slot per field, and a raw JSON
-/// value per wire name that several fields share.
-struct Slots {
-    fields: BTreeMap<String, syn::Ident>,
+/// The local variables that both decoders of a struct have, and the errors
+/// that they return.
+struct Locals {
+    /// The unraw Rust name of the struct, for errors.
+    name_str: String,
+    error_ty: TokenStream2,
+    /// The slot of each field, by the field's Rust name.
+    slots: BTreeMap<String, syn::Ident>,
+    /// The raw JSON value of each wire name that several members share.
     raw: BTreeMap<String, syn::Ident>,
+    raw_value: syn::Ident,
+    error: syn::Ident,
+    result: syn::Ident,
 }
 
-impl Slots {
-    fn field(&self, field: &FieldInfo) -> &syn::Ident {
-        &self.fields[&field.ident.to_string()]
+impl Locals {
+    fn slot(&self, field: &FieldInfo) -> &syn::Ident {
+        &self.slots[&field.ident.to_string()]
+    }
+
+    /// The error with a message, which is an expression.
+    fn custom(&self, message: impl ToTokens) -> TokenStream2 {
+        let error_ty = &self.error_ty;
+        quote! { <#error_ty as ::qapi::__private::serde::de::Error>::custom(#message) }
+    }
+
+    /// The error for a member that does not decode, or without a wire name
+    /// for the struct: the local `error` after the name.
+    fn invalid(&self, wire: Option<&str>) -> TokenStream2 {
+        let context = match wire {
+            Some(wire) => format!("{}.{wire}: {{}}", self.name_str),
+            None => format!("{}: {{}}", self.name_str),
+        };
+        let error = &self.error;
+        self.custom(quote! { ::std::format!(#context, #error) })
+    }
+
+    /// The error for a member that the value lacks, named with the type as
+    /// the expansion's other errors are.
+    fn missing(&self, wire: &str) -> TokenStream2 {
+        self.custom(format!("{}: missing field `{wire}`", self.name_str))
     }
 }
 
-/// The strongest of the `Takes` that the expressions give, or `Nothing`
-/// without any.
-fn strongest(takes: impl Iterator<Item = TokenStream2>) -> TokenStream2 {
-    takes
-        .reduce(|strongest, takes| {
-            quote! { ::core::cmp::Ord::max(#strongest, #takes) }
-        })
-        .unwrap_or_else(|| quote! { ::qapi::__private::Takes::Nothing })
+/// The local variables of the decoder of a struct with flattened fields.
+struct ObjectLocals {
+    /// The JSON object, which the members take their values out of.
+    map: syn::Ident,
+    /// The values that they keep for the branch of the union.
+    kept: syn::Ident,
+    /// The closure that says how the flattened fields hold the member `wire`
+    /// of `object`.
+    flat_takes: syn::Ident,
+    wire: syn::Ident,
+    object: syn::Ident,
+    /// The wire tag of the branch, an `Option<String>`, and as a `&str`.
+    branch_tag: syn::Ident,
+    tag: syn::Ident,
+    /// What the branch decodes.
+    payload: syn::Ident,
+    common: Locals,
 }
 
 impl StructExpansion<'_> {
-    fn slots(&mut self) -> Slots {
-        let fields = self
+    fn locals(&mut self, error_ty: TokenStream2) -> Locals {
+        let result = self.names.ident("result");
+        let raw_value = self.names.ident("raw_value");
+        let error = self.names.ident("error");
+        let slots = self
             .fields
             .iter()
             .map(|field| {
@@ -46,46 +93,17 @@ impl StructExpansion<'_> {
             })
             .collect();
         let raw = self
-            .shared_wires()
-            .into_keys()
-            .collect::<Vec<_>>()
-            .into_iter()
+            .shared
+            .keys()
             .map(|wire| {
                 let encoded: String =
                     wire.bytes().map(|byte| format!("{byte:02x}")).collect();
                 let raw = self.names.ident(&format!("raw_{encoded}"));
-                (wire, raw)
+                (wire.clone(), raw)
             })
             .collect();
-        Slots { fields, raw }
-    }
-
-    /// In a peer's version scope, refuse a value without a field that the
-    /// version requires.
-    fn required_checks(
-        &self,
-        result: &syn::Ident,
-        error_ty: &TokenStream2,
-    ) -> TokenStream2 {
-        let checks = self
-            .fields
-            .iter()
-            .filter(|field| field.attrs.required.is_some())
-            .map(|field| {
-                let ident = &field.ident;
-                let message = format!(
-                    "{}: missing required field `{}`",
-                    self.name_str,
-                    field.wire()
-                );
-                let active = field.active();
-                quote! {
-                    if ::qapi::scoped_qemu_version().is_some() && #active && #result.#ident.is_none() {
-                        return ::core::result::Result::Err(<#error_ty as ::qapi::__private::serde::de::Error>::custom(#message));
-                    }
-                }
-            });
-        quote! { #(#checks)* }
+        let name_str = self.name_str.clone();
+        Locals { name_str, error_ty, slots, raw, raw_value, error, result }
     }
 
     /// Decode the raw value of a shared wire name into the one version
@@ -94,26 +112,22 @@ impl StructExpansion<'_> {
     /// refused.
     fn decode_alternates(
         &self,
-        slots: &Slots,
-        (wire, group): (&str, &[&FieldInfo]),
-        raw_value: &syn::Ident,
-        error: &syn::Ident,
-        error_ty: &TokenStream2,
+        locals: &Locals,
+        wire: &str,
+        group: &[&FieldInfo],
     ) -> TokenStream2 {
-        let raw = &slots.raw[wire];
+        let Locals { raw_value, error, .. } = locals;
+        let raw = &locals.raw[wire];
+        let invalid = locals.invalid(Some(wire));
         let branches = group.iter().enumerate().map(|(index, field)| {
-            let slot = slots.field(field);
+            let slot = locals.slot(field);
             let inner =
                 inner_option_type(&field.ty).expect("alternates are options");
-            let latest = index == 0;
-            let selected = decoding_selects(quote! { #latest }, field.active());
-            let context = format!("{}.{}: {{}}", self.name_str, wire);
+            let selected = decoding_selects(index == 0, field.active());
             quote! {
                 if #selected {
                     #slot = ::core::option::Option::Some(
-                        ::qapi::__private::serde_json::from_value::<#inner>(#raw_value).map_err(|#error| {
-                            <#error_ty as ::qapi::__private::serde::de::Error>::custom(::std::format!(#context, #error))
-                        })?,
+                        ::qapi::__private::serde_json::from_value::<#inner>(#raw_value).map_err(|#error| { #invalid })?,
                     );
                 } else
             }
@@ -129,51 +143,61 @@ impl StructExpansion<'_> {
     }
 
     /// Declare the slots of the shared wire names' alternates.
-    fn alternate_slots(&self, slots: &Slots) -> TokenStream2 {
-        let declarations =
-            self.shared_wires().into_values().flatten().map(|field| {
-                let slot = slots.field(field);
-                let ty = &field.ty;
-                quote! { let mut #slot: #ty = ::core::option::Option::None; }
-            });
+    fn alternate_slots(&self, locals: &Locals) -> TokenStream2 {
+        let declarations = self.shared.values().flatten().map(|field| {
+            let slot = locals.slot(field);
+            let ty = &field.ty;
+            quote! { let mut #slot: #ty = ::core::option::Option::None; }
+        });
         quote! { #(#declarations)* }
     }
 
-    /// The value of a field once its slot is filled: an `Option` as it is,
-    /// any other type required.
-    fn finish_field(
-        &self,
-        slots: &Slots,
-        field: &FieldInfo,
-        error_ty: &TokenStream2,
-    ) -> TokenStream2 {
-        let slot = slots.field(field);
-        let ident = &field.ident;
-        if field.is_option() {
-            quote! { #ident: #slot }
-        } else {
-            let missing = self.missing_field(&field.wire(), error_ty);
-            quote! {
-                #ident: #slot.ok_or_else(|| #missing)?
+    /// The end of a decoder: the struct with the values of the slots. An
+    /// `Option` takes its slot as it is, and a flattened field too, whose
+    /// slot holds the value itself; any other field requires a value. In a
+    /// peer's version scope, refuse a struct without a field that the
+    /// version requires.
+    fn finish(&self, locals: &Locals) -> TokenStream2 {
+        let name = self.name;
+        let result = &locals.result;
+        let values = self.fields.iter().map(|field| {
+            let ident = &field.ident;
+            let slot = locals.slot(field);
+            if field.is_option() || field.is_flattened() {
+                quote! { #ident: #slot }
+            } else {
+                let missing = locals.missing(&field.wire());
+                quote! { #ident: #slot.ok_or_else(|| #missing)? }
             }
+        });
+        let required = self
+            .fields
+            .iter()
+            .filter(|field| field.attrs.required.is_some())
+            .map(|field| {
+                let ident = &field.ident;
+                let missing = locals.custom(format!(
+                    "{}: missing required field `{}`",
+                    self.name_str,
+                    field.wire()
+                ));
+                let active = field.active();
+                quote! {
+                    if ::qapi::scoped_qemu_version().is_some() && #active && #result.#ident.is_none() {
+                        return ::core::result::Result::Err(#missing);
+                    }
+                }
+            });
+        quote! {
+            let #result = #name { #(#values),* };
+            #(#required)*
+            ::core::result::Result::Ok(#result)
         }
     }
 
-    /// The error for a member that the value lacks, named with the type as
-    /// the expansion's other errors are.
-    fn missing_field(
-        &self,
-        wire: &str,
-        error_ty: &TokenStream2,
-    ) -> TokenStream2 {
-        let message = format!("{}: missing field `{wire}`", self.name_str);
-        quote! { <#error_ty as ::qapi::__private::serde::de::Error>::custom(#message) }
-    }
-
     /// A struct without flattened fields: decoded as a map, key by key.
-    pub(crate) fn de_plain(&mut self) -> syn::Result<TokenStream2> {
+    pub(crate) fn de_plain(&mut self) -> TokenStream2 {
         let name = self.name;
-        let name_str = self.name_str.clone();
         let deserializer_ty = self.names.ty("Deserializer");
         let deserializer = self.names.ident("deserializer");
         let visitor_ty = self.names.ty("Visitor");
@@ -181,82 +205,57 @@ impl StructExpansion<'_> {
         let access = self.names.ident("access");
         let formatter = self.names.ident("formatter");
         let key = self.names.ident("key");
-        let result = self.names.ident("result");
-        let raw_value = self.names.ident("raw_value");
-        let error = self.names.ident("error");
-        let slots = self.slots();
-        let error_ty = quote! { #access_ty::Error };
-        let type_guard = type_deserialization_guard(name, self.ta);
-        let shared = self.shared_wires();
+        let locals = self.locals(quote! { #access_ty::Error });
+        let name_str = &self.name_str;
+        let type_guard = deserialization_guard(name_str, &self.ta.common);
 
-        let mut declarations = Vec::new();
-        let mut arms = Vec::new();
-        for field in self.fields {
-            if shared.contains_key(&field.wire()) {
-                continue;
-            }
-            let slot = slots.field(field);
-            let wire = field.wire();
-            let ty = inner_option_type(&field.ty).unwrap_or(&field.ty);
-            declarations.push(quote! { let mut #slot: ::core::option::Option<#ty> = ::core::option::Option::None; });
-            arms.push(quote! {
-                #wire => { #slot = ::core::option::Option::Some(::qapi::__private::serde::de::MapAccess::next_value::<#ty>(&mut #access)?); }
-            });
-        }
-        for (wire, raw) in &slots.raw {
-            declarations.push(quote! { let mut #raw: ::core::option::Option<::qapi::__private::serde_json::Value> = ::core::option::Option::None; });
-            arms.push(quote! {
-                #wire => { #raw = ::core::option::Option::Some(::qapi::__private::serde::de::MapAccess::next_value::<::qapi::__private::serde_json::Value>(&mut #access)?); }
-            });
-        }
-        let alternate_slots = self.alternate_slots(&slots);
-        let alternates = shared.iter().map(|(wire, group)| {
-            self.decode_alternates(
-                &slots,
-                (wire, group),
-                &raw_value,
-                &error,
-                &error_ty,
-            )
+        let lone = self.lone_members().map(|field| {
+            let ty = field.value_ty();
+            (field.wire(), locals.slot(field), quote! { #ty })
         });
-        let values: Vec<_> = self
-            .fields
+        let shared = locals.raw.iter().map(|(wire, raw)| {
+            (wire.clone(), raw, quote! { ::qapi::__private::serde_json::Value })
+        });
+        let (declarations, arms): (Vec<_>, Vec<_>) = lone
+            .chain(shared)
+            .map(|(wire, slot, ty)| (
+                quote! { let mut #slot: ::core::option::Option<#ty> = ::core::option::Option::None; },
+                quote! {
+                    #wire => { #slot = ::core::option::Option::Some(::qapi::__private::serde::de::MapAccess::next_value::<#ty>(&mut #access)?); }
+                },
+            ))
+            .unzip();
+        let alternate_slots = self.alternate_slots(&locals);
+        let alternates = self
+            .shared
             .iter()
-            .map(|field| self.finish_field(&slots, field, &error_ty))
-            .collect();
-        let required = self.required_checks(&result, &error_ty);
-        Ok(quote! {
-            #[allow(deprecated)]
-            impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
-                fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
-                where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
-                    #type_guard
-                    struct #visitor_ty;
-                    impl<'de> ::qapi::__private::serde::de::Visitor<'de> for #visitor_ty {
-                        type Value = #name;
-                        fn expecting(&self, #formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
-                            ::core::fmt::Formatter::write_str(#formatter, #name_str)
-                        }
-                        fn visit_map<#access_ty>(self, mut #access: #access_ty) -> ::core::result::Result<Self::Value, #access_ty::Error>
-                        where #access_ty: ::qapi::__private::serde::de::MapAccess<'de> {
-                            #(#declarations)*
-                            while let ::core::option::Option::Some(#key) = ::qapi::__private::serde::de::MapAccess::next_key::<::qapi::__private::Key<'de>>(&mut #access)? {
-                                match #key.as_str() {
-                                    #(#arms)*
-                                    _ => { let _ = ::qapi::__private::serde::de::MapAccess::next_value::<::qapi::__private::serde::de::IgnoredAny>(&mut #access)?; }
-                                }
-                            }
-                            #alternate_slots
-                            #(#alternates)*
-                            let #result = #name { #(#values),* };
-                            #required
-                            ::core::result::Result::Ok(#result)
+            .map(|(wire, group)| self.decode_alternates(&locals, wire, group));
+        let finish = self.finish(&locals);
+        let body = quote! {
+            #type_guard
+            struct #visitor_ty;
+            impl<'de> ::qapi::__private::serde::de::Visitor<'de> for #visitor_ty {
+                type Value = #name;
+                fn expecting(&self, #formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                    ::core::fmt::Formatter::write_str(#formatter, #name_str)
+                }
+                fn visit_map<#access_ty>(self, mut #access: #access_ty) -> ::core::result::Result<Self::Value, #access_ty::Error>
+                where #access_ty: ::qapi::__private::serde::de::MapAccess<'de> {
+                    #(#declarations)*
+                    while let ::core::option::Option::Some(#key) = ::qapi::__private::serde::de::MapAccess::next_key::<::qapi::__private::Key<'de>>(&mut #access)? {
+                        match #key.as_str() {
+                            #(#arms)*
+                            _ => { let _ = ::qapi::__private::serde::de::MapAccess::next_value::<::qapi::__private::serde::de::IgnoredAny>(&mut #access)?; }
                         }
                     }
-                    ::qapi::__private::serde::Deserializer::deserialize_map(#deserializer, #visitor_ty)
+                    #alternate_slots
+                    #(#alternates)*
+                    #finish
                 }
             }
-        })
+            ::qapi::__private::serde::Deserializer::deserialize_map(#deserializer, #visitor_ty)
+        };
+        deserialize_impl(name, &deserializer_ty, &deserializer, body)
     }
 
     /// The wire tag of the branch that the union field decodes from
@@ -264,31 +263,31 @@ impl StructExpansion<'_> {
     /// the discriminator in the peer's release, or unscoped in the newest
     /// that the build represents. A discriminator that shares its wire
     /// name gives the tag where it is the alternate that decoding selects.
-    /// A value that does not decode fails with `failed`, which makes the
-    /// error of the member's wire name, or without it names no branch.
-    /// `tag` and `raw_value` name locals.
+    /// A value that does not decode is an error of the decoder with
+    /// `locals`, or without them names no branch. `tag` and `raw_value`
+    /// name locals.
     fn branch_tag(
         &self,
         object: &syn::Ident,
         [tag, raw_value]: [&syn::Ident; 2],
-        failed: Option<&dyn Fn(&str) -> TokenStream2>,
+        locals: Option<&Locals>,
     ) -> TokenStream2 {
         let discriminators = discriminators(self.fields);
         let single = discriminators.len() == 1;
-        let shared = self.shared_wires();
         let tags = discriminators.iter().map(|field| {
             let wire = field.wire();
-            let ty = inner_option_type(&field.ty).unwrap_or(&field.ty);
+            let ty = field.value_ty();
             let decoded = quote! {
                 ::qapi::__private::serde_json::from_value::<#ty>(::core::clone::Clone::clone(#raw_value))
             };
-            let value = match failed {
-                Some(failed) => {
-                    let failed = failed(&wire);
+            let value = match locals {
+                Some(locals) => {
+                    let error = &locals.error;
+                    let invalid = locals.invalid(Some(&wire));
                     quote! {
                         match #object.get(#wire) {
                             ::core::option::Option::Some(#raw_value) => ::core::option::Option::Some(
-                                ::std::string::ToString::to_string(&#decoded.map_err(#failed)?),
+                                ::std::string::ToString::to_string(&#decoded.map_err(|#error| #invalid)?),
                             ),
                             ::core::option::Option::None => ::core::option::Option::None,
                         }
@@ -304,26 +303,19 @@ impl StructExpansion<'_> {
                 },
             };
             let discriminates = (!single).then(|| {
-                decoding_selects(
-                    {
-                        let newest = field.discriminates_at_newest();
-                        quote! { #newest }
-                    },
-                    field.discriminates(),
-                )
+                decoding_selects(field.discriminates_at_newest(), field.discriminates())
             });
-            let alternate = shared.get(&wire).map(|group| {
-                let latest = std::ptr::eq(group[0], *field);
-                decoding_selects(quote! { #latest }, field.active())
+            let alternate = self.shared.get(&wire).map(|group| {
+                decoding_selects(std::ptr::eq(group[0], *field), field.active())
             });
-            match (discriminates, alternate) {
-                (None, None) => value,
-                (Some(selected), None) | (None, Some(selected)) => quote! {
-                    if #selected { #value } else { ::core::option::Option::None }
-                },
-                (Some(discriminates), Some(alternate)) => quote! {
-                    if #discriminates && #alternate { #value } else { ::core::option::Option::None }
-                },
+            let conditions: Vec<_> =
+                discriminates.into_iter().chain(alternate).collect();
+            if conditions.is_empty() {
+                value
+            } else {
+                quote! {
+                    if #(#conditions)&&* { #value } else { ::core::option::Option::None }
+                }
             }
         });
         // In each release one member is the discriminator (see
@@ -352,8 +344,8 @@ impl StructExpansion<'_> {
         let object = self.names.ident("object");
         let tag = self.names.ident("tag");
         let raw_value = self.names.ident("raw_value");
-        let mut wires: std::collections::BTreeSet<String> =
-            self.members().map(FieldInfo::wire).collect();
+        let mut wires: BTreeSet<String> =
+            members(self.fields).map(FieldInfo::wire).collect();
         let current = wires.iter().map(|wire| {
             let current = self.wire_current(wire);
             quote! { #wire => #current, }
@@ -370,50 +362,27 @@ impl StructExpansion<'_> {
             let wires = wires.iter();
             quote! { ::core::matches!(#wire, #(#wires)|*) }
         };
-        let flattened =
-            self.fields.iter().filter(|field| field.is_flattened()).map(
-                |field| {
-                    let ty = &field.ty;
-                    quote! { || {
-                        #[allow(unused_imports)]
-                        use ::qapi::__private::{KnowsAll as _, KnowsSome as _};
-                        #[allow(clippy::needless_borrow)]
-                        (&::qapi::__private::Probe::<#ty>::NEW).knows(#wire)
-                    } }
-                },
-            );
-        let flattened_takes = strongest(
-            self.fields.iter().filter(|field| field.is_flattened()).map(
-                |field| {
-                    if field.attrs.union_field.is_some() {
-                        let tag =
-                            self.branch_tag(&object, [&tag, &raw_value], None);
-                        let takes = self.flattened_takes(
-                            field,
-                            &wire,
-                            &quote! { ::core::option::Option::as_deref(&#branch) },
-                            &object,
-                        );
-                        quote! { {
-                            let #branch: ::core::option::Option<::std::string::String> = #tag;
-                            #takes
-                        } }
-                    } else {
-                        self.flattened_takes(
-                            field,
-                            &wire,
-                            &quote! { ::core::option::Option::None },
-                            &object,
-                        )
-                    }
-                },
-            ),
-        );
+        let flattened = self.fields.iter().filter(|field| field.is_flattened());
+        let knows = flattened.clone().map(|field| {
+            let knows = probe(&field.ty, quote! { knows(#wire) });
+            quote! { || #knows }
+        });
+        let flattened_takes = strongest(flattened.map(|field| {
+            let takes = self.flattened_takes(field, &wire, &branch, &object);
+            if !field.is_union() {
+                return takes;
+            }
+            let tag = self.branch_tag(&object, [&tag, &raw_value], None);
+            quote! { {
+                let #branch: ::core::option::Option<::std::string::String> = #tag;
+                #takes
+            } }
+        }));
         quote! {
             #[allow(deprecated)]
             impl ::qapi::__private::QapiMembers for #name {
                 fn knows(#wire: &str) -> bool {
-                    #own #(#flattened)*
+                    #own #(#knows)*
                 }
                 fn takes(
                     #wire: &str,
@@ -441,101 +410,94 @@ impl StructExpansion<'_> {
     /// value, as the lone member of a plain struct does:
     /// `qapi::__private::take_member` decides, and keeps for a branch
     /// written by hand the members that it decoded before.
-    pub(crate) fn de_flattened(&mut self) -> syn::Result<TokenStream2> {
-        let name = self.name;
-        let name_str = self.name_str.clone();
+    pub(crate) fn de_flattened(&mut self) -> TokenStream2 {
         let deserializer_ty = self.names.ty("Deserializer");
         let deserializer = self.names.ident("deserializer");
-        let map = self.names.ident("map");
-        let kept = self.names.ident("kept");
-        let object = self.names.ident("object");
-        let payload = self.names.ident("payload");
-        let tag = self.names.ident("tag");
-        let branch_tag = self.names.ident("branch_tag");
-        let flat_takes = self.names.ident("flat_takes");
-        let wire_var = self.names.ident("wire");
-        let result = self.names.ident("result");
-        let raw_value = self.names.ident("raw_value");
-        let error = self.names.ident("error");
-        let slots = self.slots();
-        let error_ty = quote! { #deserializer_ty::Error };
-        let type_guard = type_deserialization_guard(name, self.ta);
-        let custom = |message: TokenStream2| {
-            quote! { <#error_ty as ::qapi::__private::serde::de::Error>::custom(#message) }
+        let locals = ObjectLocals {
+            map: self.names.ident("map"),
+            kept: self.names.ident("kept"),
+            flat_takes: self.names.ident("flat_takes"),
+            wire: self.names.ident("wire"),
+            object: self.names.ident("object"),
+            branch_tag: self.names.ident("branch_tag"),
+            tag: self.names.ident("tag"),
+            payload: self.names.ident("payload"),
+            common: self.locals(quote! { #deserializer_ty::Error }),
         };
-        let shared = self.shared_wires();
-        let discriminators = discriminators(self.fields);
+        let ObjectLocals { map, branch_tag, tag, common, .. } = &locals;
+        let name_str = &self.name_str;
+        let type_guard = deserialization_guard(name_str, &self.ta.common);
+        let alternate_slots = self.alternate_slots(common);
 
-        let has_union =
-            self.fields.iter().any(|field| field.attrs.union_field.is_some());
-        // Without a flattened base, which reads the map after the
-        // members leave it, the payload takes the map itself.
-        let has_base = self.fields.iter().any(|field| {
-            field.is_flattened() && field.attrs.union_field.is_none()
-        });
-        let has_members = self.members().next().is_some();
-
-        // The wire tag of the branch, which says what the union field
-        // holds, read before the members take their values out.
-        let branch_tag_value = has_union.then(|| {
-            let failed = |wire: &str| {
-                let context = format!("{name_str}.{wire}: {{}}");
-                let failed =
-                    custom(quote! { ::std::format!(#context, #error) });
-                quote! { |#error| #failed }
-            };
+        let union = union_field(self.fields);
+        // The wire tag of the branch says what the union field holds. It is
+        // read before the members take their values out.
+        let read_tag = union.map(|_| {
             let value =
-                self.branch_tag(&map, [&tag, &raw_value], Some(&failed));
+                self.branch_tag(map, [tag, &common.raw_value], Some(common));
             quote! {
                 let #branch_tag: ::core::option::Option<::std::string::String> = #value;
             }
         });
-        // How the flattened bases and the branch of the union hold a
-        // wire name of the object.
-        let flat_takes_closure = has_members.then(|| {
-            let bases = strongest(
-                self.fields
-                    .iter()
-                    .filter(|field| {
-                        field.is_flattened()
-                            && field.attrs.union_field.is_none()
-                    })
-                    .map(|field| {
-                        self.flattened_takes(
-                            field,
-                            &wire_var,
-                            &quote! { ::core::option::Option::None },
-                            &object,
-                        )
-                    }),
-            );
-            let branch = strongest(
-                self.fields
-                    .iter()
-                    .filter(|field| field.attrs.union_field.is_some())
-                    .map(|field| {
-                        self.flattened_takes(
-                            field,
-                            &wire_var,
-                            &quote! { ::core::option::Option::as_deref(&#branch_tag) },
-                            &object,
-                        )
-                    }),
-            );
-            quote! {
-                let mut #kept = ::qapi::__private::serde_json::Map::new();
-                let #flat_takes = |
-                    #wire_var: &str,
-                    #object: &::qapi::__private::serde_json::Map<::std::string::String, ::qapi::__private::serde_json::Value>,
-                | -> (::qapi::__private::Takes, ::qapi::__private::Takes) {
-                    (#bases, #branch)
-                };
-            }
-        });
+        // A union has a discriminator, so a member too.
+        let has_members = members(self.fields).next().is_some();
+        let map_mut = has_members.then(|| quote! { mut });
+        let flat_takes = has_members.then(|| self.flat_takes(&locals));
+        let members = self.decode_members(&locals);
+        let payload = union.map(|_| self.union_payload(&locals));
+        let flattened = self
+            .fields
+            .iter()
+            .filter(|field| field.is_flattened())
+            .map(|field| self.decode_flattened(&locals, field));
+        let finish = self.finish(common);
+        let body = quote! {
+            #type_guard
+            let #map_mut #map = ::qapi::__private::deserialize_object(
+                #deserializer,
+                #name_str,
+                <Self as ::qapi::__private::QapiMembers>::knows,
+            )?;
+            #alternate_slots
+            #read_tag
+            #flat_takes
+            #members
+            #payload
+            #(#flattened)*
+            #finish
+        };
+        deserialize_impl(self.name, &deserializer_ty, &deserializer, body)
+    }
+
+    /// Declare what `take_member` needs: how the flattened bases and the
+    /// branch of the union hold a wire name of the object, and the values
+    /// that are kept for the branch.
+    fn flat_takes(&self, locals: &ObjectLocals) -> TokenStream2 {
+        let ObjectLocals { kept, flat_takes, wire, object, branch_tag, .. } =
+            locals;
+        let takes =
+            |field| self.flattened_takes(field, wire, branch_tag, object);
+        let of_bases = strongest(bases(self.fields).map(takes));
+        let of_branch = strongest(union_field(self.fields).map(takes));
+        quote! {
+            let mut #kept = ::qapi::__private::serde_json::Map::new();
+            let #flat_takes = |
+                #wire: &str,
+                #object: &::qapi::__private::serde_json::Map<::std::string::String, ::qapi::__private::serde_json::Value>,
+            | -> (::qapi::__private::Takes, ::qapi::__private::Takes) {
+                (#of_bases, #of_branch)
+            };
+        }
+    }
+
+    /// Decode the members from the values that they take out of the object:
+    /// the discriminators first, then the others.
+    fn decode_members(&self, locals: &ObjectLocals) -> TokenStream2 {
+        let ObjectLocals { map, kept, flat_takes, common, .. } = locals;
+        let Locals { raw_value, error, .. } = common;
         // The value of a wire name for the `members` that have it.
         let taken = |wire: &str, members: &[&FieldInfo]| {
-            let current =
-                members.iter().map(|member| self.member_current(member));
+            let current = members.iter().map(|member| member.current());
             quote! {
                 ::qapi::__private::take_member(
                     &mut #map,
@@ -546,176 +508,131 @@ impl StructExpansion<'_> {
                 )
             }
         };
-        // The discriminators decode first, then the other members.
-        let (mut first, mut rest) = (Vec::new(), Vec::new());
-        for field in self.members() {
+        let lone = self.lone_members().map(|field| {
             let wire = field.wire();
-            if shared.contains_key(&wire) {
-                continue;
-            }
-            let slot = slots.field(field);
-            let context = format!("{name_str}.{wire}: {{}}");
-            let failed = custom(quote! { ::std::format!(#context, #error) });
+            let slot = common.slot(field);
+            let ty = field.value_ty();
             let taken = taken(&wire, &[field]);
-            let ty = inner_option_type(&field.ty).unwrap_or(&field.ty);
+            let invalid = common.invalid(Some(&wire));
             let decode = quote! {
                 let #slot: ::core::option::Option<#ty> = match #taken {
                     ::core::option::Option::Some(#raw_value) => ::core::option::Option::Some(
-                        ::qapi::__private::serde_json::from_value::<#ty>(#raw_value).map_err(|#error| #failed)?,
+                        ::qapi::__private::serde_json::from_value::<#ty>(#raw_value).map_err(|#error| #invalid)?,
                     ),
                     ::core::option::Option::None => ::core::option::Option::None,
                 };
             };
-            if field.attrs.discriminator.is_empty() {
-                rest.push(decode);
-            } else {
-                first.push(decode);
-            }
-        }
-        for (wire, group) in &shared {
-            let raw = &slots.raw[wire];
+            (field.is_discriminator(), decode)
+        });
+        let shared = self.shared.iter().map(|(wire, group)| {
+            let raw = &common.raw[wire];
             let taken = taken(wire, group);
-            let alternates = self.decode_alternates(
-                &slots,
-                (wire, group),
-                &raw_value,
-                &error,
-                &error_ty,
-            );
+            let alternates = self.decode_alternates(common, wire, group);
             let decode = quote! {
                 let #raw = #taken;
                 #alternates
             };
-            if group.iter().all(|field| field.attrs.discriminator.is_empty()) {
-                rest.push(decode);
-            } else {
-                first.push(decode);
-            }
-        }
-        let alternate_slots = self.alternate_slots(&slots);
-
-        // The branch decodes what the members leave in the object, and
-        // what they keep for it.
-        let union_payload = has_union.then(|| {
-            let simple = self.simple_union_layout(true);
-            let missing = self.missing_field("data", &error_ty);
-            let (data, left) = if has_base {
-                (
-                    quote! { #map.get("data").cloned() },
-                    quote! { ::core::clone::Clone::clone(&#map) },
-                )
-            } else {
-                (
-                    quote! { #map.remove("data") },
-                    quote! { ::core::mem::take(&mut #map) },
-                )
-            };
-            quote! {
-                let #payload = if #simple {
-                    #data.or_else(|| #kept.remove("data")).ok_or_else(|| #missing)?
-                } else {
-                    let mut #object = #left;
-                    ::core::iter::Extend::extend(&mut #object, #kept);
-                    ::qapi::__private::serde_json::Value::Object(#object)
-                };
-            }
+            (group.iter().any(|field| field.is_discriminator()), decode)
         });
+        let (first, rest): (Vec<_>, Vec<_>) =
+            lone.chain(shared).partition(|(discriminator, _)| *discriminator);
+        first.into_iter().chain(rest).map(|(_, decode)| decode).collect()
+    }
 
-        let mut flattened = Vec::new();
-        for field in self.fields.iter().filter(|field| field.is_flattened()) {
-            let slot = slots.field(field);
-            let ty = &field.ty;
-            let decode = if field.attrs.union_field.is_some() {
-                let branch_ty = inner_option_type(ty).unwrap_or(ty);
-                let failed = custom(quote! { #error });
-                let dispatch = quote! {
-                    <#branch_ty as ::qapi::QapiFlatUnion>::deserialize_variant_value(
-                        #tag,
-                        #payload,
-                    ).map_err(|#error| #failed)?
-                };
-                let decode = match discriminators.as_slice() {
-                    [single] if !single.is_option() => {
-                        let missing =
-                            self.missing_field(&single.wire(), &error_ty);
-                        let dispatch = if field.is_option() {
-                            quote! { ::core::option::Option::Some(#dispatch) }
-                        } else {
-                            dispatch
-                        };
-                        quote! {
-                            match #branch_tag.as_deref() {
-                                ::core::option::Option::Some(#tag) => #dispatch,
-                                ::core::option::Option::None => return ::core::result::Result::Err(#missing),
-                            }
-                        }
-                    }
-                    _ => quote! {
-                        match #branch_tag.as_deref() {
-                            ::core::option::Option::Some(#tag) => ::core::option::Option::Some(#dispatch),
-                            ::core::option::Option::None => ::core::option::Option::None,
-                        }
-                    },
-                };
-                quote! { { #decode } }
+    /// Put together what the branch decodes: the values that the members
+    /// leave in the object and those that they keep for it, or `data` in the
+    /// historical layout of a simple union.
+    fn union_payload(&self, locals: &ObjectLocals) -> TokenStream2 {
+        let ObjectLocals { map, kept, object, payload, common, .. } = locals;
+        let simple = self.simple_union_layout(true);
+        let missing = common.missing("data");
+        // A flattened base reads the object after the members leave it.
+        // Without one the payload takes the object itself.
+        let (data, left) = if bases(self.fields).next().is_some() {
+            (
+                quote! { #map.get("data").cloned() },
+                quote! { ::core::clone::Clone::clone(&#map) },
+            )
+        } else {
+            (
+                quote! { #map.remove("data") },
+                quote! { ::core::mem::take(&mut #map) },
+            )
+        };
+        quote! {
+            let #payload = if #simple {
+                #data.or_else(|| #kept.remove("data")).ok_or_else(|| #missing)?
             } else {
-                let context = format!("{name_str}: {{}}");
-                let failed =
-                    custom(quote! { ::std::format!(#context, #error) });
-                quote! {
-                    ::qapi::__private::serde_json::from_value::<#ty>(::qapi::__private::serde_json::Value::Object(::core::clone::Clone::clone(&#map)))
-                        .map_err(|#error| #failed)?
-                }
+                let mut #object = #left;
+                ::core::iter::Extend::extend(&mut #object, #kept);
+                ::qapi::__private::serde_json::Value::Object(#object)
             };
-            // A gated field is an Option (see `gen_struct`).
-            let decode = match self.flattened_selected(field) {
-                Some(selected) => quote! {
-                    if #selected { #decode } else { ::core::option::Option::None }
-                },
-                None => decode,
-            };
-            flattened.push(quote! { let #slot: #ty = #decode; });
         }
+    }
 
-        let values: Vec<_> = self
-            .fields
-            .iter()
-            .map(|field| {
-                let ident = &field.ident;
-                let slot = slots.field(field);
-                if field.is_flattened() || shared.contains_key(&field.wire()) {
-                    quote! { #ident: #slot }
-                } else {
-                    self.finish_field(&slots, field, &error_ty)
-                }
-            })
-            .collect();
-        let required = self.required_checks(&result, &error_ty);
-        let map_mut =
-            (has_members || (has_union && !has_base)).then(|| quote! { mut });
-        Ok(quote! {
-            #[allow(deprecated)]
-            impl<'de> ::qapi::__private::serde::Deserialize<'de> for #name {
-                fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
-                where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
-                    #type_guard
-                    let #map_mut #map = ::qapi::__private::deserialize_object(
-                        #deserializer,
-                        #name_str,
-                        <Self as ::qapi::__private::QapiMembers>::knows,
-                    )?;
-                    #alternate_slots
-                    #branch_tag_value
-                    #flat_takes_closure
-                    #(#first)*
-                    #(#rest)*
-                    #union_payload
-                    #(#flattened)*
-                    let #result = #name { #(#values),* };
-                    #required
-                    ::core::result::Result::Ok(#result)
-                }
+    /// Decode a flattened field: a base from what the members leave in the
+    /// object, the union field from its payload.
+    fn decode_flattened(
+        &self,
+        locals: &ObjectLocals,
+        field: &FieldInfo,
+    ) -> TokenStream2 {
+        let ObjectLocals { map, common, .. } = locals;
+        let slot = common.slot(field);
+        let ty = &field.ty;
+        let decode = if field.is_union() {
+            self.decode_branch(locals, field)
+        } else {
+            let error = &common.error;
+            let invalid = common.invalid(None);
+            quote! {
+                ::qapi::__private::serde_json::from_value::<#ty>(::qapi::__private::serde_json::Value::Object(::core::clone::Clone::clone(&#map)))
+                    .map_err(|#error| #invalid)?
             }
-        })
+        };
+        // A gated field is an `Option` (see `check_field`).
+        let decode = match field.selected() {
+            Some(selected) => quote! {
+                if #selected { #decode } else { ::core::option::Option::None }
+            },
+            None => decode,
+        };
+        quote! { let #slot: #ty = #decode; }
+    }
+
+    /// Decode the branch that the wire tag selects. Without a tag there is
+    /// none, which is an error where the discriminator is required.
+    fn decode_branch(
+        &self,
+        locals: &ObjectLocals,
+        union: &FieldInfo,
+    ) -> TokenStream2 {
+        let ObjectLocals { branch_tag, tag, payload, common, .. } = locals;
+        let error = &common.error;
+        let failed = common.custom(error);
+        let ty = union.value_ty();
+        let mut branch = quote! {
+            <#ty as ::qapi::QapiFlatUnion>::deserialize_variant_value(
+                #tag,
+                #payload,
+            ).map_err(|#error| #failed)?
+        };
+        if union.is_option() {
+            branch = quote! { ::core::option::Option::Some(#branch) };
+        }
+        let without_tag = match discriminators(self.fields).as_slice() {
+            [single] if !single.is_option() => {
+                let missing = common.missing(&single.wire());
+                quote! { return ::core::result::Result::Err(#missing) }
+            }
+            // The union field is an `Option` then (see `check_fields`).
+            _ => quote! { ::core::option::Option::None },
+        };
+        quote! { {
+            match #branch_tag.as_deref() {
+                ::core::option::Option::Some(#tag) => #branch,
+                ::core::option::Option::None => #without_tag,
+            }
+        } }
     }
 }

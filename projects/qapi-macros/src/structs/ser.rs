@@ -1,9 +1,10 @@
 //! Version-aware `Serialize` implementations for structs.
 
 use crate::{
-    structs::{StructExpansion, discriminators, inner_option_type},
+    structs::{StructExpansion, discriminators, union_field},
     support::{
-        deprecation_warning, type_serialization_guard, unavailable_error,
+        deprecation_warning, serialization_guard, serialize_impl,
+        unavailable_error,
     },
 };
 use proc_macro2::TokenStream as TokenStream2;
@@ -41,8 +42,8 @@ impl StructExpansion<'_> {
                     }
                 }
             });
-            let deprecated = (!field.attrs.deprecated.is_empty()).then(|| {
-                let warning = deprecation_warning(&path, &field.attrs.deprecated);
+            let deprecated = (!field.attrs.common.deprecated.is_empty()).then(|| {
+                let warning = deprecation_warning(&path, &field.attrs.common.deprecated);
                 quote! { if #present { #warning } }
             });
             quote! { #available #required #deprecated }
@@ -58,7 +59,7 @@ impl StructExpansion<'_> {
         let serializer = self.names.ident("serializer");
         let state = self.names.ident("state");
         let value = self.names.ident("value");
-        let type_guard = type_serialization_guard(name, self.ta);
+        let type_guard = serialization_guard(&self.name_str, &self.ta.common);
         let checks = self.field_checks();
         let counts = self.fields.iter().map(|field| {
             let ident = &field.ident;
@@ -84,26 +85,20 @@ impl StructExpansion<'_> {
             }
         });
         let state_mut = (!self.fields.is_empty()).then(|| quote! { mut });
-        quote! {
-            #[allow(deprecated)]
-            impl ::qapi::__private::serde::Serialize for #name {
-                fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
-                where #serializer_ty: ::qapi::__private::serde::Serializer {
-                    #type_guard
-                    #checks
-                    let #state_mut #state = ::qapi::__private::serde::Serializer::serialize_struct(#serializer, #wire_name, 0usize #(#counts)*)?;
-                    #(#fields)*
-                    ::qapi::__private::serde::ser::SerializeStruct::end(#state)
-                }
-            }
-        }
+        let body = quote! {
+            #type_guard
+            #checks
+            let #state_mut #state = ::qapi::__private::serde::Serializer::serialize_struct(#serializer, #wire_name, 0usize #(#counts)*)?;
+            #(#fields)*
+            ::qapi::__private::serde::ser::SerializeStruct::end(#state)
+        };
+        serialize_impl(name, &serializer_ty, &serializer, body)
     }
 
     /// A struct with flattened bases or a union: a map of its members and
     /// the members of its flattened fields, each key once.
     pub(crate) fn ser_flattened(&mut self) -> TokenStream2 {
         let name = self.name;
-        let name_str = self.name_str.clone();
         let serializer_ty = self.names.ty("Serializer");
         let serializer = self.names.ident("serializer");
         let state = self.names.ident("state");
@@ -112,10 +107,10 @@ impl StructExpansion<'_> {
         let flat = self.names.ident("flat");
         let key = self.names.ident("key");
         let member = self.names.ident("member");
-        let type_guard = type_serialization_guard(name, self.ta);
+        let type_guard = serialization_guard(&self.name_str, &self.ta.common);
         let checks = self.field_checks();
         let union_checks = self.union_discriminator_checks();
-        let nested = self.simple_union_layout(false);
+        let name_str = &self.name_str;
         let duplicate = format!("{name_str}: duplicate member `{{}}`");
         let emit = |key: TokenStream2, value: TokenStream2| {
             quote! {
@@ -127,9 +122,13 @@ impl StructExpansion<'_> {
         };
         let fields = self.fields.iter().map(|field| {
             let ident = &field.ident;
+            // Whether the payload is the member `data`, as a union's can be.
+            let nested = if field.is_union() {
+                self.simple_union_layout(false)
+            } else {
+                quote! { false }
+            };
             let body = if field.is_flattened() {
-                let union = field.attrs.union_field.is_some();
-                let nested = if union { nested.clone() } else { quote! { false } };
                 let into_data = emit(quote! { "data" }, quote! { &#flat });
                 let each = emit(quote! { #key.as_str() }, quote! { &#member });
                 let not_object = format!(
@@ -153,7 +152,7 @@ impl StructExpansion<'_> {
                 emit(quote! { #wire }, quote! { #value })
             };
             if field.is_option() {
-                let missing_payload = (field.attrs.union_field.is_some()
+                let missing_payload = (field.is_union()
                     && !self.ta.simple_union.is_empty())
                 .then(|| {
                     let message = format!("{name_str}: missing simple union payload");
@@ -173,84 +172,74 @@ impl StructExpansion<'_> {
                 quote! { { let #value = &self.#ident; #body } }
             }
         });
-        quote! {
-            #[allow(deprecated)]
-            impl ::qapi::__private::serde::Serialize for #name {
-                fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
-                where #serializer_ty: ::qapi::__private::serde::Serializer {
-                    #type_guard
-                    #checks
-                    #union_checks
-                    let mut #state = ::qapi::__private::serde::Serializer::serialize_map(#serializer, ::core::option::Option::None)?;
-                    let mut #keys = ::std::collections::BTreeSet::<::std::string::String>::new();
-                    #(#fields)*
-                    ::qapi::__private::serde::ser::SerializeMap::end(#state)
-                }
-            }
-        }
+        let body = quote! {
+            #type_guard
+            #checks
+            #union_checks
+            let mut #state = ::qapi::__private::serde::Serializer::serialize_map(#serializer, ::core::option::Option::None)?;
+            let mut #keys = ::std::collections::BTreeSet::<::std::string::String>::new();
+            #(#fields)*
+            ::qapi::__private::serde::ser::SerializeMap::end(#state)
+        };
+        serialize_impl(name, &serializer_ty, &serializer, body)
     }
 
     /// Refuse a union whose payload is a different branch from the one its
     /// discriminator names: the member that is the discriminator in the
     /// version being serialized.
-    fn union_discriminator_checks(&mut self) -> TokenStream2 {
-        let name_str = self.name_str.clone();
+    fn union_discriminator_checks(&mut self) -> Option<TokenStream2> {
+        let union = union_field(self.fields)?;
+        let name_str = &self.name_str;
+        let payload = self.names.ident("union_payload");
+        let tag = self.names.ident("union_tag");
         let mut checks = Vec::new();
-        for branch in
-            self.fields.iter().filter(|field| field.attrs.union_field.is_some())
-        {
-            let ident = &branch.ident;
-            let payload = self.names.ident("union_payload");
-            let tag = self.names.ident("union_tag");
-            let mut checks_of_discriminators = Vec::new();
-            for field in discriminators(self.fields) {
-                let disc = &field.ident;
-                let value = self.names.ident("discriminator_value");
-                let discriminates = field.discriminates();
-                let present = if field.is_option() {
-                    quote! { #discriminates && self.#disc.is_some() }
-                } else {
-                    discriminates
-                };
-                let message = format!(
-                    "{name_str}: discriminator `{}` is `{{}}`, but the payload is branch `{{}}`",
-                    field.wire()
-                );
-                // A discriminator set outside its lifetime is refused
-                // before, so those that are set are active.
-                checks_of_discriminators.push(quote! {
-                    if #present {
-                        let #value = ::qapi::__private::serde_json::to_value(&self.#disc).map_err(::qapi::__private::serde::ser::Error::custom)?;
-                        if #value.as_str() != ::core::option::Option::Some(#tag) {
-                            return ::core::result::Result::Err(::qapi::__private::serde::ser::Error::custom(::std::format!(
-                                #message,
-                                #value.as_str().map_or_else(|| #value.to_string(), ::std::string::ToString::to_string),
-                                #tag,
-                            )));
-                        }
-                    } else
-                });
-            }
-            let discriminators = quote! { #(#checks_of_discriminators)* {} };
-            let check = if let Some(inner) = inner_option_type(&branch.ty) {
-                quote! {
-                    if let ::core::option::Option::Some(ref #payload) = self.#ident {
-                        if let ::core::option::Option::Some(#tag) = <#inner as ::qapi::QapiFlatUnion>::wire_tag(#payload) {
-                            #discriminators
-                        }
-                    }
-                }
+        for field in discriminators(self.fields) {
+            let ident = &field.ident;
+            let value = self.names.ident("discriminator_value");
+            let discriminates = field.discriminates();
+            let present = if field.is_option() {
+                quote! { #discriminates && self.#ident.is_some() }
             } else {
-                let ty = &branch.ty;
-                quote! {
-                    if let ::core::option::Option::Some(#tag) = <#ty as ::qapi::QapiFlatUnion>::wire_tag(&self.#ident) {
-                        #discriminators
-                    }
-                }
+                discriminates
             };
-            // A branch set outside its lifetime is refused before.
-            checks.push(check);
+            let message = format!(
+                "{name_str}: discriminator `{}` is `{{}}`, but the payload is branch `{{}}`",
+                field.wire()
+            );
+            // A discriminator set outside its lifetime is refused
+            // before, so those that are set are active.
+            checks.push(quote! {
+                if #present {
+                    let #value = ::qapi::__private::serde_json::to_value(&self.#ident).map_err(::qapi::__private::serde::ser::Error::custom)?;
+                    if #value.as_str() != ::core::option::Option::Some(#tag) {
+                        return ::core::result::Result::Err(::qapi::__private::serde::ser::Error::custom(::std::format!(
+                            #message,
+                            #value.as_str().map_or_else(|| #value.to_string(), ::std::string::ToString::to_string),
+                            #tag,
+                        )));
+                    }
+                } else
+            });
         }
-        quote! { #(#checks)* }
+        let ident = &union.ident;
+        let ty = union.value_ty();
+        let check = |payload: TokenStream2| {
+            quote! {
+                if let ::core::option::Option::Some(#tag) = <#ty as ::qapi::QapiFlatUnion>::wire_tag(#payload) {
+                    #(#checks)* {}
+                }
+            }
+        };
+        // A branch set outside its lifetime is refused before.
+        Some(if union.is_option() {
+            let check = check(quote! { #payload });
+            quote! {
+                if let ::core::option::Option::Some(ref #payload) = self.#ident {
+                    #check
+                }
+            }
+        } else {
+            check(quote! { &self.#ident })
+        })
     }
 }

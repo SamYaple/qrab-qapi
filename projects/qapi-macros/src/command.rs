@@ -1,10 +1,11 @@
 //! `QapiCommand` and `QapiEvent` implementations.
 
 use crate::{
-    attrs::{AttrRange, TypeAttrs},
+    attrs::{AttrRange, TypeAttrs, TypeSince, rust_type},
     support::{
-        HelperNames, Version, active_check, decoding_selects, flag_at_newest,
-        unavailable_decode_error, unavailable_error, version_range_check,
+        HelperNames, Version, active_check, decoding_selects, deserialize_impl,
+        flag_at_newest, serialize_impl, unavailable_decode_error,
+        unavailable_error,
     },
 };
 use proc_macro2::TokenStream as TokenStream2;
@@ -12,12 +13,9 @@ use quote::{ToTokens, format_ident, quote};
 use syn::{LitStr, Type, ext::IdentExt};
 
 /// Refuse command keys on an item that is no command, an item that is both
-/// a command and an event, and a return type history that is not one: a
-/// single type, types out of order, outside the command's lifetime or
-/// repeated by the next one, a first type not added with the command, which
-/// therefore has `added`, or a newest one that disagrees with `returns`;
-/// and a history without `returns_enum`, the name of its enum, or that name
-/// without a history or where it is no identifier.
+/// a command and an event, a return type history that is not one (see
+/// [`check_returns_history`]) or that lacks `returns_enum`, the name of its
+/// enum, and that name without a history or where it is no identifier.
 pub(crate) fn check_command_keys(ta: &TypeAttrs) -> syn::Result<()> {
     if let (Some(_), Some(event)) = (ta.command, ta.event) {
         return Err(syn::Error::new(
@@ -33,22 +31,50 @@ pub(crate) fn check_command_keys(ta: &TypeAttrs) -> syn::Result<()> {
             format!("qapi: `{key}` applies only to commands"),
         ));
     }
-    if let [(_, only)] = ta.returns_history.as_slice() {
+    check_returns_history(ta)?;
+    match (&ta.returns_enum, ta.returns_history.first()) {
+        (None, Some(first)) => {
+            return Err(syn::Error::new_spanned(
+                &first.value,
+                "qapi: a `returns(...)` history needs `returns_enum = \"Name\"`, \
+                 the name of the enum of its return types",
+            ));
+        }
+        (Some(name), None) => {
+            return Err(syn::Error::new_spanned(
+                name,
+                "qapi: `returns_enum` names the enum of a `returns(...)` history",
+            ));
+        }
+        (Some(name), Some(_)) => {
+            returns_enum_ident(name)?;
+        }
+        (None, None) => {}
+    }
+    Ok(())
+}
+
+/// Refuse a return type history that is not one: a single type, types out of
+/// order, outside the command's lifetime or repeated by the next one, a
+/// first type not added with the command, which therefore has `added`, or a
+/// newest one that disagrees with `returns`.
+fn check_returns_history(ta: &TypeAttrs) -> syn::Result<()> {
+    if let [only] = ta.returns_history.as_slice() {
         return Err(syn::Error::new_spanned(
-            only,
+            &only.value,
             "qapi: `returns(...)` is the history of a return type that changed, \
              so it lists two or more; give one type as `returns = \"Type\"`",
         ));
     }
     let same = |text: &LitStr| {
-        return_type(text).map(|ty| ty.to_token_stream().to_string())
+        rust_type(text, "returns").map(|ty| ty.to_token_stream().to_string())
     };
     let mut previous: Option<(Version, &LitStr)> = None;
-    for (added, value) in &ta.returns_history {
+    for TypeSince { added, value, .. } in &ta.returns_history {
         let error =
             |message: String| Err(syn::Error::new_spanned(value, message));
-        return_type(value)?;
-        match (previous, ta.since) {
+        rust_type(value, "returns")?;
+        match (previous, ta.common.since) {
             (Some((before, _)), _) if *added <= before => {
                 return error(
                     "qapi: `returns(...)` lists the return types in release order, \
@@ -78,7 +104,7 @@ pub(crate) fn check_command_keys(ta: &TypeAttrs) -> syn::Result<()> {
             }
             _ => {}
         }
-        if let Some(until) = ta.until
+        if let Some(until) = ta.common.until
             && *added >= until
         {
             return error(format!(
@@ -88,7 +114,7 @@ pub(crate) fn check_command_keys(ta: &TypeAttrs) -> syn::Result<()> {
         }
         previous = Some((*added, value));
     }
-    if let Some((_, newest)) = ta.returns_history.last() {
+    if let Some(TypeSince { value: newest, .. }) = ta.returns_history.last() {
         let Some(returns) = &ta.returns else {
             return Err(syn::Error::new_spanned(
                 newest,
@@ -101,25 +127,6 @@ pub(crate) fn check_command_keys(ta: &TypeAttrs) -> syn::Result<()> {
                 "qapi: `returns` is the newest `returns(...)` value",
             ));
         }
-    }
-    match (&ta.returns_enum, ta.returns_history.first()) {
-        (None, Some((_, first))) => {
-            return Err(syn::Error::new_spanned(
-                first,
-                "qapi: a `returns(...)` history needs `returns_enum = \"Name\"`, \
-                 the name of the enum of its return types",
-            ));
-        }
-        (Some(name), None) => {
-            return Err(syn::Error::new_spanned(
-                name,
-                "qapi: `returns_enum` names the enum of a `returns(...)` history",
-            ));
-        }
-        (Some(name), Some(_)) => {
-            returns_enum_ident(name)?;
-        }
-        (None, None) => {}
     }
     Ok(())
 }
@@ -134,48 +141,28 @@ fn returns_enum_ident(text: &LitStr) -> syn::Result<syn::Ident> {
     })
 }
 
-/// The type of a `returns` literal. Its tokens keep the literal's span, and
-/// so do its errors.
-fn return_type(text: &LitStr) -> syn::Result<Type> {
-    text.parse().map_err(|error| {
-        syn::Error::new_spanned(
-            text,
-            format!("qapi: `returns` is not a Rust type: {error}"),
-        )
-    })
-}
-
 pub(crate) fn gen_command_impl(
     name: &syn::Ident,
     vis: &syn::Visibility,
     wn: &str,
     ta: &TypeAttrs,
 ) -> syn::Result<TokenStream2> {
-    let entries = return_entries(ta)?;
-    let (returns, returns_enum) = match entries.as_slice() {
-        [] => {
-            let returns = match &ta.returns {
-                Some(text) => return_type(text)?,
-                None => syn::parse_quote! { () },
-            };
-            (returns.into_token_stream(), TokenStream2::new())
-        }
-        // One return type in the whole history.
-        [(.., ty)] => (ty.into_token_stream(), TokenStream2::new()),
-        _ => {
-            let enum_name =
-                returns_enum_ident(ta.returns_enum.as_ref().expect(
-                    "check_command_keys requires `returns_enum` with a history",
-                ))?;
-            let returns_enum = gen_returns_enum(&enum_name, vis, wn, &entries);
-            (enum_name.into_token_stream(), returns_enum)
-        }
+    // Only a history has the name of an enum (see `check_command_keys`).
+    let (returns, returns_enum) = if let Some(text) = &ta.returns_enum {
+        let enum_name = returns_enum_ident(text)?;
+        let entries = return_entries(ta)?;
+        let returns_enum = gen_returns_enum(&enum_name, vis, wn, &entries);
+        (enum_name.into_token_stream(), Some(returns_enum))
+    } else if let Some(text) = &ta.returns {
+        (rust_type(text, "returns")?.into_token_stream(), None)
+    } else {
+        (quote! { () }, None)
     };
     let oob = flag_at_newest(&ta.allow_oob);
     let preconfig = flag_at_newest(&ta.allow_preconfig);
     let success = !flag_at_newest(&ta.no_success_response);
     // The `unstable` feature without versions marks every release.
-    let unstable_feature = ta.unstable.is_empty() && ta.has_feature("unstable");
+    let unstable_feature = ta.unstable.is_empty() && ta.common.unstable_feature;
     let unstable = unstable_feature || flag_at_newest(&ta.unstable);
     let unstable_at = if unstable_feature {
         quote! { true }
@@ -186,28 +173,26 @@ pub(crate) fn gen_command_impl(
     let preconfig_at = command_flag_check(&ta.allow_preconfig);
     let no_success_at = command_flag_check(&ta.no_success_response);
 
-    let since = ta.since.unwrap_or(Version::ZERO);
-    let until = match ta.until {
-        Some(until) => quote! { ::core::option::Option::Some(#until) },
+    let since = ta.common.since.unwrap_or(Version::ZERO);
+    let option = |version: Option<Version>| match version {
+        Some(version) => quote! { ::core::option::Option::Some(#version) },
         None => quote! { ::core::option::Option::None },
     };
-    // The runs of preconfig, each within the command's lifetime. Report the
+    let until = option(ta.common.until);
+    // The runs of preconfig lie within the command's lifetime. Report the
     // first introduction even when there are several.
-    let preconfig_runs: Vec<Version> = ta
+    let preconfig_since = ta
         .allow_preconfig
         .iter()
-        .map(|range| range.added.or(ta.since).unwrap_or(Version::ZERO))
-        .collect();
-    let preconfig_since = match preconfig_runs.iter().min() {
-        Some(since) => quote! { ::core::option::Option::Some(#since) },
-        None => quote! { ::core::option::Option::None },
-    };
-    let preconfig_impl = (!preconfig_runs.is_empty()).then(|| {
+        .map(|range| range.added.or(ta.common.since).unwrap_or(Version::ZERO))
+        .min();
+    let preconfig_impl = preconfig_since.map(|_| {
         quote! {
             #[allow(deprecated)]
             impl ::qapi::PreconfigSafe for #name {}
         }
     });
+    let preconfig_since = option(preconfig_since);
 
     Ok(quote! {
         #returns_enum
@@ -244,16 +229,28 @@ fn command_flag_check(ranges: &[AttrRange]) -> TokenStream2 {
     quote! { false #(|| (#checks))* }
 }
 
-/// A return type of a command's history: from the release that introduced
-/// it until the next one, the variant named by that release, and the type.
-type ReturnEntry = (Version, Option<Version>, syn::Ident, Type);
+/// A return type of a command's history.
+struct ReturnEntry {
+    /// The release that introduced it, which names its variant.
+    added: Version,
+    /// The release that introduced the next one.
+    until: Option<Version>,
+    variant: syn::Ident,
+    ty: Type,
+}
 
 fn return_entries(ta: &TypeAttrs) -> syn::Result<Vec<ReturnEntry>> {
+    let history = &ta.returns_history;
     let mut entries = Vec::new();
-    for (index, (added, text)) in ta.returns_history.iter().enumerate() {
-        let until = ta.returns_history.get(index + 1).map(|(next, _)| *next);
-        let variant = format_ident!("V{}_{}_{}", added.0, added.1, added.2);
-        entries.push((*added, until, variant, return_type(text)?));
+    for (index, &TypeSince { added, ref value, .. }) in
+        history.iter().enumerate()
+    {
+        entries.push(ReturnEntry {
+            added,
+            until: history.get(index + 1).map(|next| next.added),
+            variant: format_ident!("V{}_{}_{}", added.0, added.1, added.2),
+            ty: rust_type(value, "returns")?,
+        });
     }
     Ok(entries)
 }
@@ -270,7 +267,7 @@ fn gen_returns_enum(
 ) -> TokenStream2 {
     let name_str = enum_name.unraw().to_string();
     let mut names =
-        HelperNames::new(enum_name, [], entries.iter().map(|(.., ty)| ty));
+        HelperNames::new(enum_name, [], entries.iter().map(|entry| &entry.ty));
     let serializer_ty = names.ty("Serializer");
     let serializer = names.ident("serializer");
     let deserializer_ty = names.ty("Deserializer");
@@ -279,7 +276,8 @@ fn gen_returns_enum(
     let other = names.ident("other");
     let map = names.ident("map");
 
-    let variants = entries.iter().map(|(added, until, variant, ty)| {
+    let variants = entries.iter().map(|entry| {
+        let ReturnEntry { added, until, variant, ty } = entry;
         let doc = match until {
             Some(until) => {
                 format!(" The return type from QEMU {added} until {until}.")
@@ -291,8 +289,9 @@ fn gen_returns_enum(
             #variant(#ty),
         }
     });
-    let ser_arms = entries.iter().map(|(added, until, variant, _)| {
-        let available = version_range_check(Some(*added), *until);
+    let ser_arms = entries.iter().map(|entry| {
+        let ReturnEntry { added, until, variant, .. } = entry;
+        let available = active_check(Some(*added), *until);
         let unavailable = unavailable_error(&format!("{name_str}::{variant}"));
         quote! {
             #enum_name::#variant(ref #inner) => {
@@ -304,9 +303,9 @@ fn gen_returns_enum(
         }
     });
     // Newest first, so that unscoped decoding takes the first.
-    let decodes = entries.iter().rev().enumerate().map(|(index, (added, until, variant, ty))| {
-        let latest = index == 0;
-        let selected = decoding_selects(quote! { #latest }, active_check(Some(*added), *until));
+    let decodes = entries.iter().rev().enumerate().map(|(index, entry)| {
+        let ReturnEntry { added, until, variant, ty } = entry;
+        let selected = decoding_selects(index == 0, active_check(Some(*added), *until));
         let decode = if matches!(ty, Type::Tuple(tuple) if tuple.elems.is_empty()) {
             // A command without a return value replies `{}`.
             let message = format!("{name_str}::{variant}: expected an empty object, found {{}}");
@@ -333,6 +332,13 @@ fn gen_returns_enum(
     let doc = format!(
         " The reply of `{wn}`, whose return type changed across QEMU releases: the return type of the peer's release."
     );
+    let ser = quote! { match *self { #(#ser_arms)* } };
+    let ser = serialize_impl(enum_name, &serializer_ty, &serializer, ser);
+    let de = quote! {
+        #(#decodes)*
+        ::core::result::Result::Err(#unavailable)
+    };
+    let de = deserialize_impl(enum_name, &deserializer_ty, &deserializer, de);
     quote! {
         #[doc = #doc]
         #[allow(deprecated, clippy::large_enum_variant)]
@@ -341,23 +347,8 @@ fn gen_returns_enum(
         #vis enum #enum_name {
             #(#variants)*
         }
-
-        #[allow(deprecated)]
-        impl ::qapi::__private::serde::Serialize for #enum_name {
-            fn serialize<#serializer_ty>(&self, #serializer: #serializer_ty) -> ::core::result::Result<#serializer_ty::Ok, #serializer_ty::Error>
-            where #serializer_ty: ::qapi::__private::serde::Serializer {
-                match *self { #(#ser_arms)* }
-            }
-        }
-
-        #[allow(deprecated)]
-        impl<'de> ::qapi::__private::serde::Deserialize<'de> for #enum_name {
-            fn deserialize<#deserializer_ty>(#deserializer: #deserializer_ty) -> ::core::result::Result<Self, #deserializer_ty::Error>
-            where #deserializer_ty: ::qapi::__private::serde::Deserializer<'de> {
-                #(#decodes)*
-                ::core::result::Result::Err(#unavailable)
-            }
-        }
+        #ser
+        #de
     }
 }
 
